@@ -358,3 +358,8 @@ body.chat-open{overflow:hidden}
 .dswitch span.on{background:var(--ink);color:var(--cream);box-shadow:0 2px 6px rgba(43,36,32,.18)}
 .dswitch-hint{font-size:12px;color:var(--muted)}
 @media (max-width:720px){#vols-dates{flex-wrap:wrap;overflow:visible;margin:0 0 14px;padding:0}.dswitch{width:100%}.dswitch span{flex:1 1 0;padding:7px 8px}.dswitch-hint{width:100%;text-align:center;margin-top:-4px}}
+
+/* décisions prises, hôtel unique */
+.decision.ok{border-left-color:var(--olive)}
+.decision .rep{font-size:14px;margin-top:4px;line-height:1.5}
+.grid.solo{grid-template-columns:1fr;max-width:760px}
