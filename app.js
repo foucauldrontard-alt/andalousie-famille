@@ -79,16 +79,20 @@
   async function load(quiet) {
     if (!quiet) $("#loading").style.display = "";
     try {
-      const [infos, fil, dec, todo, heb, pre, plan, part, pts, vols, choix, votes] = await Promise.all([
+      const [infos, fil, dec, todo, heb, pre, plan, part, pts, vols, choix, votes, fiches] = await Promise.all([
         opt("Infos"), opt("Fil"), opt("Décisions"), opt("À faire"), opt("Hébergements"), opt("Prestataires"),
-        opt("Plan (fichier de Noé)"), opt("Participants (fichier de Noé)"), opt("Point du jour"), opt("Trajets"), opt("Choix"), opt("Votes")
+        opt("Plan (fichier de Noé)"), opt("Participants (fichier de Noé)"), opt("Point du jour"), opt("Trajets"), opt("Choix"), opt("Votes"), opt("Fiches")
       ]);
       if (!infos.length && !fil.length && !heb.length) throw new Error("vide");
       const I = {}; const liens = [];
       infos.forEach(r => { const k = (r["Clé"] || "").trim(), v = (r["Valeur"] || "").trim(); if (!k) return; if (/^lien/i.test(k)) { if (isUrl(v)) liens.push({ nom: r["Explication"] || k.replace(/^lien\s*:?\s*/i, ""), url: v }); } else I[k] = v; });
-      D = { I, liens, fil, dec, todo, heb, pre, plan, part, pts, vols, choix, votes };
+      const fm = {}; fiches.forEach(r => { const c = String(r["Code"] || "").trim(); if (c && !fm[c]) fm[c] = r; });
+      const ci = {}; let cr = "", cn = "";
+      choix.forEach(r => { const n = String(r["Choix"] || "").trim(); if (n !== cn) { cn = n; cr = ""; } cr = String(r["Créneau"] || "").trim() || cr; const c = String(r["Code"] || "").trim(); if (c && !ci[c]) ci[c] = { nom: r["Nom"], bref: r["En bref"], trajet: r["Trajet"], duree: r["Durée"], cout: r["Coût"], cr }; });
+      D = { I, liens, fil, dec, todo, heb, pre, plan, part, pts, vols, choix, votes, fm, ci };
       $("#error").innerHTML = "";
       render();
+      if (ficheWant) openFiche(ficheWant);
     } catch (e) {
       if (!D) $("#error").innerHTML = `<div class="err">Impossible de charger les données pour le moment. Vérifiez votre connexion puis touchez « Actualiser ».</div>`;
     } finally { $("#loading").style.display = "none"; }
@@ -115,7 +119,7 @@
 
   function drawChoix() {
     const rows = D.choix || [];
-    const R = rows.map(r => ({ n: String(r["Choix"] || "").trim(), cr: r["Créneau"], q: r["Question"], l: String(r["Option"] || "").trim(), code: String(r["Code"] || r["Option"] || r["Nom"] || "").trim(), nom: r["Nom"], bref: r["En bref"], trajet: r["Trajet"], duree: r["Durée"], cout: r["Coût"], st: (r["Statut"] || "").trim(), vote: norm(r["Vote"]), report: String(r["Report"] || "").trim() })).filter(r => r.n && r.nom);
+    const R = rows.map(r => ({ n: String(r["Choix"] || "").trim(), cr: r["Créneau"], q: r["Question"], l: String(r["Option"] || "").trim(), code: String(r["Code"] || r["Option"] || r["Nom"] || "").trim(), nom: r["Nom"], bref: r["En bref"], trajet: r["Trajet"], duree: r["Durée"], tout: r["Tout compris"], cout: r["Coût"], st: (r["Statut"] || "").trim(), vote: norm(r["Vote"]), report: String(r["Report"] || "").trim() })).filter(r => r.n && r.nom);
     const isOk = st => /^(retenu|choisi|reserve)/.test(norm(st));
     const crOf = {}; R.forEach(r => { if (r.cr && !crOf[r.n]) crOf[r.n] = r.cr; });
     const dayOf = n => String(crOf[n] || "").split(" ")[0].toLowerCase();
@@ -126,7 +130,7 @@
     R.forEach(r => {
       if (!by[r.n]) { by[r.n] = { n: r.n, cr: "", q: "", max: 0, report: "", own: [] }; groups.push(by[r.n]); }
       const g = by[r.n]; g.cr = g.cr || r.cr; g.q = g.q || r.q; g.report = g.report || r.report;
-      const m = parseInt(r.vote, 10); if (m > 0) g.max = m; else if (!g.max) g.max = /sans ordre/.test(r.vote) ? 3 : 2;
+      const m = parseInt(r.vote, 10); if (m > 0) g.max = m; else if (/sans limite|facultatif|libre/.test(r.vote)) { g.max = 99; g.free = true; } else if (!g.max) g.max = /sans ordre/.test(r.vote) ? 3 : 2;
       if (!isPast(r.st) && !(takenAt[r.code] && takenAt[r.code] !== r.n)) g.own.push(r);
     });
     const G = n => by[n];
@@ -151,7 +155,9 @@
       if (g.report && G(g.report) && qui && !g.ok.length) carried[g.report] = (carried[g.report] || []).concat(g.list.filter(o => !(my && my.opts.includes(o.code)) && !(takenAt[o.code] && takenAt[o.code] !== g.report)).map(o => ({ ...o, from: o.from || dayOf(g.n) })));
       g.list.forEach((o, i) => { o.dl = String.fromCharCode(65 + i); });
     });
-    const todoMine = qui ? open.filter(g => !mine(g)).length : open.length;
+    const todoMine = open.filter(g => !g.free && !(qui && mine(g))).length;
+    // pour un créneau facultatif : rappeler ce que la personne a déjà choisi le matin
+    const pickedAt = {}; if (qui) groups.filter(g => !g.free).forEach(g => { const my = mine(g); if (my) my.opts.forEach(c => { if (!pickedAt[c]) pickedAt[c] = dayOf(g.n); }); });
 
     $("#vote-zone").hidden = !groups.length;
     if (!groups.length) return 0;
@@ -169,17 +175,18 @@
       const shown = done ? g.ok : g.list, max = Math.max(1, ...shown.map(cnt)), top = Math.max(0, ...shown.map(cnt));
       const nTop = shown.filter(o => cnt(o) === top).length, nVoted = shown.filter(o => cnt(o) > 0).length, showLead = top > 0 && (nTop === 1 || nTop < nVoted);
       return `<div class="card choix${done ? " done" : ""}" data-n="${esc(g.n)}" data-max="${g.max}">
-      <div class="ch-h"><span class="ref">Choix ${groups.indexOf(g) + 1}${g.cr ? " · " + esc(g.cr) : ""}</span>${done ? badge("valide", "Tranché") : my ? badge("valide", "A voté") : badge("a_lancer", `Choisissez ${g.max} options`)}</div>
+      <div class="ch-h"><span class="ref">Choix ${groups.indexOf(g) + 1}${g.cr ? " · " + esc(g.cr) : ""}</span>${done ? badge("valide", "Tranché") : my ? badge("valide", "A voté") : g.free ? badge("identifie", "Facultatif") : badge("a_lancer", `Choisissez ${g.max} options`)}</div>
       <h3>${esc(g.q)}</h3>
       <ul class="opts">${shown.map(o => {
         const who = gv.filter(v => v.opts.includes(o.code)).map(v => v.qui), k = who.length, won = g.ok.includes(o);
         const sel = !!(my && my.opts.includes(o.code)), lead = !done && showLead && k === top;
         return `<li class="${won ? "won" : ""}${sel ? " sel" : ""}${lead ? " lead" : ""}${o.from ? " carried" : ""}">
           <button type="button" class="vote-btn" data-l="${esc(o.code)}" ${live ? "" : "disabled"} aria-pressed="${sel ? "true" : "false"}" title="${live ? (sel ? "Retirer mon choix" : "Choisir cette option") : ""}"><span class="ol">${sel ? "✓" : esc(o.dl)}</span></button>
-          <div class="ob-w">${o.from ? `<div class="from">Reportée de ${esc(o.from)}</div>` : ""}<div class="on">${esc(o.nom)}${won ? " ✓" : ""}${lead ? ` <span class="lead-tag">En tête</span>` : ""}</div>${o.bref ? `<div class="ob">${esc(o.bref)}</div>` : ""}<div class="om">${[["Trajet", o.trajet], ["Durée", o.duree], ["Coût", o.cout]].filter(x => String(x[1] || "").trim()).map(([kk, vv]) => `<span class="om-i"><b>${kk}</b> ${esc(vv)}</span>`).join("")}</div>
-          ${n ? `<div class="tally"><i style="width:${k / max * 100}%"></i></div><div class="tw">${k ? `<b>${k} voix</b> · ${esc(who.join(", "))}` : "Pas encore de voix ce jour-là"}</div>` : ""}</div></li>`;
+          <div class="ob-w">${o.from ? `<div class="from">Reportée de ${esc(o.from)}</div>` : ""}${g.free && pickedAt[o.code] ? `<div class="from">Déjà dans vos choix du ${esc(pickedAt[o.code])} matin</div>` : ""}<div class="on">${esc(o.nom)}${won ? " ✓" : ""}${lead ? ` <span class="lead-tag">En tête</span>` : ""}</div>${o.bref ? `<div class="ob">${esc(o.bref)}</div>` : ""}<div class="om">${[["Trajet", o.trajet], ["Durée", o.duree], ["Tout compris", g.free ? o.tout : ""], ["Coût", o.cout]].filter(x => String(x[1] || "").trim()).map(([kk, vv]) => `<span class="om-i"><b>${kk}</b> ${esc(vv)}</span>`).join("")}</div>${ficheLink(o.code)}
+          ${n ? `<div class="tally"><i style="width:${k / max * 100}%"></i></div><div class="tw">${k ? `<b>${k} voix</b> · ${esc(who.join(", "))}` : (g.free ? "Pas encore de voix" : "Pas encore de voix ce jour-là")}</div>` : ""}</div></li>`;
       }).join("")}</ul>
-      ${live ? `<div class="hint small muted">Touchez les ${g.max} options qui vous plaisent le plus. Touchez à nouveau pour retirer.${g.report && G(g.report) ? ` Celles que vous ne choisissez pas passent au ${esc(dayOf(g.report))} matin.` : ""}</div>` : ""}
+      ${live && g.free ? `<div class="hint small muted">Touchez toutes les sorties que vous aimeriez faire un après-midi, autant que vous voulez, ou aucune. Ce sont les sorties de 3 h maximum, trajet aller-retour compris.</div>` : ""}
+      ${live && !g.free ? `<div class="hint small muted">Touchez les ${g.max} options qui vous plaisent le plus. Touchez à nouveau pour retirer.${g.report && G(g.report) ? ` Celles que vous ne choisissez pas passent au ${esc(dayOf(g.report))} matin.` : ""}</div>` : ""}
       <div class="avis-list">${ga.map(a => `<div class="avis-it"><span class="av">${esc(ini(a.qui))}</span><div><div class="small"><b>${esc(a.qui)}</b>${a.attente ? " · envoi en cours" : (parseD(a.le) ? " · " + fDay(parseD(a.le)) : "")}</div><div>${esc(a.texte)}</div></div></div>`).join("")}</div>
       ${live ? `<form class="avis-form"><textarea rows="2" maxlength="800" placeholder="Votre avis sur ce choix (facultatif)"></textarea><button class="btn sm" type="submit">Publier</button></form>` : ""}
     </div>`;
@@ -193,9 +200,64 @@
     const rmax = Math.max(1, ...rank.map(x => x.k));
     $("#vote-rank").hidden = !chain.length;
     $("#vote-rank").innerHTML = chain.length ? `<div class="sec-h"><h2>Les sorties qui plaisent le plus</h2><span class="aside">Tous jours confondus</span></div>
-      <div class="card"><p class="small muted" style="margin:0 0 8px">À la fin, on retiendra les sorties qui ont le plus de voix, quel que soit le jour où elles ont été choisies.</p><ol class="rank">${rank.map((x, i) => `<li class="${x.k && x.k === rank[0].k ? "top" : ""}"><span class="rn">${i + 1}</span><div class="rb"><div class="rt"><b>${esc(x.o.nom)}</b><span>${x.k} voix</span></div><div class="tally"><i style="width:${x.k / rmax * 100}%"></i></div>${x.k ? `<div class="tw">${esc([...x.who].join(", "))}</div>` : ""}</div></li>`).join("")}</ol></div>` : "";
+      <div class="card"><p class="small muted" style="margin:0 0 8px">À la fin, on retiendra les sorties qui ont le plus de voix, quel que soit le jour où elles ont été choisies.</p><ol class="rank">${rank.map((x, i) => `<li class="${x.k && x.k === rank[0].k ? "top" : ""}"><span class="rn">${i + 1}</span><div class="rb"><div class="rt"><b>${esc(x.o.nom)}</b><span>${x.k} voix</span></div>${ficheLink(x.o.code, "Voir la fiche →")}<div class="tally"><i style="width:${x.k / rmax * 100}%"></i></div>${x.k ? `<div class="tw">${esc([...x.who].join(", "))}</div>` : ""}</div></li>`).join("")}</ol></div>` : "";
     return todoMine;
   }
+
+  /* ---------- fiches détaillées (onglet « Fiches ») ---------- */
+  function ficheLink(c, txt) {
+    return D && D.fm && D.fm[c] ? `<a class="fiche-lk" href="#fiche/${encodeURIComponent(c)}">${esc(txt || "Voir la fiche : photos, atouts, contraintes →")}</a>` : "";
+  }
+  const commons = u => { let f = String(u).split("?")[0].split("/").pop(); try { f = decodeURIComponent(f); } catch (e) { /* tel quel */ } return "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(f.replace(/^\d+px-/, "").replace(/ /g, "_")); };
+  let ficheOpen = false, ficheNav = false, ficheWant = "";
+  const ficheEl = document.createElement("div");
+  ficheEl.className = "fiche-bg"; ficheEl.id = "fiche"; ficheEl.hidden = true;
+  document.body.appendChild(ficheEl);
+  function openFiche(c) {
+    ficheWant = c;
+    if (!D) return;
+    const f = D.fm[c]; if (!f) { ficheWant = ""; closeFiche(); return; }
+    ficheWant = "";
+    const o = D.ci[c] || {}, nom = String(o.nom || f["Nom"] || c);
+    const photos = String(f["Photos"] || "").split(/\s+/).filter(isUrl);
+    const lines = t => String(t || "").split(/\n+/).map(x => x.trim()).filter(Boolean);
+    const para = t => lines(t).map(x => `<p>${esc(x)}</p>`).join("");
+    const list = t => `<ul>${lines(t).map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+    const lieu = String(f["Lieu"] || nom).trim();
+    const sec = (cls, h, body) => body ? `<section class="fi-s ${cls}"><h3>${h}</h3>${body}</section>` : "";
+    const links = [["Voir sur la carte", "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(lieu)], ["Plus de photos", "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(lieu)]];
+    if (isUrl(f["Site"])) links.push(["Site officiel", f["Site"]]);
+    ficheEl.innerHTML = `<div class="fiche-box" role="dialog" aria-modal="true" aria-labelledby="fiche-t">
+      <button type="button" class="fiche-x" aria-label="Fermer la fiche">×</button>
+      ${photos.length ? `<div class="fi-gal${photos.length > 1 ? " multi" : ""}">${photos.map((u, i) => `<img src="${esc(u)}" alt="${esc(nom)}, photo ${i + 1}" loading="${i ? "lazy" : "eager"}" referrerpolicy="no-referrer">`).join("")}</div>
+      <div class="fi-cred">${photos.length > 1 ? "Faites glisser pour voir les photos · " : ""}Photos : Wikimedia Commons ${photos.map((u, i) => `<a href="${esc(commons(u))}" target="_blank" rel="noopener">${i + 1}</a>`).join(" ")}</div>` : `<div class="fi-gal none"><span>${esc(nom)}</span></div>`}
+      <div class="fi-c">
+        ${o.cr ? `<div class="ref">${esc(o.cr)}</div>` : ""}
+        <h2 id="fiche-t">${esc(nom)}</h2>
+        ${f["Accroche"] ? `<p class="fi-acc">${esc(f["Accroche"])}</p>` : ""}
+        <div class="om">${[["Trajet", o.trajet], ["Durée", o.duree], ["Coût", o.cout]].filter(x => String(x[1] || "").trim()).map(([k, v]) => `<span class="om-i"><b>${k}</b> ${esc(v)}</span>`).join("")}</div>
+        ${sec("why", "Pourquoi c'est bien", para(f["Pourquoi c'est bien"]))}
+        ${sec("us", "Pour notre famille", lines(f["Pour notre famille"]).length ? list(f["Pour notre famille"]) : "")}
+        ${sec("warn", "Les contraintes", lines(f["Contraintes"]).length ? list(f["Contraintes"]) : "")}
+        ${sec("prat", "Infos pratiques", lines(f["Infos pratiques"]).length ? list(f["Infos pratiques"]) : "")}
+        <div class="fi-links">${links.map(([t, u]) => `<a class="btn ghost sm" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join("")}</div>
+        <button type="button" class="btn fi-close">Revenir au vote</button>
+      </div></div>`;
+    ficheEl.querySelectorAll(".fi-gal img").forEach(im => im.addEventListener("error", () => { const g = im.parentNode; im.remove(); if (g && !g.querySelector("img")) { const cr = ficheEl.querySelector(".fi-cred"); if (cr) cr.remove(); g.classList.add("none"); g.innerHTML = `<span>${esc(nom)}</span>`; } }));
+    if (!document.querySelector("section.view.on")) { const a = document.getElementById("v-accueil"); if (a) a.classList.add("on"); }
+    ficheEl.hidden = false; ficheOpen = true; document.body.classList.add("noscroll");
+    ficheEl.querySelector(".fiche-box").scrollTop = 0;
+    ficheEl.querySelector(".fiche-x").focus({ preventScroll: true });
+  }
+  function hideFiche() { ficheEl.hidden = true; ficheOpen = false; ficheNav = false; document.body.classList.remove("noscroll"); }
+  function closeFiche() {
+    if (ficheNav) { history.back(); return; }
+    history.replaceState(null, "", location.pathname + location.search);
+    hideFiche(); route();
+  }
+  ficheEl.addEventListener("click", e => { if (e.target === ficheEl || e.target.closest(".fiche-x, .fi-close")) closeFiche(); });
+  document.addEventListener("click", e => { if (e.target.closest("a.fiche-lk")) ficheNav = true; });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && ficheOpen) closeFiche(); });
 
   function send(row) {
     if (!isUrl(D.I.vote)) return;
@@ -574,13 +636,17 @@
 
   function route() {
     const v = (location.hash || "#accueil").slice(1);
+    if (/^fiche\//.test(v)) { let c = v.slice(6); try { c = decodeURIComponent(c); } catch (e) { /* tel quel */ } openFiche(c); return; }
+    if (ficheOpen) hideFiche();
     const ok = document.getElementById("v-" + v) ? v : "accueil";
     document.querySelectorAll("section.view").forEach(s => s.classList.toggle("on", s.id === "v-" + ok));
     document.querySelectorAll("#tabs a, #more-pop a").forEach(a => a.classList.toggle("on", a.dataset.v === ok));
     moreBtn.classList.toggle("on", !!document.querySelector(`#tabs a.more-item[data-v="${ok}"]`));
   }
   window.addEventListener("hashchange", () => {
+    const was = ficheOpen;
     route();
+    if (was || ficheOpen) return;
     const nav = $("nav.tabs");
     if (getComputedStyle(nav).position === "fixed") { const m = $("main"); if (window.scrollY > m.offsetTop - 10) window.scrollTo({ top: m.offsetTop - 10 }); }
     else if (window.scrollY > nav.offsetTop) window.scrollTo({ top: nav.offsetTop, behavior: "smooth" });
