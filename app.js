@@ -115,25 +115,42 @@
 
   function drawChoix() {
     const rows = D.choix || [];
-    const R = rows.map(r => ({ n: String(r["Choix"] || "").trim(), cr: r["Créneau"], q: r["Question"], l: String(r["Option"] || "").trim(), code: String(r["Code"] || r["Option"] || r["Nom"] || "").trim(), nom: r["Nom"], bref: r["En bref"], trajet: r["Trajet"], duree: r["Durée"], cout: r["Coût"], st: (r["Statut"] || "").trim(), multi: /plusieurs/.test(norm(r["Vote"])), unord: /sans ordre|libre/.test(norm(r["Vote"])) })).filter(r => r.n && r.nom);
+    const R = rows.map(r => ({ n: String(r["Choix"] || "").trim(), cr: r["Créneau"], q: r["Question"], l: String(r["Option"] || "").trim(), code: String(r["Code"] || r["Option"] || r["Nom"] || "").trim(), nom: r["Nom"], bref: r["En bref"], trajet: r["Trajet"], duree: r["Durée"], cout: r["Coût"], st: (r["Statut"] || "").trim(), vote: norm(r["Vote"]), report: String(r["Report"] || "").trim() })).filter(r => r.n && r.nom);
     const isOk = st => /^(retenu|choisi|reserve)/.test(norm(st));
     const crOf = {}; R.forEach(r => { if (r.cr && !crOf[r.n]) crOf[r.n] = r.cr; });
-    const shortCr = n => { const c = String(crOf[n] || ""); return c ? (c.split(" ")[0] + " " + (c.includes(",") ? c.split(",").pop().trim() : "")).trim().toLowerCase() : "choix " + n; };
-    // une activité retenue pour un créneau disparaît des autres ; écartée, elle reste proposée ailleurs
+    const dayOf = n => String(crOf[n] || "").split(" ")[0].toLowerCase();
+    // une activité retenue pour un créneau disparaît des autres
     const takenAt = {}; R.forEach(r => { if (isOk(r.st)) takenAt[r.code] = r.n; });
     CANON = {}; R.forEach(r => { const m = CANON[r.n] = CANON[r.n] || {}; m[r.code] = r.code; if (r.l) m[r.l] = r.code; });
     const groups = []; const by = {};
-    R.forEach(r => { if (!by[r.n]) { by[r.n] = { n: r.n, cr: "", q: "", multi: false, unord: false, opts: [] }; groups.push(by[r.n]); } const g = by[r.n]; g.cr = g.cr || r.cr; g.q = g.q || r.q; g.multi = g.multi || r.multi; g.unord = g.unord || r.unord; if (!isPast(r.st) && !(takenAt[r.code] && takenAt[r.code] !== r.n)) g.opts.push(r); });
-    groups.forEach(g => { g.ok = g.opts.filter(o => isOk(o.st)); g.opts.forEach((o, i) => { o.dl = String.fromCharCode(65 + i); }); });
-    const elsewhere = o => groups.filter(g => g.n !== o.n && !g.ok.length && g.opts.some(x => x.code === o.code)).map(g => shortCr(g.n));
-    const st0 = voteState();
-    const votes = st0.votes.map(v => ({ ...v, opts: v.opts.map(t => (CANON[v.choix] || {})[t] || t) })), avis = st0.avis;
+    R.forEach(r => {
+      if (!by[r.n]) { by[r.n] = { n: r.n, cr: "", q: "", max: 0, report: "", own: [] }; groups.push(by[r.n]); }
+      const g = by[r.n]; g.cr = g.cr || r.cr; g.q = g.q || r.q; g.report = g.report || r.report;
+      const m = parseInt(r.vote, 10); if (m > 0) g.max = m; else if (!g.max) g.max = /sans ordre/.test(r.vote) ? 3 : 2;
+      if (!isPast(r.st) && !(takenAt[r.code] && takenAt[r.code] !== r.n)) g.own.push(r);
+    });
+    const G = n => by[n];
+    groups.forEach(g => { g.ok = g.own.filter(o => isOk(o.st)); });
+    const st0 = voteState(), avis = st0.avis;
+    // codes qu'un créneau peut recevoir : les siens et ceux reportés des créneaux précédents
+    const reach = {}; groups.forEach(g => { reach[g.n] = new Set(g.own.map(o => o.code)); });
+    groups.forEach(g => { if (g.report && reach[g.report]) reach[g.n].forEach(c => reach[g.report].add(c)); });
+    const votes = st0.votes.map(v => { const g = G(v.choix); const opts = [...new Set(v.opts.map(t => (CANON[v.choix] || {})[t] || t))].filter(c => !reach[v.choix] || reach[v.choix].has(c)); return { ...v, opts: g ? opts.slice(0, Math.max(g.max, opts.length > 3 ? opts.length : g.max)) : opts }; }).filter(v => v.opts.length);
     const canVote = isUrl(D.I.vote);
     const fin = parseD(D.I.vote_fin);
     const adults = (D.part || []).filter(p => norm(p["Catégorie"]) === "adulte").map(p => String(p["Prénom"] || "").trim()).filter(Boolean);
     const voters = [...new Set(votes.map(v => norm(v.qui)))];
     const open = groups.filter(g => !g.ok.length);
-    const mine = g => votes.find(v => norm(v.qui) === norm(qui) && v.choix === g.n);
+    const mineIn = (n, who) => votes.find(v => norm(v.qui) === norm(who) && v.choix === n);
+    const mine = g => qui ? mineIn(g.n, qui) : null;
+    // pour la personne qui vote : les tuiles non choisies passent au créneau suivant
+    const carried = {}; groups.forEach(g => { carried[g.n] = carried[g.n] || []; });
+    groups.forEach(g => {
+      g.list = g.own.map(o => ({ ...o, from: "" })).concat((carried[g.n] || []).filter(c => !g.own.some(o => o.code === c.code)));
+      const my = mine(g);
+      if (g.report && G(g.report) && my && !g.ok.length) carried[g.report] = (carried[g.report] || []).concat(g.list.filter(o => !my.opts.includes(o.code) && !(takenAt[o.code] && takenAt[o.code] !== g.report)).map(o => ({ ...o, from: o.from || dayOf(g.n) })));
+      g.list.forEach((o, i) => { o.dl = String.fromCharCode(65 + i); });
+    });
     const todoMine = qui ? open.filter(g => !mine(g)).length : open.length;
 
     $("#vote-zone").hidden = !groups.length;
@@ -147,28 +164,38 @@
     $("#vote-cards").innerHTML = groups.map(g => {
       const gv = votes.filter(v => v.choix === g.n), my = mine(g), n = gv.length;
       const ga = avis.filter(a => a.choix === g.n);
-      // vote classé : 1er choix = 3 points, 2e = 2, 3e = 1
-      // soirées (« sans ordre ») : 3 choix sans classement, 1 voix chacun
-      const ptsOf = o => gv.reduce((t, v) => { const r = v.opts.indexOf(o.code); return t + (r < 0 ? 0 : g.unord ? 1 : r < 3 ? 3 - r : 0); }, 0);
-      const scores = g.opts.map(ptsOf), max = Math.max(1, ...scores), top = Math.max(0, ...scores);
+      const cnt = o => gv.filter(v => v.opts.includes(o.code)).length;
       const done = g.ok.length > 0, live = canVote && !done;
-      return `<div class="card choix${done ? " done" : ""}" data-n="${esc(g.n)}" data-multi="${g.multi ? 1 : 0}" data-unord="${g.unord ? 1 : 0}">
-      <div class="ch-h"><span class="ref">Choix ${groups.indexOf(g) + 1}${g.cr ? " · " + esc(g.cr) : ""}</span>${done ? badge("valide", "Tranché") : my ? badge("valide", "A voté") : badge("a_lancer", g.unord ? "Choisissez 3 options" : "Classez 3 options")}</div>
+      const shown = done ? g.ok : g.list, max = Math.max(1, ...shown.map(cnt)), top = Math.max(0, ...shown.map(cnt));
+      const nTop = shown.filter(o => cnt(o) === top).length, nVoted = shown.filter(o => cnt(o) > 0).length, showLead = top > 0 && (nTop === 1 || nTop < nVoted);
+      const prev = groups.find(x => x.report === g.n), waiting = live && prev && !prev.ok.length && qui && !mine(prev);
+      return `<div class="card choix${done ? " done" : ""}" data-n="${esc(g.n)}" data-max="${g.max}">
+      <div class="ch-h"><span class="ref">Choix ${groups.indexOf(g) + 1}${g.cr ? " · " + esc(g.cr) : ""}</span>${done ? badge("valide", "Tranché") : my ? badge("valide", "A voté") : badge("a_lancer", `Choisissez ${g.max} options`)}</div>
       <h3>${esc(g.q)}</h3>
-      <ul class="opts">${(done ? g.ok : g.opts).map(o => {
-        const who = gv.map(v => ({ q: v.qui, r: v.opts.indexOf(o.code) })).filter(x => x.r >= 0).sort((a, b) => a.r - b.r), also = done ? [] : elsewhere(o), k = ptsOf(o), won = g.ok.includes(o);
-        const rank = my ? my.opts.indexOf(o.code) : -1, sel = rank >= 0, lead = !done && top > 0 && k === top;
-        return `<li class="${won ? "won" : done ? "dim" : ""}${sel ? " sel" : ""}${lead ? " lead" : ""}">
-          <button type="button" class="vote-btn" data-l="${esc(o.code)}" ${live ? "" : "disabled"} aria-pressed="${sel ? "true" : "false"}" title="${live ? (sel ? "Retirer de mon classement" : "Ajouter à mon classement") : ""}"><span class="ol">${sel ? (g.unord ? "✓" : rank + 1) : esc(o.dl)}</span></button>
-          <div class="ob-w"><div class="on">${esc(o.nom)}${won ? " ✓" : ""}${lead ? ` <span class="lead-tag">En tête</span>` : ""}</div>${o.bref ? `<div class="ob">${esc(o.bref)}</div>` : ""}<div class="om">${[["Trajet", o.trajet], ["Durée", o.duree], ["Coût", o.cout]].filter(x => String(x[1] || "").trim()).map(([k, v]) => `<span class="om-i"><b>${k}</b> ${esc(v)}</span>`).join("")}</div>${also.length ? `<div class="also">Aussi proposée ${esc(also.join(", "))}</div>` : ""}
-          ${n ? `<div class="tally"><i style="width:${k / max * 100}%"></i></div><div class="tw">${who.length ? (g.unord ? `<b>${k} voix</b> · ${who.map(x => esc(x.q)).join(", ")}` : `<b>${k} pt${k > 1 ? "s" : ""}</b> · ${who.map(x => `${esc(x.q)} <span class="rk">${x.r + 1}</span>`).join(", ")}`) : "Pas encore de voix"}</div>` : ""}</div></li>`;
+      <ul class="opts">${shown.map(o => {
+        const who = gv.filter(v => v.opts.includes(o.code)).map(v => v.qui), k = who.length, won = g.ok.includes(o);
+        const sel = !!(my && my.opts.includes(o.code)), lead = !done && showLead && k === top;
+        return `<li class="${won ? "won" : ""}${sel ? " sel" : ""}${lead ? " lead" : ""}${o.from ? " carried" : ""}">
+          <button type="button" class="vote-btn" data-l="${esc(o.code)}" ${live ? "" : "disabled"} aria-pressed="${sel ? "true" : "false"}" title="${live ? (sel ? "Retirer mon choix" : "Choisir cette option") : ""}"><span class="ol">${sel ? "✓" : esc(o.dl)}</span></button>
+          <div class="ob-w">${o.from ? `<div class="from">Reportée de ${esc(o.from)}</div>` : ""}<div class="on">${esc(o.nom)}${won ? " ✓" : ""}${lead ? ` <span class="lead-tag">En tête</span>` : ""}</div>${o.bref ? `<div class="ob">${esc(o.bref)}</div>` : ""}<div class="om">${[["Trajet", o.trajet], ["Durée", o.duree], ["Coût", o.cout]].filter(x => String(x[1] || "").trim()).map(([kk, vv]) => `<span class="om-i"><b>${kk}</b> ${esc(vv)}</span>`).join("")}</div>
+          ${n ? `<div class="tally"><i style="width:${k / max * 100}%"></i></div><div class="tw">${k ? `<b>${k} voix</b> · ${esc(who.join(", "))}` : "Pas encore de voix ce jour-là"}</div>` : ""}</div></li>`;
       }).join("")}</ul>
-      ${done && g.opts.length > g.ok.length ? `<div class="hint small muted">Les autres options restent proposées sur les créneaux compatibles.</div>` : ""}
-      ${live ? `<div class="hint small muted">${g.unord ? "Touchez les 3 options qui vous plaisent le plus, sans ordre. Touchez à nouveau pour retirer." : "Touchez jusqu'à 3 options dans l'ordre de vos préférences : votre 1er choix, puis le 2e, puis le 3e. Touchez à nouveau pour retirer."}</div>` : ""}
+      ${live ? `<div class="hint small muted">Touchez les ${g.max} options qui vous plaisent le plus. Touchez à nouveau pour retirer.${g.report && G(g.report) ? ` Celles que vous ne choisissez pas passent au ${esc(dayOf(g.report))} matin.` : ""}</div>` : ""}
+      ${waiting ? `<div class="hint small muted">Les sorties que vous ne choisirez pas ${esc(dayOf(prev.n))} s'ajouteront ici.</div>` : ""}
       <div class="avis-list">${ga.map(a => `<div class="avis-it"><span class="av">${esc(ini(a.qui))}</span><div><div class="small"><b>${esc(a.qui)}</b>${a.attente ? " · envoi en cours" : (parseD(a.le) ? " · " + fDay(parseD(a.le)) : "")}</div><div>${esc(a.texte)}</div></div></div>`).join("")}</div>
       ${live ? `<form class="avis-form"><textarea rows="2" maxlength="800" placeholder="Votre avis sur ce choix (facultatif)"></textarea><button class="btn sm" type="submit">Publier</button></form>` : ""}
     </div>`;
     }).join("");
+
+    // classement général des sorties reportables, tous jours confondus (une voix par personne et par activité)
+    const chain = groups.filter(g => g.report || groups.some(x => x.report === g.n));
+    const pool = {}; chain.forEach(g => g.own.forEach(o => { if (!pool[o.code]) pool[o.code] = { o, day: dayOf(g.n), who: new Set() }; }));
+    votes.filter(v => chain.some(g => g.n === v.choix)).forEach(v => v.opts.forEach(c => { if (pool[c]) pool[c].who.add(v.qui); }));
+    const rank = Object.values(pool).map(x => ({ ...x, k: x.who.size })).sort((a, b) => b.k - a.k || a.o.nom.localeCompare(b.o.nom));
+    const rmax = Math.max(1, ...rank.map(x => x.k));
+    $("#vote-rank").hidden = !chain.length;
+    $("#vote-rank").innerHTML = chain.length ? `<div class="sec-h"><h2>Les sorties qui plaisent le plus</h2><span class="aside">Tous jours confondus</span></div>
+      <div class="card"><p class="small muted" style="margin:0 0 8px">À la fin, on retiendra les sorties qui ont le plus de voix, quel que soit le jour où elles ont été choisies.</p><ol class="rank">${rank.map((x, i) => `<li class="${x.k && x.k === rank[0].k ? "top" : ""}"><span class="rn">${i + 1}</span><div class="rb"><div class="rt"><b>${esc(x.o.nom)}</b><span>${x.k} voix</span></div><div class="tally"><i style="width:${x.k / rmax * 100}%"></i></div>${x.k ? `<div class="tw">${esc([...x.who].join(", "))}</div>` : ""}</div></li>`).join("")}</ol></div>` : "";
     return todoMine;
   }
 
@@ -191,9 +218,9 @@
     const b = e.target.closest(".vote-btn"); if (!b || b.disabled) return;
     if (!qui) { toast("Choisissez d'abord votre prénom"); document.getElementById("vote-who").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     const card = b.closest(".choix"), n = card.dataset.n, l = b.dataset.l;
-    const valid = [...card.querySelectorAll(".vote-btn")].map(x => x.dataset.l);
-    const cur = (voteState().votes.find(v => norm(v.qui) === norm(qui) && v.choix === n) || { opts: [] }).opts.map(t => (CANON[n] || {})[t] || t).filter(t => valid.includes(t));
-    if (!cur.includes(l) && cur.length >= 3) { toast("3 choix au maximum : touchez-en un pour le retirer"); return; }
+    const valid = [...card.querySelectorAll(".vote-btn")].map(x => x.dataset.l), mx = +card.dataset.max || 2;
+    const cur = [...card.querySelectorAll('.vote-btn[aria-pressed="true"]')].map(x => x.dataset.l).filter(t => valid.includes(t));
+    if (!cur.includes(l) && cur.length >= mx) { toast(`${mx} choix au maximum : touchez-en un pour le retirer`); return; }
     const next = cur.includes(l) ? cur.filter(x => x !== l) : cur.concat(l);
     send({ qui, type: "vote", choix: n, options: next.join(",") });
   });
