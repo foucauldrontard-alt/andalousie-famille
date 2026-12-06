@@ -88,7 +88,7 @@
       infos.forEach(r => { const k = (r["Clé"] || "").trim(), v = (r["Valeur"] || "").trim(); if (!k) return; if (/^lien/i.test(k)) { if (isUrl(v)) liens.push({ nom: r["Explication"] || k.replace(/^lien\s*:?\s*/i, ""), url: v }); } else I[k] = v; });
       const fm = {}; fiches.forEach(r => { const c = String(r["Code"] || "").trim(); if (c && !fm[c]) fm[c] = r; });
       const ci = {}; let cr = "", cn = "";
-      choix.forEach(r => { const n = String(r["Choix"] || "").trim(); if (n !== cn) { cn = n; cr = ""; } cr = String(r["Créneau"] || "").trim() || cr; const c = String(r["Code"] || "").trim(); if (c && !ci[c]) ci[c] = { nom: r["Nom"], bref: r["En bref"], trajet: r["Trajet"], duree: r["Durée"], cout: r["Coût"], cr }; });
+      choix.forEach(r => { const n = String(r["Choix"] || "").trim(); if (n !== cn) { cn = n; cr = ""; } cr = String(r["Créneau"] || "").trim() || cr; const c = String(r["Code"] || "").trim(); if (c && (!ci[c] || ci[c].free) ) ci[c] = { nom: r["Nom"], bref: r["En bref"], trajet: r["Trajet"], duree: r["Durée"], cout: r["Coût"], cr, free: /sans limite|facultatif|libre/.test(norm(r["Vote"])) }; });
       D = { I, liens, fil, dec, todo, heb, pre, plan, part, pts, vols, choix, votes, fm, ci };
       $("#error").innerHTML = "";
       render();
@@ -119,7 +119,7 @@
 
   function drawChoix() {
     const rows = D.choix || [];
-    const R = rows.map(r => ({ n: String(r["Choix"] || "").trim(), cr: r["Créneau"], q: r["Question"], l: String(r["Option"] || "").trim(), code: String(r["Code"] || r["Option"] || r["Nom"] || "").trim(), nom: r["Nom"], bref: r["En bref"], trajet: r["Trajet"], duree: r["Durée"], tout: r["Tout compris"], cout: r["Coût"], st: (r["Statut"] || "").trim(), vote: norm(r["Vote"]), report: String(r["Report"] || "").trim() })).filter(r => r.n && r.nom);
+    const R = rows.map(r => ({ n: String(r["Choix"] || "").trim(), cr: r["Créneau"], q: r["Question"], l: String(r["Option"] || "").trim(), code: String(r["Code"] || r["Option"] || r["Nom"] || "").trim(), nom: r["Nom"], bref: r["En bref"], trajet: r["Trajet"], duree: r["Durée"], tout: r["Tout compris"], cout: r["Coût"], st: (r["Statut"] || "").trim(), vote: norm(r["Vote"]), report: String(r["Report"] || "").trim(), cond: String(r["Si matin"] || "").trim(), grand: /^oui/.test(norm(r["Grande journée"])) || /journee entiere/.test(norm(r["Durée"])) })).filter(r => r.n && r.nom);
     const isOk = st => /^(retenu|choisi|reserve)/.test(norm(st));
     const crOf = {}; R.forEach(r => { if (r.cr && !crOf[r.n]) crOf[r.n] = r.cr; });
     const dayOf = n => String(crOf[n] || "").split(" ")[0].toLowerCase();
@@ -129,12 +129,14 @@
     const groups = []; const by = {};
     R.forEach(r => {
       if (!by[r.n]) { by[r.n] = { n: r.n, cr: "", q: "", max: 0, report: "", own: [] }; groups.push(by[r.n]); }
-      const g = by[r.n]; g.cr = g.cr || r.cr; g.q = g.q || r.q; g.report = g.report || r.report;
+      const g = by[r.n]; g.cr = g.cr || r.cr; g.q = g.q || r.q; g.report = g.report || r.report; g.cond = g.cond || r.cond;
       const m = parseInt(r.vote, 10); if (m > 0) g.max = m; else if (/sans limite|facultatif|libre/.test(r.vote)) { g.max = 99; g.free = true; } else if (!g.max) g.max = /sans ordre/.test(r.vote) ? 3 : 2;
       if (!isPast(r.st) && !(takenAt[r.code] && takenAt[r.code] !== r.n)) g.own.push(r);
     });
     const G = n => by[n];
     groups.forEach(g => { g.ok = g.own.filter(o => isOk(o.st)); });
+    // après-midi facultatif : sans objet si la sortie retenue le matin est une grande journée
+    groups.forEach(g => { const m = g.cond && by[g.cond]; g.skip = !!(m && m.ok.some(o => o.grand)); g.grands = m ? m.own.filter(o => o.grand) : []; });
     const st0 = voteState(), avis = st0.avis;
     // codes qu'un créneau peut recevoir : les siens et ceux reportés des créneaux précédents
     const reach = {}; groups.forEach(g => { reach[g.n] = new Set(g.own.map(o => o.code)); });
@@ -144,7 +146,7 @@
     const fin = parseD(D.I.vote_fin);
     const adults = (D.part || []).filter(p => norm(p["Catégorie"]) === "adulte").map(p => String(p["Prénom"] || "").trim()).filter(Boolean);
     const voters = [...new Set(votes.map(v => norm(v.qui)))];
-    const open = groups.filter(g => !g.ok.length);
+    const open = groups.filter(g => !g.ok.length && !g.skip);
     const mineIn = (n, who) => votes.find(v => norm(v.qui) === norm(who) && v.choix === n);
     const mine = g => qui ? mineIn(g.n, qui) : null;
     // pour la personne qui vote : les tuiles non choisies passent au créneau suivant
@@ -171,12 +173,19 @@
       const gv = votes.filter(v => v.choix === g.n), my = mine(g), n = gv.length;
       const ga = avis.filter(a => a.choix === g.n);
       const cnt = o => gv.filter(v => v.opts.includes(o.code)).length;
-      const done = g.ok.length > 0, live = canVote && !done;
-      const shown = done ? g.ok : g.list, max = Math.max(1, ...shown.map(cnt)), top = Math.max(0, ...shown.map(cnt));
+      const done = g.ok.length > 0 || g.skip, live = canVote && !done;
+      const shown = g.skip ? [] : done ? g.ok : g.list, max = Math.max(1, ...shown.map(cnt)), top = Math.max(0, ...shown.map(cnt));
       const nTop = shown.filter(o => cnt(o) === top).length, nVoted = shown.filter(o => cnt(o) > 0).length, showLead = top > 0 && (nTop === 1 || nTop < nVoted);
       return `<div class="card choix${done ? " done" : ""}" data-n="${esc(g.n)}" data-max="${g.max}">
-      <div class="ch-h"><span class="ref">Choix ${groups.indexOf(g) + 1}${g.cr ? " · " + esc(g.cr) : ""}</span>${done ? badge("valide", "Tranché") : my ? badge("valide", "A voté") : g.free ? badge("identifie", "Facultatif") : badge("a_lancer", `Choisissez ${g.max} options`)}</div>
+      <div class="ch-h"><span class="ref">Choix ${groups.indexOf(g) + 1}${g.cr ? " · " + esc(g.cr) : ""}</span>${g.skip ? badge("refus", "Sans objet") : done ? badge("valide", "Tranché") : my ? badge("valide", "A voté") : g.free ? badge("identifie", "Facultatif") : badge("a_lancer", `Choisissez ${g.max} options`)}</div>
       <h3>${esc(g.q)}</h3>
+      ${g.cond && by[g.cond] ? (() => {
+        const mday = dayOf(g.cond), mm = mine(by[g.cond]);
+        if (g.skip) return `<div class="notice cond">Pas d'après-midi à prévoir : le ${esc(mday)}, c'est une grande journée (${esc(by[g.cond].ok.filter(o => o.grand).map(o => o.nom).join(", "))}).</div>`;
+        if (by[g.cond].ok.length) return "";
+        const allG = mm && mm.opts.length && mm.opts.every(c => g.grands.some(o => o.code === c));
+        return `<div class="notice cond">Seulement si le ${esc(mday)} matin n'est pas une grande journée${g.grands.length ? ` (${esc(g.grands.map(o => o.nom).join(", "))})` : ""}.${allG ? " Vos choix du matin sont des grandes journées : cet après-midi ne comptera que si une sortie plus courte l'emporte." : ""}</div>`;
+      })() : ""}
       <ul class="opts">${shown.map(o => {
         const who = gv.filter(v => v.opts.includes(o.code)).map(v => v.qui), k = who.length, won = g.ok.includes(o);
         const sel = !!(my && my.opts.includes(o.code)), lead = !done && showLead && k === top;

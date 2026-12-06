@@ -491,3 +491,4 @@ body.noscroll{overflow:hidden}
   .fi-gal img{height:230px}
 }
 .fi-c .om{display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:4px}
+.notice.cond{margin:0 0 8px;font-size:13px}
