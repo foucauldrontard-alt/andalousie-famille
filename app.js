@@ -101,6 +101,7 @@
   const savePending = () => { try { localStorage.setItem(PEND, JSON.stringify(pending.slice(-50))); } catch (e) { /* rien */ } };
   const same = (a, b) => norm(a.qui) === norm(b.qui) && a.type === b.type && String(a.choix) === String(b.choix) && (a.options || "") === (b.options || "") && (a.texte || "") === (b.texte || "");
   const ini = n => String(n || "?").trim().charAt(0).toUpperCase();
+  let CANON = {};
 
   function voteState() {
     const rows = (D.votes || []).map(r => ({ le: r["Date"], qui: String(r["Qui"] || "").trim(), type: norm(r["Type"]) === "avis" ? "avis" : "vote", choix: String(r["Choix"] || "").trim(), options: String(r["Options"] || "").trim(), texte: String(r["Texte"] || "").trim() })).filter(r => r.qui && r.choix);
@@ -114,11 +115,19 @@
 
   function drawChoix() {
     const rows = D.choix || [];
-    const R = rows.map(r => ({ n: String(r["Choix"] || "").trim(), cr: r["Créneau"], q: r["Question"], l: String(r["Option"] || "").trim(), nom: r["Nom"], bref: r["En bref"], trajet: r["Trajet"], duree: r["Durée"], cout: r["Coût"], st: (r["Statut"] || "").trim(), multi: /plusieurs/.test(norm(r["Vote"])) })).filter(r => r.n && r.nom);
+    const R = rows.map(r => ({ n: String(r["Choix"] || "").trim(), cr: r["Créneau"], q: r["Question"], l: String(r["Option"] || "").trim(), code: String(r["Code"] || r["Option"] || r["Nom"] || "").trim(), nom: r["Nom"], bref: r["En bref"], trajet: r["Trajet"], duree: r["Durée"], cout: r["Coût"], st: (r["Statut"] || "").trim(), multi: /plusieurs/.test(norm(r["Vote"])) })).filter(r => r.n && r.nom);
+    const isOk = st => /^(retenu|choisi|reserve)/.test(norm(st));
+    const crOf = {}; R.forEach(r => { if (r.cr && !crOf[r.n]) crOf[r.n] = r.cr; });
+    const shortCr = n => { const c = String(crOf[n] || ""); return c ? (c.split(" ")[0] + " " + (c.includes(",") ? c.split(",").pop().trim() : "")).trim().toLowerCase() : "choix " + n; };
+    // une activité retenue pour un créneau disparaît des autres ; écartée, elle reste proposée ailleurs
+    const takenAt = {}; R.forEach(r => { if (isOk(r.st)) takenAt[r.code] = r.n; });
+    CANON = {}; R.forEach(r => { const m = CANON[r.n] = CANON[r.n] || {}; m[r.code] = r.code; if (r.l) m[r.l] = r.code; });
     const groups = []; const by = {};
-    R.forEach(r => { if (!by[r.n]) { by[r.n] = { n: r.n, cr: "", q: "", multi: false, opts: [] }; groups.push(by[r.n]); } const g = by[r.n]; g.cr = g.cr || r.cr; g.q = g.q || r.q; g.multi = g.multi || r.multi; if (!isPast(r.st)) g.opts.push(r); });
-    groups.forEach(g => { g.ok = g.opts.filter(o => /^(retenu|choisi|reserve)/.test(norm(o.st))); });
-    const { votes, avis } = voteState();
+    R.forEach(r => { if (!by[r.n]) { by[r.n] = { n: r.n, cr: "", q: "", multi: false, opts: [] }; groups.push(by[r.n]); } const g = by[r.n]; g.cr = g.cr || r.cr; g.q = g.q || r.q; g.multi = g.multi || r.multi; if (!isPast(r.st) && !(takenAt[r.code] && takenAt[r.code] !== r.n)) g.opts.push(r); });
+    groups.forEach(g => { g.ok = g.opts.filter(o => isOk(o.st)); g.opts.forEach((o, i) => { o.dl = String.fromCharCode(65 + i); }); });
+    const elsewhere = o => groups.filter(g => g.n !== o.n && !g.ok.length && g.opts.some(x => x.code === o.code)).map(g => shortCr(g.n));
+    const st0 = voteState();
+    const votes = st0.votes.map(v => ({ ...v, opts: v.opts.map(t => (CANON[v.choix] || {})[t] || t) })), avis = st0.avis;
     const canVote = isUrl(D.I.vote);
     const fin = parseD(D.I.vote_fin);
     const adults = (D.part || []).filter(p => norm(p["Catégorie"]) === "adulte").map(p => String(p["Prénom"] || "").trim()).filter(Boolean);
@@ -138,19 +147,23 @@
     $("#vote-cards").innerHTML = groups.map(g => {
       const gv = votes.filter(v => v.choix === g.n), my = mine(g), n = gv.length;
       const ga = avis.filter(a => a.choix === g.n);
-      const max = Math.max(1, ...g.opts.map(o => gv.filter(v => v.opts.includes(o.l)).length));
+      // vote classé : 1er choix = 3 points, 2e = 2, 3e = 1
+      const ptsOf = o => gv.reduce((t, v) => { const r = v.opts.indexOf(o.code); return t + (r >= 0 && r < 3 ? 3 - r : 0); }, 0);
+      const scores = g.opts.map(ptsOf), max = Math.max(1, ...scores), top = Math.max(0, ...scores);
       const done = g.ok.length > 0, live = canVote && !done;
       return `<div class="card choix${done ? " done" : ""}" data-n="${esc(g.n)}" data-multi="${g.multi ? 1 : 0}">
-      <div class="ch-h"><span class="ref">Choix ${esc(g.n)}${g.cr ? " · " + esc(g.cr) : ""}</span>${done ? badge("valide", "Tranché") : my ? badge("valide", "A voté") : badge("a_lancer", g.multi ? "Plusieurs choix possibles" : "Un seul choix")}</div>
+      <div class="ch-h"><span class="ref">Choix ${groups.indexOf(g) + 1}${g.cr ? " · " + esc(g.cr) : ""}</span>${done ? badge("valide", "Tranché") : my ? badge("valide", "A voté") : badge("a_lancer", "Classez 3 options")}</div>
       <h3>${esc(g.q)}</h3>
-      <ul class="opts">${g.opts.map(o => {
-        const who = gv.filter(v => v.opts.includes(o.l)).map(v => v.qui), k = who.length, won = g.ok.includes(o), sel = my && my.opts.includes(o.l);
-        return `<li class="${won ? "won" : done ? "dim" : ""}${sel ? " sel" : ""}">
-          <button type="button" class="vote-btn" data-l="${esc(o.l)}" ${live ? "" : "disabled"} aria-pressed="${sel ? "true" : "false"}" title="${live ? (sel ? "Retirer mon vote" : "Voter pour cette option") : ""}"><span class="ol">${esc(o.l)}</span></button>
-          <div class="ob-w"><div class="on">${esc(o.nom)}${won ? " ✓" : ""}</div>${o.bref ? `<div class="ob">${esc(o.bref)}</div>` : ""}<div class="om">${[o.trajet, o.duree, o.cout].filter(Boolean).map(esc).join(" · ")}</div>
-          ${n ? `<div class="tally"><i style="width:${k / max * 100}%"></i></div><div class="tw">${k ? `<b>${k}</b> ${esc(who.join(", "))}` : "Pas encore de voix"}</div>` : ""}</div></li>`;
+      <ul class="opts">${(done ? g.ok : g.opts).map(o => {
+        const who = gv.map(v => ({ q: v.qui, r: v.opts.indexOf(o.code) })).filter(x => x.r >= 0).sort((a, b) => a.r - b.r), also = done ? [] : elsewhere(o), k = ptsOf(o), won = g.ok.includes(o);
+        const rank = my ? my.opts.indexOf(o.code) : -1, sel = rank >= 0, lead = !done && top > 0 && k === top;
+        return `<li class="${won ? "won" : done ? "dim" : ""}${sel ? " sel" : ""}${lead ? " lead" : ""}">
+          <button type="button" class="vote-btn" data-l="${esc(o.code)}" ${live ? "" : "disabled"} aria-pressed="${sel ? "true" : "false"}" title="${live ? (sel ? "Retirer de mon classement" : "Ajouter à mon classement") : ""}"><span class="ol">${sel ? rank + 1 : esc(o.dl)}</span></button>
+          <div class="ob-w"><div class="on">${esc(o.nom)}${won ? " ✓" : ""}${lead ? ` <span class="lead-tag">En tête</span>` : ""}</div>${o.bref ? `<div class="ob">${esc(o.bref)}</div>` : ""}<div class="om">${[o.trajet, o.duree, o.cout].filter(Boolean).map(esc).join(" · ")}</div>${also.length ? `<div class="also">Aussi proposée ${esc(also.join(", "))}</div>` : ""}
+          ${n ? `<div class="tally"><i style="width:${k / max * 100}%"></i></div><div class="tw">${who.length ? `<b>${k} pt${k > 1 ? "s" : ""}</b> · ${who.map(x => `${esc(x.q)} <span class="rk">${x.r + 1}</span>`).join(", ")}` : "Pas encore de voix"}</div>` : ""}</div></li>`;
       }).join("")}</ul>
-      ${live ? `<div class="hint small muted">${g.multi ? "Touchez les lettres de toutes les options qui vous plaisent." : "Touchez la lettre de l'option que vous préférez."}</div>` : ""}
+      ${done && g.opts.length > g.ok.length ? `<div class="hint small muted">Les autres options restent proposées sur les créneaux compatibles.</div>` : ""}
+      ${live ? `<div class="hint small muted">Touchez jusqu'à 3 options dans l'ordre de vos préférences : votre 1er choix, puis le 2e, puis le 3e. Touchez à nouveau pour retirer.</div>` : ""}
       <div class="avis-list">${ga.map(a => `<div class="avis-it"><span class="av">${esc(ini(a.qui))}</span><div><div class="small"><b>${esc(a.qui)}</b>${a.attente ? " · envoi en cours" : (parseD(a.le) ? " · " + fDay(parseD(a.le)) : "")}</div><div>${esc(a.texte)}</div></div></div>`).join("")}</div>
       ${live ? `<form class="avis-form"><textarea rows="2" maxlength="800" placeholder="Votre avis sur ce choix (facultatif)"></textarea><button class="btn sm" type="submit">Publier</button></form>` : ""}
     </div>`;
@@ -177,9 +190,10 @@
     const b = e.target.closest(".vote-btn"); if (!b || b.disabled) return;
     if (!qui) { toast("Choisissez d'abord votre prénom"); document.getElementById("vote-who").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
     const card = b.closest(".choix"), n = card.dataset.n, l = b.dataset.l;
-    const multi = card.dataset.multi === "1";
-    const cur = (voteState().votes.find(v => norm(v.qui) === norm(qui) && v.choix === n) || { opts: [] }).opts;
-    const next = multi ? (cur.includes(l) ? cur.filter(x => x !== l) : cur.concat(l).sort()) : (cur.includes(l) ? [] : [l]);
+    const valid = [...card.querySelectorAll(".vote-btn")].map(x => x.dataset.l);
+    const cur = (voteState().votes.find(v => norm(v.qui) === norm(qui) && v.choix === n) || { opts: [] }).opts.map(t => (CANON[n] || {})[t] || t).filter(t => valid.includes(t));
+    if (!cur.includes(l) && cur.length >= 3) { toast("3 choix au maximum : touchez-en un pour le retirer"); return; }
+    const next = cur.includes(l) ? cur.filter(x => x !== l) : cur.concat(l);
     send({ qui, type: "vote", choix: n, options: next.join(",") });
   });
   document.addEventListener("submit", e => {

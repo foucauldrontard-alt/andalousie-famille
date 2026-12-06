@@ -401,6 +401,10 @@ body.chat-open{overflow:hidden}
 .opts li.won .on{color:var(--olive)}
 .opts li.dim{opacity:.5}
 .choix .hint{margin-top:2px}
+.opts .also{font-size:11.5px;color:var(--sky);margin-top:2px}
+.opts .rk{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:var(--terra-soft);color:var(--terra);font-size:10px;font-weight:700;vertical-align:1px}
+.lead-tag{font-size:10.5px;font-weight:700;color:#fff;background:var(--ochre);border-radius:999px;padding:1px 7px;vertical-align:2px;margin-left:4px}
+.opts li.lead .tally i{background:var(--ochre)}
 .avis-list:empty{display:none}
 .avis-list{border-top:1px solid var(--line);padding-top:10px;margin-top:4px;display:flex;flex-direction:column;gap:10px}
 .avis-it{display:flex;gap:10px;font-size:13.5px}

@@ -6,7 +6,7 @@ Appli web de suivi du séjour familial du 23 au 27 février 2027 (Serranía de R
 
 Site statique (HTML, CSS, JavaScript, sans build) hébergé sur GitHub Pages. Les données ne sont pas dans ce dépôt : la page les lit en direct dans une feuille Google Sheets partagée en lecture, dont l'identifiant arrive par le lien d'accès (`?k=<identifiant>`, mémorisé ensuite dans le navigateur).
 
-Onglets lus dans la feuille : `Infos`, `Fil`, `Décisions`, `À faire`, `Hébergements`, `Prestataires`, `Trajets`, `Point du jour`, `Choix`, `Votes`, `Plan (fichier de Noé)`, `Participants (fichier de Noé)`. Les deux derniers recopient le fichier de suivi de Noé par `IMPORTRANGE`, sans les colonnes santé et régimes. L'onglet `Choix` liste les options du programme à trancher ensemble, une ligne par option : statut « Retenu » pour l'option choisie, « Écarté » pour la masquer ; colonne `Vote` à « plusieurs » pour autoriser plusieurs options.
+Onglets lus dans la feuille : `Infos`, `Fil`, `Décisions`, `À faire`, `Hébergements`, `Prestataires`, `Trajets`, `Point du jour`, `Choix`, `Votes`, `Plan (fichier de Noé)`, `Participants (fichier de Noé)`. Les deux derniers recopient le fichier de suivi de Noé par `IMPORTRANGE`, sans les colonnes santé et régimes. L'onglet `Choix` liste les options du programme à trancher ensemble, une ligne par option et par créneau : une même activité (même `Code`) peut être proposée sur plusieurs créneaux compatibles. Statut « Retenu » pour l'option choisie : l'activité disparaît alors des autres créneaux ; « Écarté » la masque sur ce créneau seulement.
 
 ## Trajets
 
@@ -14,7 +14,7 @@ L'onglet `Trajets` décrit comment chaque foyer arrive et repart (une ligne par 
 
 ## Votes et avis
 
-Sur l'accueil, chacun choisit son prénom (mémorisé dans le navigateur), vote pour les options de chaque choix et laisse un avis. L'appli envoie chaque vote ou avis à un script Google Apps Script lié à la feuille (« Votes Andalousie », déployé en application web), qui l'ajoute à l'onglet `Votes` (Date, Qui, Type, Choix, Options, Texte). L'adresse du script est la ligne `vote` de l'onglet `Infos`, la date limite la ligne `vote_fin`. Le dernier vote d'une personne pour un choix remplace les précédents.
+Sur l'accueil, chacun choisit son prénom (mémorisé dans le navigateur), classe jusqu'à 3 options par créneau dans l'ordre de ses préférences (3 points pour le 1er choix, 2 pour le 2e, 1 pour le 3e) et laisse un avis. L'appli envoie chaque vote ou avis à un script Google Apps Script lié à la feuille (« Votes Andalousie », déployé en application web), qui l'ajoute à l'onglet `Votes` (Date, Qui, Type, Choix, Options, Texte). L'adresse du script est la ligne `vote` de l'onglet `Infos`, la date limite la ligne `vote_fin`. Le dernier vote d'une personne pour un choix remplace les précédents.
 
 ## Chat avec Claude
 
