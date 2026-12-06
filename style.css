@@ -391,7 +391,8 @@ body.chat-open{overflow:hidden}
 .opts li.sel .ol{background:var(--terra);border-color:var(--terra);color:#fff}
 .opts .on{font-weight:600;font-size:14.5px}
 .opts .ob{font-size:13px}
-.opts .om{font-size:12px;color:var(--muted);margin-top:1px}
+.opts .om{font-size:12px;color:var(--muted);margin-top:3px;display:flex;flex-wrap:wrap;gap:3px 12px}
+.opts .om-i b{font-weight:600;color:var(--ink);opacity:.75;margin-right:2px}
 .tally{height:6px;background:var(--grey-soft);border-radius:3px;margin-top:7px;overflow:hidden}
 .tally i{display:block;height:100%;background:var(--terra);border-radius:3px}
 .opts li.sel .tally i{background:var(--olive)}
