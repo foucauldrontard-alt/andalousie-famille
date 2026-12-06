@@ -141,7 +141,12 @@
     // codes qu'un créneau peut recevoir : les siens et ceux reportés des créneaux précédents
     const reach = {}; groups.forEach(g => { reach[g.n] = new Set(g.own.map(o => o.code)); });
     groups.forEach(g => { if (g.report && reach[g.report]) reach[g.n].forEach(c => reach[g.report].add(c)); });
-    const votes = st0.votes.map(v => { const g = G(v.choix); const opts = [...new Set(v.opts.map(t => (CANON[v.choix] || {})[t] || t))].filter(c => !reach[v.choix] || reach[v.choix].has(c)); return { ...v, opts: g ? opts.slice(0, Math.max(g.max, opts.length > 3 ? opts.length : g.max)) : opts }; }).filter(v => v.opts.length);
+    let votes = st0.votes.map(v => { const g = G(v.choix); const opts = [...new Set(v.opts.map(t => (CANON[v.choix] || {})[t] || t))].filter(c => !reach[v.choix] || reach[v.choix].has(c)); return { ...v, opts: g ? opts.slice(0, Math.max(g.max, opts.length > 3 ? opts.length : g.max)) : opts }; }).filter(v => v.opts.length);
+    // une activité choisie par une personne ne compte que dans le premier créneau où elle l'a choisie
+    const gIdx = {}; groups.forEach((g, i) => { gIdx[g.n] = i; });
+    const seenBy = {};
+    votes.slice().sort((a, b) => (gIdx[a.choix] ?? 99) - (gIdx[b.choix] ?? 99)).forEach(v => { const s = seenBy[norm(v.qui)] = seenBy[norm(v.qui)] || new Set(); v.opts = v.opts.filter(c => !s.has(c)); v.opts.forEach(c => s.add(c)); });
+    votes = votes.filter(v => v.opts.length);
     const canVote = isUrl(D.I.vote);
     const fin = parseD(D.I.vote_fin);
     const adults = (D.part || []).filter(p => norm(p["Catégorie"]) === "adulte").map(p => String(p["Prénom"] || "").trim()).filter(Boolean);
@@ -151,15 +156,17 @@
     const mine = g => qui ? mineIn(g.n, qui) : null;
     // pour la personne qui vote : les tuiles non choisies passent au créneau suivant
     const carried = {}; groups.forEach(g => { carried[g.n] = carried[g.n] || []; });
+    const myCodes = new Set(qui ? votes.filter(v => norm(v.qui) === norm(qui)).flatMap(v => v.opts) : []);
     groups.forEach(g => {
-      g.list = g.own.map(o => ({ ...o, from: "" })).concat((carried[g.n] || []).filter(c => !g.own.some(o => o.code === c.code)));
       const my = mine(g);
+      // pour la personne qui vote : une activité qu'elle a choisie dans un autre créneau n'y apparaît plus
+      const all = g.own.map(o => ({ ...o, from: "" })).concat((carried[g.n] || []).filter(c => !g.own.some(o => o.code === c.code)));
+      g.list = all.filter(o => !(myCodes.has(o.code) && !(my && my.opts.includes(o.code))));
+      g.hidden = all.length - g.list.length;
       if (g.report && G(g.report) && qui && !g.ok.length) carried[g.report] = (carried[g.report] || []).concat(g.list.filter(o => !(my && my.opts.includes(o.code)) && !(takenAt[o.code] && takenAt[o.code] !== g.report)).map(o => ({ ...o, from: o.from || dayOf(g.n) })));
       g.list.forEach((o, i) => { o.dl = String.fromCharCode(65 + i); });
     });
     const todoMine = open.filter(g => !g.free && !(qui && mine(g))).length;
-    // pour un créneau facultatif : rappeler ce que la personne a déjà choisi le matin
-    const pickedAt = {}; if (qui) groups.filter(g => !g.free).forEach(g => { const my = mine(g); if (my) my.opts.forEach(c => { if (!pickedAt[c]) pickedAt[c] = dayOf(g.n); }); });
 
     $("#vote-zone").hidden = !groups.length;
     if (!groups.length) return 0;
@@ -191,9 +198,10 @@
         const sel = !!(my && my.opts.includes(o.code)), lead = !done && showLead && k === top;
         return `<li class="${won ? "won" : ""}${sel ? " sel" : ""}${lead ? " lead" : ""}${o.from ? " carried" : ""}">
           <button type="button" class="vote-btn" data-l="${esc(o.code)}" ${live ? "" : "disabled"} aria-pressed="${sel ? "true" : "false"}" title="${live ? (sel ? "Retirer mon choix" : "Choisir cette option") : ""}"><span class="ol">${sel ? "✓" : esc(o.dl)}</span></button>
-          <div class="ob-w">${o.from ? `<div class="from">Reportée de ${esc(o.from)}</div>` : ""}${g.free && pickedAt[o.code] ? `<div class="from">Déjà dans vos choix du ${esc(pickedAt[o.code])} matin</div>` : ""}<div class="on">${esc(o.nom)}${won ? " ✓" : ""}${lead ? ` <span class="lead-tag">En tête</span>` : ""}</div>${o.bref ? `<div class="ob">${esc(o.bref)}</div>` : ""}<div class="om">${[["Trajet", o.trajet], ["Durée", o.duree], ["Tout compris", g.free ? o.tout : ""], ["Coût", o.cout]].filter(x => String(x[1] || "").trim()).map(([kk, vv]) => `<span class="om-i"><b>${kk}</b> ${esc(vv)}</span>`).join("")}</div>${ficheLink(o.code)}
+          <div class="ob-w">${o.from ? `<div class="from">Reportée de ${esc(o.from)}</div>` : ""}<div class="on">${esc(o.nom)}${won ? " ✓" : ""}${lead ? ` <span class="lead-tag">En tête</span>` : ""}</div>${o.bref ? `<div class="ob">${esc(o.bref)}</div>` : ""}<div class="om">${[["Trajet", o.trajet], ["Durée", o.duree], ["Tout compris", g.free ? o.tout : ""], ["Coût", o.cout]].filter(x => String(x[1] || "").trim()).map(([kk, vv]) => `<span class="om-i"><b>${kk}</b> ${esc(vv)}</span>`).join("")}</div>${ficheLink(o.code)}
           ${n ? `<div class="tally"><i style="width:${k / max * 100}%"></i></div><div class="tw">${k ? `<b>${k} voix</b> · ${esc(who.join(", "))}` : (g.free ? "Pas encore de voix" : "Pas encore de voix ce jour-là")}</div>` : ""}</div></li>`;
       }).join("")}</ul>
+      ${live && g.hidden ? `<div class="hint small muted">${g.hidden > 1 ? `${g.hidden} sorties que vous avez déjà choisies dans un autre créneau n'apparaissent plus ici.` : "Une sortie que vous avez déjà choisie dans un autre créneau n'apparaît plus ici."}</div>` : ""}
       ${live && g.free ? `<div class="hint small muted">Touchez toutes les sorties que vous aimeriez faire un après-midi, autant que vous voulez, ou aucune. Ce sont les sorties de 3 h maximum, trajet aller-retour compris.</div>` : ""}
       ${live && !g.free ? `<div class="hint small muted">Touchez les ${g.max} options qui vous plaisent le plus. Touchez à nouveau pour retirer.${g.report && G(g.report) ? ` Celles que vous ne choisissez pas passent au ${esc(dayOf(g.report))} matin.` : ""}</div>` : ""}
       <div class="avis-list">${ga.map(a => `<div class="avis-it"><span class="av">${esc(ini(a.qui))}</span><div><div class="small"><b>${esc(a.qui)}</b>${a.attente ? " · envoi en cours" : (parseD(a.le) ? " · " + fDay(parseD(a.le)) : "")}</div><div>${esc(a.texte)}</div></div></div>`).join("")}</div>
