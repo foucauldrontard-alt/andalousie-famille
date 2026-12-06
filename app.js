@@ -148,7 +148,7 @@
     groups.forEach(g => {
       g.list = g.own.map(o => ({ ...o, from: "" })).concat((carried[g.n] || []).filter(c => !g.own.some(o => o.code === c.code)));
       const my = mine(g);
-      if (g.report && G(g.report) && my && !g.ok.length) carried[g.report] = (carried[g.report] || []).concat(g.list.filter(o => !my.opts.includes(o.code) && !(takenAt[o.code] && takenAt[o.code] !== g.report)).map(o => ({ ...o, from: o.from || dayOf(g.n) })));
+      if (g.report && G(g.report) && qui && !g.ok.length) carried[g.report] = (carried[g.report] || []).concat(g.list.filter(o => !(my && my.opts.includes(o.code)) && !(takenAt[o.code] && takenAt[o.code] !== g.report)).map(o => ({ ...o, from: o.from || dayOf(g.n) })));
       g.list.forEach((o, i) => { o.dl = String.fromCharCode(65 + i); });
     });
     const todoMine = qui ? open.filter(g => !mine(g)).length : open.length;
@@ -168,7 +168,6 @@
       const done = g.ok.length > 0, live = canVote && !done;
       const shown = done ? g.ok : g.list, max = Math.max(1, ...shown.map(cnt)), top = Math.max(0, ...shown.map(cnt));
       const nTop = shown.filter(o => cnt(o) === top).length, nVoted = shown.filter(o => cnt(o) > 0).length, showLead = top > 0 && (nTop === 1 || nTop < nVoted);
-      const prev = groups.find(x => x.report === g.n), waiting = live && prev && !prev.ok.length && qui && !mine(prev);
       return `<div class="card choix${done ? " done" : ""}" data-n="${esc(g.n)}" data-max="${g.max}">
       <div class="ch-h"><span class="ref">Choix ${groups.indexOf(g) + 1}${g.cr ? " · " + esc(g.cr) : ""}</span>${done ? badge("valide", "Tranché") : my ? badge("valide", "A voté") : badge("a_lancer", `Choisissez ${g.max} options`)}</div>
       <h3>${esc(g.q)}</h3>
@@ -181,7 +180,6 @@
           ${n ? `<div class="tally"><i style="width:${k / max * 100}%"></i></div><div class="tw">${k ? `<b>${k} voix</b> · ${esc(who.join(", "))}` : "Pas encore de voix ce jour-là"}</div>` : ""}</div></li>`;
       }).join("")}</ul>
       ${live ? `<div class="hint small muted">Touchez les ${g.max} options qui vous plaisent le plus. Touchez à nouveau pour retirer.${g.report && G(g.report) ? ` Celles que vous ne choisissez pas passent au ${esc(dayOf(g.report))} matin.` : ""}</div>` : ""}
-      ${waiting ? `<div class="hint small muted">Les sorties que vous ne choisirez pas ${esc(dayOf(prev.n))} s'ajouteront ici.</div>` : ""}
       <div class="avis-list">${ga.map(a => `<div class="avis-it"><span class="av">${esc(ini(a.qui))}</span><div><div class="small"><b>${esc(a.qui)}</b>${a.attente ? " · envoi en cours" : (parseD(a.le) ? " · " + fDay(parseD(a.le)) : "")}</div><div>${esc(a.texte)}</div></div></div>`).join("")}</div>
       ${live ? `<form class="avis-form"><textarea rows="2" maxlength="800" placeholder="Votre avis sur ce choix (facultatif)"></textarea><button class="btn sm" type="submit">Publier</button></form>` : ""}
     </div>`;
