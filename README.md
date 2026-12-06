@@ -14,7 +14,7 @@ L'onglet `Trajets` décrit comment chaque foyer arrive et repart (une ligne par 
 
 ## Votes et avis
 
-Sur l'accueil, chacun choisit son prénom (mémorisé dans le navigateur), classe jusqu'à 3 options par créneau dans l'ordre de ses préférences (3 points pour le 1er choix, 2 pour le 2e, 1 pour le 3e) et laisse un avis. L'appli envoie chaque vote ou avis à un script Google Apps Script lié à la feuille (« Votes Andalousie », déployé en application web), qui l'ajoute à l'onglet `Votes` (Date, Qui, Type, Choix, Options, Texte). L'adresse du script est la ligne `vote` de l'onglet `Infos`, la date limite la ligne `vote_fin`. Le dernier vote d'une personne pour un choix remplace les précédents.
+Sur l'accueil, chacun choisit son prénom (mémorisé dans le navigateur), classe jusqu'à 3 options par créneau dans l'ordre de ses préférences (3 points pour le 1er choix, 2 pour le 2e, 1 pour le 3e) et laisse un avis. Un créneau dont la colonne `Vote` vaut « sans ordre » (les soirées) se vote sans classement : 3 options au plus, une voix chacune. L'appli envoie chaque vote ou avis à un script Google Apps Script lié à la feuille (« Votes Andalousie », déployé en application web), qui l'ajoute à l'onglet `Votes` (Date, Qui, Type, Choix, Options, Texte). L'adresse du script est la ligne `vote` de l'onglet `Infos`, la date limite la ligne `vote_fin`. Le dernier vote d'une personne pour un choix remplace les précédents.
 
 ## Chat avec Claude
 

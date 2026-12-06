@@ -115,7 +115,7 @@
 
   function drawChoix() {
     const rows = D.choix || [];
-    const R = rows.map(r => ({ n: String(r["Choix"] || "").trim(), cr: r["Créneau"], q: r["Question"], l: String(r["Option"] || "").trim(), code: String(r["Code"] || r["Option"] || r["Nom"] || "").trim(), nom: r["Nom"], bref: r["En bref"], trajet: r["Trajet"], duree: r["Durée"], cout: r["Coût"], st: (r["Statut"] || "").trim(), multi: /plusieurs/.test(norm(r["Vote"])) })).filter(r => r.n && r.nom);
+    const R = rows.map(r => ({ n: String(r["Choix"] || "").trim(), cr: r["Créneau"], q: r["Question"], l: String(r["Option"] || "").trim(), code: String(r["Code"] || r["Option"] || r["Nom"] || "").trim(), nom: r["Nom"], bref: r["En bref"], trajet: r["Trajet"], duree: r["Durée"], cout: r["Coût"], st: (r["Statut"] || "").trim(), multi: /plusieurs/.test(norm(r["Vote"])), unord: /sans ordre|libre/.test(norm(r["Vote"])) })).filter(r => r.n && r.nom);
     const isOk = st => /^(retenu|choisi|reserve)/.test(norm(st));
     const crOf = {}; R.forEach(r => { if (r.cr && !crOf[r.n]) crOf[r.n] = r.cr; });
     const shortCr = n => { const c = String(crOf[n] || ""); return c ? (c.split(" ")[0] + " " + (c.includes(",") ? c.split(",").pop().trim() : "")).trim().toLowerCase() : "choix " + n; };
@@ -123,7 +123,7 @@
     const takenAt = {}; R.forEach(r => { if (isOk(r.st)) takenAt[r.code] = r.n; });
     CANON = {}; R.forEach(r => { const m = CANON[r.n] = CANON[r.n] || {}; m[r.code] = r.code; if (r.l) m[r.l] = r.code; });
     const groups = []; const by = {};
-    R.forEach(r => { if (!by[r.n]) { by[r.n] = { n: r.n, cr: "", q: "", multi: false, opts: [] }; groups.push(by[r.n]); } const g = by[r.n]; g.cr = g.cr || r.cr; g.q = g.q || r.q; g.multi = g.multi || r.multi; if (!isPast(r.st) && !(takenAt[r.code] && takenAt[r.code] !== r.n)) g.opts.push(r); });
+    R.forEach(r => { if (!by[r.n]) { by[r.n] = { n: r.n, cr: "", q: "", multi: false, unord: false, opts: [] }; groups.push(by[r.n]); } const g = by[r.n]; g.cr = g.cr || r.cr; g.q = g.q || r.q; g.multi = g.multi || r.multi; g.unord = g.unord || r.unord; if (!isPast(r.st) && !(takenAt[r.code] && takenAt[r.code] !== r.n)) g.opts.push(r); });
     groups.forEach(g => { g.ok = g.opts.filter(o => isOk(o.st)); g.opts.forEach((o, i) => { o.dl = String.fromCharCode(65 + i); }); });
     const elsewhere = o => groups.filter(g => g.n !== o.n && !g.ok.length && g.opts.some(x => x.code === o.code)).map(g => shortCr(g.n));
     const st0 = voteState();
@@ -148,22 +148,23 @@
       const gv = votes.filter(v => v.choix === g.n), my = mine(g), n = gv.length;
       const ga = avis.filter(a => a.choix === g.n);
       // vote classé : 1er choix = 3 points, 2e = 2, 3e = 1
-      const ptsOf = o => gv.reduce((t, v) => { const r = v.opts.indexOf(o.code); return t + (r >= 0 && r < 3 ? 3 - r : 0); }, 0);
+      // soirées (« sans ordre ») : 3 choix sans classement, 1 voix chacun
+      const ptsOf = o => gv.reduce((t, v) => { const r = v.opts.indexOf(o.code); return t + (r < 0 ? 0 : g.unord ? 1 : r < 3 ? 3 - r : 0); }, 0);
       const scores = g.opts.map(ptsOf), max = Math.max(1, ...scores), top = Math.max(0, ...scores);
       const done = g.ok.length > 0, live = canVote && !done;
-      return `<div class="card choix${done ? " done" : ""}" data-n="${esc(g.n)}" data-multi="${g.multi ? 1 : 0}">
-      <div class="ch-h"><span class="ref">Choix ${groups.indexOf(g) + 1}${g.cr ? " · " + esc(g.cr) : ""}</span>${done ? badge("valide", "Tranché") : my ? badge("valide", "A voté") : badge("a_lancer", "Classez 3 options")}</div>
+      return `<div class="card choix${done ? " done" : ""}" data-n="${esc(g.n)}" data-multi="${g.multi ? 1 : 0}" data-unord="${g.unord ? 1 : 0}">
+      <div class="ch-h"><span class="ref">Choix ${groups.indexOf(g) + 1}${g.cr ? " · " + esc(g.cr) : ""}</span>${done ? badge("valide", "Tranché") : my ? badge("valide", "A voté") : badge("a_lancer", g.unord ? "Choisissez 3 options" : "Classez 3 options")}</div>
       <h3>${esc(g.q)}</h3>
       <ul class="opts">${(done ? g.ok : g.opts).map(o => {
         const who = gv.map(v => ({ q: v.qui, r: v.opts.indexOf(o.code) })).filter(x => x.r >= 0).sort((a, b) => a.r - b.r), also = done ? [] : elsewhere(o), k = ptsOf(o), won = g.ok.includes(o);
         const rank = my ? my.opts.indexOf(o.code) : -1, sel = rank >= 0, lead = !done && top > 0 && k === top;
         return `<li class="${won ? "won" : done ? "dim" : ""}${sel ? " sel" : ""}${lead ? " lead" : ""}">
-          <button type="button" class="vote-btn" data-l="${esc(o.code)}" ${live ? "" : "disabled"} aria-pressed="${sel ? "true" : "false"}" title="${live ? (sel ? "Retirer de mon classement" : "Ajouter à mon classement") : ""}"><span class="ol">${sel ? rank + 1 : esc(o.dl)}</span></button>
+          <button type="button" class="vote-btn" data-l="${esc(o.code)}" ${live ? "" : "disabled"} aria-pressed="${sel ? "true" : "false"}" title="${live ? (sel ? "Retirer de mon classement" : "Ajouter à mon classement") : ""}"><span class="ol">${sel ? (g.unord ? "✓" : rank + 1) : esc(o.dl)}</span></button>
           <div class="ob-w"><div class="on">${esc(o.nom)}${won ? " ✓" : ""}${lead ? ` <span class="lead-tag">En tête</span>` : ""}</div>${o.bref ? `<div class="ob">${esc(o.bref)}</div>` : ""}<div class="om">${[o.trajet, o.duree, o.cout].filter(Boolean).map(esc).join(" · ")}</div>${also.length ? `<div class="also">Aussi proposée ${esc(also.join(", "))}</div>` : ""}
-          ${n ? `<div class="tally"><i style="width:${k / max * 100}%"></i></div><div class="tw">${who.length ? `<b>${k} pt${k > 1 ? "s" : ""}</b> · ${who.map(x => `${esc(x.q)} <span class="rk">${x.r + 1}</span>`).join(", ")}` : "Pas encore de voix"}</div>` : ""}</div></li>`;
+          ${n ? `<div class="tally"><i style="width:${k / max * 100}%"></i></div><div class="tw">${who.length ? (g.unord ? `<b>${k} voix</b> · ${who.map(x => esc(x.q)).join(", ")}` : `<b>${k} pt${k > 1 ? "s" : ""}</b> · ${who.map(x => `${esc(x.q)} <span class="rk">${x.r + 1}</span>`).join(", ")}`) : "Pas encore de voix"}</div>` : ""}</div></li>`;
       }).join("")}</ul>
       ${done && g.opts.length > g.ok.length ? `<div class="hint small muted">Les autres options restent proposées sur les créneaux compatibles.</div>` : ""}
-      ${live ? `<div class="hint small muted">Touchez jusqu'à 3 options dans l'ordre de vos préférences : votre 1er choix, puis le 2e, puis le 3e. Touchez à nouveau pour retirer.</div>` : ""}
+      ${live ? `<div class="hint small muted">${g.unord ? "Touchez les 3 options qui vous plaisent le plus, sans ordre. Touchez à nouveau pour retirer." : "Touchez jusqu'à 3 options dans l'ordre de vos préférences : votre 1er choix, puis le 2e, puis le 3e. Touchez à nouveau pour retirer."}</div>` : ""}
       <div class="avis-list">${ga.map(a => `<div class="avis-it"><span class="av">${esc(ini(a.qui))}</span><div><div class="small"><b>${esc(a.qui)}</b>${a.attente ? " · envoi en cours" : (parseD(a.le) ? " · " + fDay(parseD(a.le)) : "")}</div><div>${esc(a.texte)}</div></div></div>`).join("")}</div>
       ${live ? `<form class="avis-form"><textarea rows="2" maxlength="800" placeholder="Votre avis sur ce choix (facultatif)"></textarea><button class="btn sm" type="submit">Publier</button></form>` : ""}
     </div>`;
