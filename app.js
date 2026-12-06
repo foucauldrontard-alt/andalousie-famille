@@ -79,20 +79,116 @@
   async function load(quiet) {
     if (!quiet) $("#loading").style.display = "";
     try {
-      const [infos, fil, dec, todo, heb, pre, plan, part, pts, vols] = await Promise.all([
+      const [infos, fil, dec, todo, heb, pre, plan, part, pts, vols, choix, votes] = await Promise.all([
         opt("Infos"), opt("Fil"), opt("Décisions"), opt("À faire"), opt("Hébergements"), opt("Prestataires"),
-        opt("Plan (fichier de Noé)"), opt("Participants (fichier de Noé)"), opt("Point du jour"), opt("Vols")
+        opt("Plan (fichier de Noé)"), opt("Participants (fichier de Noé)"), opt("Point du jour"), opt("Vols"), opt("Choix"), opt("Votes")
       ]);
       if (!infos.length && !fil.length && !heb.length) throw new Error("vide");
       const I = {}; const liens = [];
       infos.forEach(r => { const k = (r["Clé"] || "").trim(), v = (r["Valeur"] || "").trim(); if (!k) return; if (/^lien/i.test(k)) { if (isUrl(v)) liens.push({ nom: r["Explication"] || k.replace(/^lien\s*:?\s*/i, ""), url: v }); } else I[k] = v; });
-      D = { I, liens, fil, dec, todo, heb, pre, plan, part, pts, vols };
+      D = { I, liens, fil, dec, todo, heb, pre, plan, part, pts, vols, choix, votes };
       $("#error").innerHTML = "";
       render();
     } catch (e) {
       if (!D) $("#error").innerHTML = `<div class="err">Impossible de charger les données pour le moment. Vérifiez votre connexion puis touchez « Actualiser ».</div>`;
     } finally { $("#loading").style.display = "none"; }
   }
+
+  /* ---------- choix du programme et votes (onglets « Choix » et « Votes ») ---------- */
+  const QUI = "andalousie_qui", PEND = "andalousie_votes_attente";
+  let qui = ""; try { qui = localStorage.getItem(QUI) || ""; } catch (e) { /* stockage indisponible */ }
+  let pending = []; try { pending = JSON.parse(localStorage.getItem(PEND) || "[]"); } catch (e) { pending = []; }
+  const savePending = () => { try { localStorage.setItem(PEND, JSON.stringify(pending.slice(-50))); } catch (e) { /* rien */ } };
+  const same = (a, b) => norm(a.qui) === norm(b.qui) && a.type === b.type && String(a.choix) === String(b.choix) && (a.options || "") === (b.options || "") && (a.texte || "") === (b.texte || "");
+  const ini = n => String(n || "?").trim().charAt(0).toUpperCase();
+
+  function voteState() {
+    const rows = (D.votes || []).map(r => ({ le: r["Date"], qui: String(r["Qui"] || "").trim(), type: norm(r["Type"]) === "avis" ? "avis" : "vote", choix: String(r["Choix"] || "").trim(), options: String(r["Options"] || "").trim(), texte: String(r["Texte"] || "").trim() })).filter(r => r.qui && r.choix);
+    pending = pending.filter(p => !rows.some(r => same(r, p)) && Date.now() - p.t < 864e5); savePending();
+    const all = rows.concat(pending.map(p => ({ ...p, attente: true })));
+    const last = {}; all.filter(r => r.type === "vote").forEach(r => { last[norm(r.qui) + "|" + r.choix] = r; });
+    const votes = Object.values(last).map(r => ({ ...r, opts: r.options.split(/[,;\s]+/).filter(Boolean) })).filter(r => r.opts.length);
+    const avis = all.filter(r => r.type === "avis" && r.texte);
+    return { votes, avis };
+  }
+
+  function drawChoix() {
+    const rows = D.choix || [];
+    const R = rows.map(r => ({ n: String(r["Choix"] || "").trim(), cr: r["Créneau"], q: r["Question"], l: String(r["Option"] || "").trim(), nom: r["Nom"], bref: r["En bref"], trajet: r["Trajet"], duree: r["Durée"], cout: r["Coût"], st: (r["Statut"] || "").trim(), multi: /plusieurs/.test(norm(r["Vote"])) })).filter(r => r.n && r.nom);
+    const groups = []; const by = {};
+    R.forEach(r => { if (!by[r.n]) { by[r.n] = { n: r.n, cr: "", q: "", multi: false, opts: [] }; groups.push(by[r.n]); } const g = by[r.n]; g.cr = g.cr || r.cr; g.q = g.q || r.q; g.multi = g.multi || r.multi; if (!isPast(r.st)) g.opts.push(r); });
+    groups.forEach(g => { g.ok = g.opts.filter(o => /^(retenu|choisi|reserve)/.test(norm(o.st))); });
+    const { votes, avis } = voteState();
+    const canVote = isUrl(D.I.vote);
+    const fin = parseD(D.I.vote_fin);
+    const adults = (D.part || []).filter(p => norm(p["Catégorie"]) === "adulte").map(p => String(p["Prénom"] || "").trim()).filter(Boolean);
+    const voters = [...new Set(votes.map(v => norm(v.qui)))];
+    const open = groups.filter(g => !g.ok.length);
+    const mine = g => votes.find(v => norm(v.qui) === norm(qui) && v.choix === g.n);
+    const todoMine = qui ? open.filter(g => !mine(g)).length : open.length;
+
+    $("#vote-zone").hidden = !groups.length;
+    if (!groups.length) return 0;
+    $("#vote-aside").textContent = open.length ? `${open.length} choix ouverts${fin ? " · jusqu'au " + fDay(fin) : ""}` : "Tout est tranché";
+    $("#vote-stats").innerHTML = [[voters.length, voters.length > 1 ? "votants" : "votant"], [adults.length || 13, "adultes invités à voter"], [avis.length, "avis"], [open.length, "choix à trancher"]].map(([k, l]) => `<div class="stat"><b>${k}</b><span>${l}</span></div>`).join("");
+    $("#vote-who").innerHTML = !canVote ? `<div class="notice">Les votes ouvrent très bientôt. En attendant, regardez les options et parlez-en dans le groupe.</div>`
+      : qui ? `<div class="who-bar"><span class="av">${esc(ini(qui))}</span><div><div>Vous votez en tant que <b>${esc(qui)}</b></div><div class="small muted">${todoMine ? `Il vous reste ${todoMine} choix à voter` : "Vous avez voté pour tous les choix ouverts, merci !"} · on peut changer d'avis jusqu'au bout.</div></div><button type="button" class="btn ghost sm" id="who-change">Changer</button></div>`
+      : `<div class="who-bar ask"><div><b>Qui êtes-vous ?</b><div class="small muted">Votre prénom s'affiche à côté de vos votes et de vos avis.</div></div><div class="who-pick">${adults.map(n => `<button type="button" class="chip" data-qui="${esc(n)}">${esc(n)}</button>`).join("")}<button type="button" class="chip" data-qui="">Autre…</button></div></div>`;
+
+    $("#vote-cards").innerHTML = groups.map(g => {
+      const gv = votes.filter(v => v.choix === g.n), my = mine(g), n = gv.length;
+      const ga = avis.filter(a => a.choix === g.n);
+      const max = Math.max(1, ...g.opts.map(o => gv.filter(v => v.opts.includes(o.l)).length));
+      const done = g.ok.length > 0, live = canVote && !done;
+      return `<div class="card choix${done ? " done" : ""}" data-n="${esc(g.n)}" data-multi="${g.multi ? 1 : 0}">
+      <div class="ch-h"><span class="ref">Choix ${esc(g.n)}${g.cr ? " · " + esc(g.cr) : ""}</span>${done ? badge("valide", "Tranché") : my ? badge("valide", "A voté") : badge("a_lancer", g.multi ? "Plusieurs choix possibles" : "Un seul choix")}</div>
+      <h3>${esc(g.q)}</h3>
+      <ul class="opts">${g.opts.map(o => {
+        const who = gv.filter(v => v.opts.includes(o.l)).map(v => v.qui), k = who.length, won = g.ok.includes(o), sel = my && my.opts.includes(o.l);
+        return `<li class="${won ? "won" : done ? "dim" : ""}${sel ? " sel" : ""}">
+          <button type="button" class="vote-btn" data-l="${esc(o.l)}" ${live ? "" : "disabled"} aria-pressed="${sel ? "true" : "false"}" title="${live ? (sel ? "Retirer mon vote" : "Voter pour cette option") : ""}"><span class="ol">${esc(o.l)}</span></button>
+          <div class="ob-w"><div class="on">${esc(o.nom)}${won ? " ✓" : ""}</div>${o.bref ? `<div class="ob">${esc(o.bref)}</div>` : ""}<div class="om">${[o.trajet, o.duree, o.cout].filter(Boolean).map(esc).join(" · ")}</div>
+          ${n ? `<div class="tally"><i style="width:${k / max * 100}%"></i></div><div class="tw">${k ? `<b>${k}</b> ${esc(who.join(", "))}` : "Pas encore de voix"}</div>` : ""}</div></li>`;
+      }).join("")}</ul>
+      ${live ? `<div class="hint small muted">${g.multi ? "Touchez les lettres de toutes les options qui vous plaisent." : "Touchez la lettre de l'option que vous préférez."}</div>` : ""}
+      <div class="avis-list">${ga.map(a => `<div class="avis-it"><span class="av">${esc(ini(a.qui))}</span><div><div class="small"><b>${esc(a.qui)}</b>${a.attente ? " · envoi en cours" : (parseD(a.le) ? " · " + fDay(parseD(a.le)) : "")}</div><div>${esc(a.texte)}</div></div></div>`).join("")}</div>
+      ${live ? `<form class="avis-form"><textarea rows="2" maxlength="800" placeholder="Votre avis sur ce choix (facultatif)"></textarea><button class="btn sm" type="submit">Publier</button></form>` : ""}
+    </div>`;
+    }).join("");
+    return todoMine;
+  }
+
+  function send(row) {
+    if (!isUrl(D.I.vote)) return;
+    const p = { ...row, t: Date.now() };
+    pending.push(p); savePending(); render();
+    const body = new URLSearchParams({ k: KEY, qui: row.qui, type: row.type, choix: row.choix, options: row.options || "", texte: row.texte || "" });
+    fetch(D.I.vote, { method: "POST", mode: "no-cors", body }).then(() => { toast(row.type === "avis" ? "Avis publié" : "Vote enregistré"); setTimeout(() => load(true), 5000); }, () => toast("Envoi impossible : vérifiez la connexion"));
+  }
+  function askName() {
+    const n = (prompt("Votre prénom (il s'affichera à côté de vos votes) :") || "").trim().slice(0, 40);
+    return n;
+  }
+  function setQui(n) { qui = n; try { if (n) localStorage.setItem(QUI, n); else localStorage.removeItem(QUI); } catch (e) { /* rien */ } render(); }
+  document.addEventListener("click", e => {
+    const pick = e.target.closest("[data-qui]");
+    if (pick) { const n = pick.dataset.qui || askName(); if (n) setQui(n); return; }
+    if (e.target.closest("#who-change")) { setQui(""); document.getElementById("vote-zone").scrollIntoView({ behavior: "smooth" }); return; }
+    const b = e.target.closest(".vote-btn"); if (!b || b.disabled) return;
+    if (!qui) { toast("Choisissez d'abord votre prénom"); document.getElementById("vote-who").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    const card = b.closest(".choix"), n = card.dataset.n, l = b.dataset.l;
+    const multi = card.dataset.multi === "1";
+    const cur = (voteState().votes.find(v => norm(v.qui) === norm(qui) && v.choix === n) || { opts: [] }).opts;
+    const next = multi ? (cur.includes(l) ? cur.filter(x => x !== l) : cur.concat(l).sort()) : (cur.includes(l) ? [] : [l]);
+    send({ qui, type: "vote", choix: n, options: next.join(",") });
+  });
+  document.addEventListener("submit", e => {
+    const f = e.target.closest(".avis-form"); if (!f) return;
+    e.preventDefault();
+    const t = f.querySelector("textarea").value.trim(); if (!t) return;
+    if (!qui) { toast("Choisissez d'abord votre prénom"); document.getElementById("vote-who").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    send({ qui, type: "avis", choix: f.closest(".choix").dataset.n, texte: t.slice(0, 800) });
+  });
 
   /* ---------- rendu ---------- */
   function render() {
@@ -139,8 +235,6 @@
     $("#dec-count").textContent = open.length ? `${open.length} question${open.length > 1 ? "s" : ""} ouverte${open.length > 1 ? "s" : ""}` : "";
     $("#decisions").innerHTML = open.map(x => `<div class="card decision"><div class="q">${esc(x.q)}</div><div class="small">${esc(x.ctx)}</div><div class="meta">${x.par ? "Posée par " + esc(x.par) : ""}${x.le ? " · " + fDay(parseD(x.le)) : ""}</div></div>`).join("")
       || `<p class="empty">Rien à trancher pour le moment.</p>`;
-    const tab = document.querySelector('[data-v="accueil"]'); tab.querySelector(".n")?.remove();
-    if (open.length) tab.insertAdjacentHTML("beforeend", `<span class="n">${open.length}</span>`);
 
     /* point du jour (dernier en date, affiché 36 h) */
     const pt = (D.pts || []).map(r => ({ le: r["Date"], d: parseD(r["Date"]), txt: String(r["Point"] || "").trim() })).filter(r => r.d && r.txt).sort((a, b) => b.d - a.d)[0];
@@ -200,6 +294,12 @@
 
     /* vols */
     drawVols(D.vols || []);
+
+    /* choix du programme et votes */
+    const toVote = drawChoix();
+    const tab0 = document.querySelector('[data-v="accueil"]'); tab0.querySelector(".n")?.remove();
+    const badgeN = toVote || open.length;
+    if (badgeN) tab0.insertAdjacentHTML("beforeend", `<span class="n">${badgeN}</span>`);
 
     /* activités */
     $("#activites").innerHTML = Pact.map(presCard).join("") || `<p class="empty">Aucune activité pour le moment.</p>`;

@@ -66,6 +66,17 @@
   <div id="error"></div>
 
   <section class="view" id="v-accueil">
+    <div id="vote-zone" hidden>
+      <div class="vote-hero">
+        <div class="eyebrow">Le sujet du moment</div>
+        <h2>Choisissons ensemble les activités du séjour</h2>
+        <p>Six choix pour finaliser la semaine : les sorties des trois matinées, le moment spirituel, le temps entre adultes et les soirées. Votez pour ce qui vous plaît et laissez votre avis : on tranchera ensemble à partir des votes.</p>
+        <div class="summary-row" id="vote-stats"></div>
+      </div>
+      <div id="vote-who"></div>
+      <div class="sec-h"><h2>Les six choix</h2><span class="aside" id="vote-aside"></span></div>
+      <div class="grid g2" id="vote-cards"></div>
+    </div>
     <div id="point" hidden>
       <div class="sec-h"><h2>Point du jour</h2><span class="aside" id="point-date"></span></div>
       <div class="card point-card">
@@ -109,7 +120,8 @@
   <section class="view" id="v-prestataires"><div id="presta"></div></section>
 
   <section class="view" id="v-activites">
-    <div class="sec-h"><h2>Activités</h2><span class="aside">Sorties et visites autour de Ronda</span></div>
+    <a class="notice vote-link" href="#accueil">Les six choix du programme se votent sur la page d'accueil →</a>
+    <div class="sec-h"><h2>Toutes les sorties repérées</h2><span class="aside">Sorties et visites autour de Ronda</span></div>
     <div class="grid g2" id="activites"></div>
     <div id="act-plan"></div>
   </section>
