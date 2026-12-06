@@ -410,3 +410,28 @@ body.chat-open{overflow:hidden}
 .avis-form textarea:focus{outline:2px solid var(--terra-soft);border-color:var(--terra)}
 .vote-link{display:block;text-decoration:none;color:var(--ink);font-weight:500}
 @media (max-width:720px){.vote-hero h2{font-size:22px}.vote-hero{padding:16px}}
+/* trajets de chacun */
+.vols-sum{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.vs-col h3{font-family:Fraunces,serif;font-size:18px;margin-bottom:6px}
+.arr-pt{border-top:1px dashed var(--line);padding:9px 0}
+.ap-h{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ap-lbl{display:none}
+.ap-h b{font-size:15px}
+.ap-h small{color:var(--muted);font-size:13px}
+.ap-n{margin-left:auto;font-family:Fraunces,serif;font-weight:700;font-size:20px;color:var(--terra)}
+.ap-who{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+.ap-who span{font-size:12px;background:var(--olive-soft);color:var(--olive);border-radius:999px;padding:2px 9px;font-weight:500}
+.ap-who span.pend{background:var(--terra-soft);color:var(--terra)}
+.tj-nb{font-family:Inter,sans-serif;font-size:12px;font-weight:600;color:var(--muted);margin-left:4px}
+.flight.tj.pend{border-color:#EBCDB8;box-shadow:0 0 0 3px var(--terra-soft),var(--shadow)}
+.tj-leg + .tj-leg{border-top:1px dashed #E2D4C0;padding-top:8px}
+.tj-lh{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+.tj-vol{margin-left:auto;font-size:11.5px;font-weight:600;color:var(--sky);background:var(--sky-soft);border-radius:6px;padding:1px 7px}
+.tj-route{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.tj-route > div:last-child{text-align:right}
+.tj-t{display:block;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.tj-p{display:block;font-size:12.5px;color:var(--muted)}
+.tj-arrow{color:var(--terra);font-weight:700}
+.tj-txt{font-size:14px}
+.tj-place{font-size:13.5px}
+@media (max-width:720px){.vols-sum{grid-template-columns:1fr;gap:6px}}

@@ -6,7 +6,11 @@ Appli web de suivi du séjour familial du 23 au 27 février 2027 (Serranía de R
 
 Site statique (HTML, CSS, JavaScript, sans build) hébergé sur GitHub Pages. Les données ne sont pas dans ce dépôt : la page les lit en direct dans une feuille Google Sheets partagée en lecture, dont l'identifiant arrive par le lien d'accès (`?k=<identifiant>`, mémorisé ensuite dans le navigateur).
 
-Onglets lus dans la feuille : `Infos`, `Fil`, `Décisions`, `À faire`, `Hébergements`, `Prestataires`, `Vols`, `Point du jour`, `Choix`, `Votes`, `Plan (fichier de Noé)`, `Participants (fichier de Noé)`. Les deux derniers recopient le fichier de suivi de Noé par `IMPORTRANGE`, sans les colonnes santé et régimes. L'onglet `Choix` liste les options du programme à trancher ensemble, une ligne par option : statut « Retenu » pour l'option choisie, « Écarté » pour la masquer ; colonne `Vote` à « plusieurs » pour autoriser plusieurs options.
+Onglets lus dans la feuille : `Infos`, `Fil`, `Décisions`, `À faire`, `Hébergements`, `Prestataires`, `Trajets`, `Point du jour`, `Choix`, `Votes`, `Plan (fichier de Noé)`, `Participants (fichier de Noé)`. Les deux derniers recopient le fichier de suivi de Noé par `IMPORTRANGE`, sans les colonnes santé et régimes. L'onglet `Choix` liste les options du programme à trancher ensemble, une ligne par option : statut « Retenu » pour l'option choisie, « Écarté » pour la masquer ; colonne `Vote` à « plusieurs » pour autoriser plusieurs options.
+
+## Trajets
+
+L'onglet `Trajets` décrit comment chaque foyer arrive et repart (une ligne par foyer : Foyer, Voyageurs, Nb, Statut, Moyen, Arrivée, Aller, Vol aller, Départ, Retour, Vol retour, Sur place, À savoir). `Arrivée` et `Départ` commencent par le lieu, suivi de « · » et du moment : l'appli regroupe les foyers par lieu. `Aller` et `Retour` s'écrivent « Mar. 23 · 6h40 Paris-Orly → 9h15 Málaga ». Les lignes dont le foyer vaut « À savoir » s'affichent en bas.
 
 ## Votes et avis
 

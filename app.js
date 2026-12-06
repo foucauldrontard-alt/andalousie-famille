@@ -81,7 +81,7 @@
     try {
       const [infos, fil, dec, todo, heb, pre, plan, part, pts, vols, choix, votes] = await Promise.all([
         opt("Infos"), opt("Fil"), opt("Décisions"), opt("À faire"), opt("Hébergements"), opt("Prestataires"),
-        opt("Plan (fichier de Noé)"), opt("Participants (fichier de Noé)"), opt("Point du jour"), opt("Vols"), opt("Choix"), opt("Votes")
+        opt("Plan (fichier de Noé)"), opt("Participants (fichier de Noé)"), opt("Point du jour"), opt("Trajets"), opt("Choix"), opt("Votes")
       ]);
       if (!infos.length && !fil.length && !heb.length) throw new Error("vide");
       const I = {}; const liens = [];
@@ -366,48 +366,37 @@
     const n = norm(t); const c = /moins cher/.test(n) ? "cheap" : /plus cher/.test(n) ? "dear" : "info";
     return `<span class="f-tag ${c}">${esc(t)}</span>`;
   }
+  /* ---------- trajets de chacun (onglet « Trajets ») ---------- */
   function drawVols(rows) {
-    const ALL = rows.map(r => ({ dep: (r["Départ"] || "").trim(), qui: r["Voyageurs"], opt: r["Option"], co: r["Compagnie"], aller: r["Aller"], retour: r["Retour"], pp: r["Prix / pers. A/R"], tot: r["Total groupe"], rep: r["Repère"], note: r["À savoir"], le: r["Relevé le"], dates: (r["Dates"] || "").trim() })).filter(r => r.dep && r.opt);
-    const scen = [...new Set(ALL.map(r => r.dates).filter(Boolean))];
-    const box = $("#vols-dates");
-    box.hidden = scen.length < 2;
-    if (scen.length > 1) {
-      if (!scen.includes(filters.dates)) filters.dates = scen[0];
-      const totOf = s => (ALL.find(r => norm(r.dep) === "total" && r.dates === s) || {}).tot || "";
-      box.innerHTML = `<button type="button" class="dswitch" aria-label="Changer de dates">${scen.map(s => `<span class="${s === filters.dates ? "on" : ""}"><b>${esc(s)}</b><small>${esc(totOf(s))}</small></span>`).join("")}</button><span class="dswitch-hint">Un clic pour changer de dates</span>`;
-      box.querySelector(".dswitch").onclick = () => { filters.dates = scen[(scen.indexOf(filters.dates) + 1) % scen.length]; drawVols(rows); };
-    }
-    const cur = scen.length > 1 ? filters.dates : (scen[0] || "");
-    const V = ALL.filter(r => !r.dates || !cur || r.dates === cur);
-    if (!V.length) { $("#vols").innerHTML = `<p class="empty">Les options de vol arrivent bientôt.</p>`; $("#vols-aside").textContent = ""; return; }
-    const special = ["total", "trajet", "a savoir"];
-    const flights = V.filter(r => !special.includes(norm(r.dep)));
-    const total = V.find(r => norm(r.dep) === "total");
-    const trajets = V.filter(r => norm(r.dep) === "trajet");
-    const tips = V.filter(r => norm(r.dep) === "a savoir");
-    const le = (V.find(r => r.le) || {}).le;
-    $("#vols-aside").textContent = le ? `Prix relevés le ${le}` : "";
-    const max = Math.max(1, ...ALL.filter(r => !special.includes(norm(r.dep))).map(r => euros(r.tot)));
-    const groups = [...new Set(flights.map(r => r.dep))];
-    let html = "";
-    if (total) html += `<div class="card vols-total"><div><div class="vt-lbl">${esc(total.opt)}</div><div class="vt-num">${esc(total.tot)}</div>${total.note ? `<div class="vt-note">${esc(total.note)}</div>` : ""}</div>
-      <div class="vt-dest"><span>Arrivée</span><b>Málaga</b><small>${esc((cur || "Mer. 24 → dim. 28").toLowerCase())} févr.</small></div></div>`;
-    groups.forEach(g => {
-      const list = flights.filter(r => r.dep === g);
-      const qui = (list.find(r => r.qui) || {}).qui || "";
-      html += `<div class="sec-h vols-h"><h2>Depuis ${esc(g)}</h2><span class="aside">${esc(qui)}</span></div><div class="grid g2">`;
-      html += list.map(r => {
-        const t = euros(r.tot), cheap = /moins cher/.test(norm(r.rep));
-        return `<div class="card flight${cheap ? " cheap" : ""}">
-          <div class="f-top"><div><div class="f-co">${esc(r.co)}</div><h3>${esc(r.opt)}</h3></div>${tagFor(r.rep)}</div>
-          <div class="f-legs">${leg("Aller", r.aller)}${leg("Retour", r.retour)}</div>
-          ${r.pp || r.tot ? `<div class="f-price"><div><b>${esc(r.pp)}</b><span>par personne, aller-retour</span></div>${r.tot ? `<div class="r"><b>${esc(r.tot)}</b><span>pour ce groupe</span></div>` : ""}</div>
-          ${t ? `<div class="f-bar" title="Total pour le groupe"><i style="width:${Math.max(4, t / max * 100)}%"></i></div>` : ""}` : ""}
-          ${r.note ? `<div class="f-note">${esc(r.note)}</div>` : ""}</div>`;
-      }).join("") + `</div>`;
-    });
-    if (trajets.length) html += `<div class="sec-h vols-h"><h2>De l'aéroport à l'hôtel</h2><span class="aside">Selon l'hôtel choisi</span></div><div class="grid g2">${trajets.map(r => `<div class="card trajet"><div class="tr-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17h14M6 17V9.5L8 6h8l2 3.5V17M6 12h12"/><circle cx="8" cy="17.5" r="1.5"/><circle cx="16" cy="17.5" r="1.5"/></svg></div><div><h3>${esc(r.opt)}</h3><div class="tr-dur">${esc(r.aller)}</div>${r.note ? `<div class="small muted">${esc(r.note)}</div>` : ""}</div></div>`).join("")}</div>`;
-    if (tips.length) html += `<div class="sec-h vols-h"><h2>Bon à savoir</h2></div><div class="card"><ul class="tips">${tips.map(r => `<li>${esc(r.opt)}</li>`).join("")}</ul></div>`;
+    const T = rows.map(r => ({ foyer: (r["Foyer"] || "").trim(), qui: r["Voyageurs"], nb: +(r["Nb"] || 0) || 0, st: (r["Statut"] || "").trim(), moyen: r["Moyen"], arr: r["Arrivée"], aller: r["Aller"], va: r["Vol aller"], dep: r["Départ"], retour: r["Retour"], vr: r["Vol retour"], place: r["Sur place"], note: r["À savoir"] })).filter(r => r.foyer);
+    const tips = T.filter(r => norm(r.foyer) === "a savoir");
+    const F = T.filter(r => norm(r.foyer) !== "a savoir");
+    const box = $("#vols-dates"); if (box) box.hidden = true;
+    if (!F.length) { $("#vols").innerHTML = `<p class="empty">Les trajets de chacun arrivent bientôt.</p>`; $("#vols-aside").textContent = ""; return; }
+    const ok = r => /^(reserve|pris|confirme)/.test(norm(r.st));
+    const nOk = F.filter(ok).reduce((t, r) => t + r.nb, 0), nAll = F.reduce((t, r) => t + r.nb, 0);
+    $("#vols-aside").textContent = `${nOk} voyageurs sur ${nAll} ont leurs billets`;
+    const stCls = r => ok(r) ? "valide" : /prevu/.test(norm(r.st)) ? "attente" : "bloque";
+    const head = s => String(s || "").split("·")[0].trim();
+    const rest = s => String(s || "").split("·").slice(1).join("·").trim();
+    const grp = key => { const g = []; F.forEach(r => { const k = head(r[key]) || "À préciser", w = rest(r[key]); let x = g.find(y => y.k === k && y.when === w); if (!x) { x = { k, when: w, list: [] }; g.push(x); } x.list.push(r); }); return g; };
+    const pts = (g, lbl) => g.map(x => `<div class="arr-pt"><div class="ap-h"><span class="ap-lbl">${lbl}</span><b>${esc(x.k)}</b>${x.when ? `<small>${esc(x.when)}</small>` : ""}<span class="ap-n">${x.list.reduce((t, r) => t + r.nb, 0)}</span></div><div class="ap-who">${x.list.map(r => `<span class="${ok(r) ? "" : "pend"}">${esc(r.foyer)} · ${r.nb}${ok(r) ? "" : " ?"}</span>`).join("")}</div></div>`).join("");
+    const legT = (label, txt, vol) => {
+      const t = String(txt || "").trim(); if (!t) return "";
+      const day = t.includes("·") ? t.split("·")[0].trim() : "", body = t.includes("·") ? t.split("·").slice(1).join("·").trim() : t;
+      const sides = body.split("→").map(x => x.trim());
+      const side = x => { const m = x.match(/^(\d{1,2}h\d{0,2})\s+(.*)$/); return m ? `<span class="tj-t">${esc(m[1])}</span><span class="tj-p">${esc(m[2])}</span>` : `<span class="tj-p">${esc(x)}</span>`; };
+      const route = sides.length === 2 ? `<div class="tj-route"><div>${side(sides[0])}</div><span class="tj-arrow">→</span><div>${side(sides[1])}</div></div>` : `<div class="tj-txt">${esc(body)}</div>`;
+      return `<div class="tj-leg"><div class="tj-lh"><span class="f-lbl">${label}</span><span class="f-day">${esc(day)}</span>${vol ? `<span class="tj-vol">${esc(vol)}</span>` : ""}</div>${route}</div>`;
+    };
+    let html = `<div class="card vols-sum"><div class="vs-col"><h3>Arrivées</h3>${pts(grp("arr"), "Arrivée")}</div><div class="vs-col"><h3>Départs</h3>${pts(grp("dep"), "Départ")}</div></div>`;
+    html += `<div class="sec-h vols-h"><h2>Foyer par foyer</h2><span class="aside">Billets pris et à prendre</span></div><div class="grid g2">`;
+    html += F.map(r => `<div class="card flight tj${ok(r) ? "" : " pend"}">
+      <div class="f-top"><div><div class="f-co">${esc(r.moyen)}</div><h3>${esc(r.foyer)} <span class="tj-nb">${r.nb} pers.</span></h3>${r.qui ? `<div class="small muted">${esc(r.qui)}</div>` : ""}</div>${r.st ? badge(stCls(r), r.st) : ""}</div>
+      <div class="f-legs">${legT("Aller", r.aller, r.va)}${legT("Retour", r.retour, r.vr)}</div>
+      ${r.place ? `<div class="tj-place"><b>Sur place :</b> ${esc(r.place)}</div>` : ""}
+      ${r.note ? `<div class="f-note">${esc(r.note)}</div>` : ""}</div>`).join("") + `</div>`;
+    if (tips.length) html += `<div class="sec-h vols-h"><h2>Bon à savoir</h2></div><div class="card"><ul class="tips">${tips.map(r => `<li>${esc(r.qui || r.note)}</li>`).join("")}</ul></div>`;
     $("#vols").innerHTML = html;
   }
 
@@ -471,7 +460,7 @@
     out.push("\n## À faire\n" + todo.map(x => "- " + row(x, ["Tâche", "Qui", "Avant le", "Fait"])).join("\n"));
     out.push("\n## Hébergements\n" + heb.map(x => "- " + row(x, ["Nom", "Lieu", "Pays", "Statut", "Le lieu", "Prix", "Repas", "À savoir"])).join("\n"));
     out.push("\n## Prestataires\n" + pre.map(x => "- " + row(x, ["Catégorie", "Nom", "Zone", "Statut", "Offre", "Prix", "À savoir"])).join("\n"));
-    out.push("\n## Vols\n" + (D.vols || []).map(x => "- " + row(x, ["Départ", "Option", "Compagnie", "Aller", "Retour", "Prix / pers. A/R", "Total groupe", "Repère", "À savoir", "Relevé le"])).join("\n"));
+    out.push("\n## Trajets\n" + (D.vols || []).map(x => "- " + row(x, ["Foyer", "Voyageurs", "Nb", "Statut", "Moyen", "Aller", "Vol aller", "Retour", "Vol retour", "Sur place", "À savoir"])).join("\n"));
     out.push("\n## Plan d'action\n" + plan.map(x => "- " + row(x, ["Réf", "Catégorie", "Action / Tâche", "Responsable", "Priorité", "Statut", "Notes & Prochaines étapes"])).join("\n"));
     const foy = {}; part.forEach(p => { const f = p["Foyer"] || "?"; (foy[f] = foy[f] || []).push(`${p["Prénom"] || "?"} (${(p["Catégorie"] || "").toLowerCase()}, ${p["Âge (fév. 2027)"] || p["Âge"] || "?"})${p["Ville de départ"] ? ", départ " + p["Ville de départ"] : ""}${p["Chambre assignée"] ? ", " + p["Chambre assignée"] : ""}`); });
     out.push(`\n## Participants (${part.length})\n` + Object.entries(foy).map(([f, l]) => `- ${f} : ${l.join(" ; ")}`).join("\n"));
