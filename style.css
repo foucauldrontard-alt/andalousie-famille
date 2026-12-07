@@ -492,3 +492,4 @@ body.noscroll{overflow:hidden}
 }
 .fi-c .om{display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:4px}
 .notice.cond{margin:0 0 8px;font-size:13px}
+.incl{margin:2px 0 4px;padding:5px 9px;border-radius:9px;background:var(--terra-soft);color:var(--terra);font-size:12.5px;font-weight:600;line-height:1.35}

@@ -119,7 +119,7 @@
 
   function drawChoix() {
     const rows = D.choix || [];
-    const R = rows.map(r => ({ n: String(r["Choix"] || "").trim(), cr: r["Créneau"], q: r["Question"], l: String(r["Option"] || "").trim(), code: String(r["Code"] || r["Option"] || r["Nom"] || "").trim(), nom: r["Nom"], bref: r["En bref"], trajet: r["Trajet"], duree: r["Durée"], tout: r["Tout compris"], cout: r["Coût"], st: (r["Statut"] || "").trim(), vote: norm(r["Vote"]), report: String(r["Report"] || "").trim(), cond: String(r["Si matin"] || "").trim(), grand: /^oui/.test(norm(r["Grande journée"])) || /journee entiere/.test(norm(r["Durée"])) })).filter(r => r.n && r.nom);
+    const R = rows.map(r => ({ n: String(r["Choix"] || "").trim(), cr: r["Créneau"], q: r["Question"], l: String(r["Option"] || "").trim(), code: String(r["Code"] || r["Option"] || r["Nom"] || "").trim(), nom: r["Nom"], bref: r["En bref"], trajet: r["Trajet"], duree: r["Durée"], tout: r["Tout compris"], cout: r["Coût"], st: (r["Statut"] || "").trim(), vote: norm(r["Vote"]), report: String(r["Report"] || "").trim(), cond: String(r["Si matin"] || "").trim(), incl: String(r["Inclut"] || "").split(/[,;\s]+/).filter(Boolean), grand: /^oui/.test(norm(r["Grande journée"])) || /journee entiere/.test(norm(r["Durée"])) })).filter(r => r.n && r.nom);
     const isOk = st => /^(retenu|choisi|reserve)/.test(norm(st));
     const crOf = {}; R.forEach(r => { if (r.cr && !crOf[r.n]) crOf[r.n] = r.cr; });
     const dayOf = n => String(crOf[n] || "").split(" ")[0].toLowerCase();
@@ -157,6 +157,15 @@
     // pour la personne qui vote : les tuiles non choisies passent au créneau suivant
     const carried = {}; groups.forEach(g => { carried[g.n] = carried[g.n] || []; });
     const myCodes = new Set(qui ? votes.filter(v => norm(v.qui) === norm(qui)).flatMap(v => v.opts) : []);
+    // grandes journées qui comprennent d'autres sorties (colonne « Inclut ») : alerte si l'une est déjà choisie
+    const nomOf = {}, inBy = {}; R.forEach(r => { if (!nomOf[r.code]) nomOf[r.code] = r.nom; r.incl.forEach(c => { (inBy[c] = inBy[c] || []); if (!inBy[c].includes(r.code)) inBy[c].push(r.code); }); });
+    const inclOf = {}; R.forEach(r => { if (r.incl.length && !inclOf[r.code]) inclOf[r.code] = r.incl; });
+    const warnOf = (code, sel) => {
+      const a = (inBy[code] || []).filter(c => myCodes.has(c) && c !== code), b = (inclOf[code] || []).filter(c => myCodes.has(c) && c !== code);
+      if (a.length) return `Déjà comprise dans ${a.map(c => "« " + nomOf[c] + " »").join(" et ")}, que vous avez choisie${sel ? " : vous la comptez deux fois" : ""}.`;
+      if (b.length) return `Comprend ${b.map(c => nomOf[c]).join(" et ")}, que vous avez déjà choisie dans un autre créneau${sel ? " : vous la comptez deux fois" : ""}.`;
+      return "";
+    };
     groups.forEach(g => {
       const my = mine(g);
       // pour la personne qui vote : une activité qu'elle a choisie dans un autre créneau n'y apparaît plus
@@ -195,10 +204,10 @@
       })() : ""}
       <ul class="opts">${shown.map(o => {
         const who = gv.filter(v => v.opts.includes(o.code)).map(v => v.qui), k = who.length, won = g.ok.includes(o);
-        const sel = !!(my && my.opts.includes(o.code)), lead = !done && showLead && k === top;
+        const sel = !!(my && my.opts.includes(o.code)), lead = !done && showLead && k === top, warn = done ? "" : warnOf(o.code, sel);
         return `<li class="${won ? "won" : ""}${sel ? " sel" : ""}${lead ? " lead" : ""}${o.from ? " carried" : ""}">
-          <button type="button" class="vote-btn" data-l="${esc(o.code)}" ${live ? "" : "disabled"} aria-pressed="${sel ? "true" : "false"}" title="${live ? (sel ? "Retirer mon choix" : "Choisir cette option") : ""}"><span class="ol">${sel ? "✓" : esc(o.dl)}</span></button>
-          <div class="ob-w">${o.from ? `<div class="from">Reportée de ${esc(o.from)}</div>` : ""}<div class="on">${esc(o.nom)}${won ? " ✓" : ""}${lead ? ` <span class="lead-tag">En tête</span>` : ""}</div>${o.bref ? `<div class="ob">${esc(o.bref)}</div>` : ""}<div class="om">${[["Trajet", o.trajet], ["Durée", o.duree], ["Tout compris", g.free ? o.tout : ""], ["Coût", o.cout]].filter(x => String(x[1] || "").trim()).map(([kk, vv]) => `<span class="om-i"><b>${kk}</b> ${esc(vv)}</span>`).join("")}</div>${ficheLink(o.code)}
+          <button type="button" class="vote-btn" data-l="${esc(o.code)}"${warn ? ` data-warn="${esc(warn)}"` : ""} ${live ? "" : "disabled"} aria-pressed="${sel ? "true" : "false"}" title="${live ? (sel ? "Retirer mon choix" : "Choisir cette option") : ""}"><span class="ol">${sel ? "✓" : esc(o.dl)}</span></button>
+          <div class="ob-w">${o.from ? `<div class="from">Reportée de ${esc(o.from)}</div>` : ""}${warn ? `<div class="incl">⚠ ${esc(warn)}</div>` : ""}<div class="on">${esc(o.nom)}${won ? " ✓" : ""}${lead ? ` <span class="lead-tag">En tête</span>` : ""}</div>${o.bref ? `<div class="ob">${esc(o.bref)}</div>` : ""}<div class="om">${[["Trajet", o.trajet], ["Durée", o.duree], ["Tout compris", g.free ? o.tout : ""], ["Coût", o.cout]].filter(x => String(x[1] || "").trim()).map(([kk, vv]) => `<span class="om-i"><b>${kk}</b> ${esc(vv)}</span>`).join("")}</div>${ficheLink(o.code)}
           ${n ? `<div class="tally"><i style="width:${k / max * 100}%"></i></div><div class="tw">${k ? `<b>${k} voix</b> · ${esc(who.join(", "))}` : (g.free ? "Pas encore de voix" : "Pas encore de voix ce jour-là")}</div>` : ""}</div></li>`;
       }).join("")}</ul>
       ${live && g.hidden ? `<div class="hint small muted">${g.hidden > 1 ? `${g.hidden} sorties que vous avez déjà choisies dans un autre créneau n'apparaissent plus ici.` : "Une sortie que vous avez déjà choisie dans un autre créneau n'apparaît plus ici."}</div>` : ""}
@@ -299,6 +308,7 @@
     const cur = [...card.querySelectorAll('.vote-btn[aria-pressed="true"]')].map(x => x.dataset.l).filter(t => valid.includes(t));
     if (!cur.includes(l) && cur.length >= mx) { toast(`${mx} choix au maximum : touchez-en un pour le retirer`); return; }
     const next = cur.includes(l) ? cur.filter(x => x !== l) : cur.concat(l);
+    if (!cur.includes(l) && b.dataset.warn) setTimeout(() => toast(b.dataset.warn.replace(/\.$/, "")), 2400);
     send({ qui, type: "vote", choix: n, options: next.join(",") });
   });
   document.addEventListener("submit", e => {
