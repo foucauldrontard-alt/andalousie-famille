@@ -163,7 +163,7 @@
     const warnOf = (code, sel) => {
       const a = (inBy[code] || []).filter(c => myCodes.has(c) && c !== code), b = (inclOf[code] || []).filter(c => myCodes.has(c) && c !== code);
       if (a.length) return `Déjà comprise dans ${a.map(c => "« " + nomOf[c] + " »").join(" et ")}, que vous avez choisie${sel ? " : vous la comptez deux fois" : ""}.`;
-      if (b.length) return `Comprend ${b.map(c => nomOf[c]).join(" et ")}, que vous avez déjà choisie dans un autre créneau${sel ? " : vous la comptez deux fois" : ""}.`;
+      if (b.length) return `Comprend ${b.map(c => nomOf[c]).join(" et ")}, que vous avez aussi choisie${sel ? " : vous la comptez deux fois" : ""}.`;
       return "";
     };
     groups.forEach(g => {
