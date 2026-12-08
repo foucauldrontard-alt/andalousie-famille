@@ -179,8 +179,9 @@
 
     $("#vote-zone").hidden = !groups.length;
     if (!groups.length) return 0;
-    $("#vote-aside").textContent = open.length ? `${open.length} choix ouverts${fin ? " · jusqu'au " + fDay(fin) : ""}` : "Tout est tranché";
-    $("#vote-stats").innerHTML = [[voters.length, voters.length > 1 ? "votants" : "votant"], [adults.length || 13, "adultes invités à voter"], [avis.length, "avis"], [open.length, "choix à trancher"]].map(([k, l]) => `<div class="stat"><b>${k}</b><span>${l}</span></div>`).join("");
+    const openReq = open.filter(g => !g.free);
+    $("#vote-aside").textContent = openReq.length ? `${openReq.length} choix ouverts${fin ? " · jusqu'au " + fDay(fin) : ""}` : "Tout est tranché";
+    $("#vote-stats").innerHTML = [[voters.length, voters.length > 1 ? "votants" : "votant"], [adults.length || 13, "adultes invités à voter"], [avis.length, "avis"], [openReq.length, "choix à trancher"]].map(([k, l]) => `<div class="stat"><b>${k}</b><span>${l}</span></div>`).join("");
     $("#vote-who").innerHTML = !canVote ? `<div class="notice">Les votes ouvrent très bientôt. En attendant, regardez les options et parlez-en dans le groupe.</div>`
       : qui ? `<div class="who-bar"><span class="av">${esc(ini(qui))}</span><div><div>Vous votez en tant que <b>${esc(qui)}</b></div><div class="small muted">${todoMine ? `Il vous reste ${todoMine} choix à voter` : "Vous avez voté pour tous les choix ouverts, merci !"} · on peut changer d'avis jusqu'au bout.</div></div><button type="button" class="btn ghost sm" id="who-change">Changer</button></div>`
       : `<div class="who-bar ask"><div><b>Qui êtes-vous ?</b><div class="small muted">Votre prénom s'affiche à côté de vos votes et de vos avis.</div></div><div class="who-pick">${adults.map(n => `<button type="button" class="chip" data-qui="${esc(n)}">${esc(n)}</button>`).join("")}<button type="button" class="chip" data-qui="">Autre…</button></div></div>`;
@@ -193,7 +194,7 @@
       const shown = g.skip ? [] : done ? g.ok : g.list, max = Math.max(1, ...shown.map(cnt)), top = Math.max(0, ...shown.map(cnt));
       const nTop = shown.filter(o => cnt(o) === top).length, nVoted = shown.filter(o => cnt(o) > 0).length, showLead = top > 0 && (nTop === 1 || nTop < nVoted);
       return `<div class="card choix${done ? " done" : ""}" data-n="${esc(g.n)}" data-max="${g.max}">
-      <div class="ch-h"><span class="ref">Choix ${groups.indexOf(g) + 1}${g.cr ? " · " + esc(g.cr) : ""}</span>${g.skip ? badge("refus", "Sans objet") : done ? badge("valide", "Tranché") : my ? badge("valide", "A voté") : g.free ? badge("identifie", "Facultatif") : badge("a_lancer", `Choisissez ${g.max} options`)}</div>
+      <div class="ch-h"><span class="ref">${g.free ? "Facultatif" : "Choix " + (groups.filter(x => !x.free).indexOf(g) + 1)}${g.cr ? " · " + esc(g.cr) : ""}</span>${g.skip ? badge("refus", "Sans objet") : done ? badge("valide", "Tranché") : my ? badge("valide", "A voté") : g.free ? badge("identifie", "À la carte") : badge("a_lancer", `Choisissez ${g.max} options`)}</div>
       <h3>${esc(g.q)}</h3>
       ${g.cond && by[g.cond] ? (() => {
         const mday = dayOf(g.cond), mm = mine(by[g.cond]);
