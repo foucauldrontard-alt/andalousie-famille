@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261208b">
+<link rel="stylesheet" href="style.css?v=20261214a">
 </head>
 <body>
 <div id="gate" class="gate" hidden>
@@ -68,13 +68,13 @@
   <section class="view" id="v-accueil">
     <div id="vote-zone" hidden>
       <div class="vote-hero">
-        <div class="eyebrow">Le sujet du moment</div>
-        <h2>Choisissons ensemble les activités du séjour</h2>
-        <p>Les choix pour finaliser la semaine : les sorties des trois matinées, le moment spirituel, le temps entre adultes, les soirées et les après-midi à la carte. Pour chaque créneau, choisissez vos 2 options préférées (3 pour les soirées, autant que vous voulez pour les après-midi) et laissez votre avis. Les sorties que vous ne choisissez pas un matin passent au matin suivant : à la fin, on retiendra les sorties qui ont le plus de voix, quel que soit le jour. Chaque sortie a sa fiche, avec photos et contraintes.</p>
+        <div class="eyebrow" id="vote-eyebrow">Le sujet du moment</div>
+        <h2 id="vote-title">Choisissons ensemble les activités du séjour</h2>
+        <p id="vote-intro">Les choix pour finaliser la semaine : les sorties des trois matinées, le moment spirituel, le temps entre adultes, les soirées et les après-midi à la carte. Pour chaque créneau, choisissez vos 2 options préférées (3 pour les soirées, autant que vous voulez pour les après-midi) et laissez votre avis. Les sorties que vous ne choisissez pas un matin passent au matin suivant : à la fin, on retiendra les sorties qui ont le plus de voix, quel que soit le jour. Chaque sortie a sa fiche, avec photos et contraintes.</p>
         <div class="summary-row" id="vote-stats"></div>
       </div>
       <div id="vote-who"></div>
-      <div class="sec-h"><h2>Les choix</h2><span class="aside" id="vote-aside"></span></div>
+      <div class="sec-h"><h2 id="vote-h">Les choix</h2><span class="aside" id="vote-aside"></span></div>
       <div class="grid g2" id="vote-cards"></div>
       <div id="vote-rank" hidden></div>
     </div>
@@ -169,6 +169,6 @@
   </form>
 </div>
 <div class="toast" id="toast"></div>
-<script src="app.js?v=20261208b"></script>
+<script src="app.js?v=20261214a"></script>
 </body>
 </html>

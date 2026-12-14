@@ -106,6 +106,7 @@
   const same = (a, b) => norm(a.qui) === norm(b.qui) && a.type === b.type && String(a.choix) === String(b.choix) && (a.options || "") === (b.options || "") && (a.texte || "") === (b.texte || "");
   const ini = n => String(n || "?").trim().charAt(0).toUpperCase();
   let CANON = {};
+  let VOTE_INTRO = "";
 
   function voteState() {
     const rows = (D.votes || []).map(r => ({ le: r["Date"], qui: String(r["Qui"] || "").trim(), type: norm(r["Type"]) === "avis" ? "avis" : "vote", choix: String(r["Choix"] || "").trim(), options: String(r["Options"] || "").trim(), texte: String(r["Texte"] || "").trim() })).filter(r => r.qui && r.choix);
@@ -118,6 +119,7 @@
   }
 
   function drawChoix() {
+    if (!VOTE_INTRO) VOTE_INTRO = $("#vote-intro").textContent;
     const rows = D.choix || [];
     const R = rows.map(r => ({ n: String(r["Choix"] || "").trim(), cr: r["Créneau"], q: r["Question"], l: String(r["Option"] || "").trim(), code: String(r["Code"] || r["Option"] || r["Nom"] || "").trim(), nom: r["Nom"], bref: r["En bref"], trajet: r["Trajet"], duree: r["Durée"], tout: r["Tout compris"], cout: r["Coût"], st: (r["Statut"] || "").trim(), vote: norm(r["Vote"]), report: String(r["Report"] || "").trim(), cond: String(r["Si matin"] || "").trim(), incl: String(r["Inclut"] || "").split(/[,;\s]+/).filter(Boolean), grand: /^oui/.test(norm(r["Grande journée"])) || /journee entiere/.test(norm(r["Durée"])) })).filter(r => r.n && r.nom);
     const isOk = st => /^(retenu|choisi|reserve)/.test(norm(st));
@@ -180,13 +182,20 @@
     $("#vote-zone").hidden = !groups.length;
     if (!groups.length) return 0;
     const openReq = open.filter(g => !g.free);
-    $("#vote-aside").textContent = openReq.length ? `${openReq.length} choix ouverts${fin ? " · jusqu'au " + fDay(fin) : ""}` : "Tout est tranché";
+    // tout est tranché : l'accueil devient le programme de la semaine, jour par jour
+    const prog = !openReq.length;
+    $("#vote-eyebrow").textContent = prog ? "C'est décidé" : "Le sujet du moment";
+    $("#vote-title").textContent = prog ? "Le programme de la semaine" : "Choisissons ensemble les activités du séjour";
+    $("#vote-intro").textContent = prog ? "Les sorties et les soirées retenues, jour par jour. Chaque sortie a sa fiche, avec photos, contraintes et infos pratiques." : VOTE_INTRO;
+    $("#vote-stats").hidden = prog; $("#vote-who").hidden = prog;
+    $("#vote-h").textContent = prog ? "Jour par jour" : "Les choix";
+    $("#vote-aside").textContent = openReq.length ? `${openReq.length} choix ouverts${fin ? " · jusqu'au " + fDay(fin) : ""}` : "";
     $("#vote-stats").innerHTML = [[voters.length, voters.length > 1 ? "votants" : "votant"], [adults.length || 13, "adultes invités à voter"], [avis.length, "avis"], [openReq.length, "choix à trancher"]].map(([k, l]) => `<div class="stat"><b>${k}</b><span>${l}</span></div>`).join("");
     $("#vote-who").innerHTML = !canVote ? `<div class="notice">Les votes ouvrent très bientôt. En attendant, regardez les options et parlez-en dans le groupe.</div>`
       : qui ? `<div class="who-bar"><span class="av">${esc(ini(qui))}</span><div><div>Vous votez en tant que <b>${esc(qui)}</b></div><div class="small muted">${todoMine ? `Il vous reste ${todoMine} choix à voter` : "Vous avez voté pour tous les choix ouverts, merci !"} · on peut changer d'avis jusqu'au bout.</div></div><button type="button" class="btn ghost sm" id="who-change">Changer</button></div>`
       : `<div class="who-bar ask"><div><b>Qui êtes-vous ?</b><div class="small muted">Votre prénom s'affiche à côté de vos votes et de vos avis.</div></div><div class="who-pick">${adults.map(n => `<button type="button" class="chip" data-qui="${esc(n)}">${esc(n)}</button>`).join("")}<button type="button" class="chip" data-qui="">Autre…</button></div></div>`;
 
-    $("#vote-cards").innerHTML = groups.map(g => {
+    $("#vote-cards").innerHTML = groups.filter(g => !(prog && (g.free || g.skip))).map(g => {
       const gv = votes.filter(v => v.choix === g.n), my = mine(g), n = gv.length;
       const ga = avis.filter(a => a.choix === g.n);
       const cnt = o => gv.filter(v => v.opts.includes(o.code)).length;
@@ -194,7 +203,7 @@
       const shown = g.skip ? [] : done ? g.ok : g.list, max = Math.max(1, ...shown.map(cnt)), top = Math.max(0, ...shown.map(cnt));
       const nTop = shown.filter(o => cnt(o) === top).length, nVoted = shown.filter(o => cnt(o) > 0).length, showLead = top > 0 && (nTop === 1 || nTop < nVoted);
       return `<div class="card choix${done ? " done" : ""}" data-n="${esc(g.n)}" data-max="${g.max}">
-      <div class="ch-h"><span class="ref">${g.free ? "Facultatif" : "Choix " + (groups.filter(x => !x.free).indexOf(g) + 1)}${g.cr ? " · " + esc(g.cr) : ""}</span>${g.skip ? badge("refus", "Sans objet") : done ? badge("valide", "Tranché") : my ? badge("valide", "A voté") : g.free ? badge("identifie", "À la carte") : badge("a_lancer", `Choisissez ${g.max} options`)}</div>
+      <div class="ch-h"><span class="ref">${prog ? esc(g.cr || "") : (g.free ? "Facultatif" : "Choix " + (groups.filter(x => !x.free).indexOf(g) + 1)) + (g.cr ? " · " + esc(g.cr) : "")}</span>${prog ? "" : g.skip ? badge("refus", "Sans objet") : done ? badge("valide", "Tranché") : my ? badge("valide", "A voté") : g.free ? badge("identifie", "À la carte") : badge("a_lancer", `Choisissez ${g.max} options`)}</div>
       <h3>${esc(g.q)}</h3>
       ${g.cond && by[g.cond] ? (() => {
         const mday = dayOf(g.cond), mm = mine(by[g.cond]);
@@ -209,7 +218,7 @@
         return `<li class="${won ? "won" : ""}${sel ? " sel" : ""}${lead ? " lead" : ""}${o.from ? " carried" : ""}">
           <button type="button" class="vote-btn" data-l="${esc(o.code)}"${warn ? ` data-warn="${esc(warn)}"` : ""} ${live ? "" : "disabled"} aria-pressed="${sel ? "true" : "false"}" title="${live ? (sel ? "Retirer mon choix" : "Choisir cette option") : ""}"><span class="ol">${sel ? "✓" : esc(o.dl)}</span></button>
           <div class="ob-w">${o.from ? `<div class="from">Reportée de ${esc(o.from)}</div>` : ""}${warn ? `<div class="incl">⚠ ${esc(warn)}</div>` : ""}<div class="on">${esc(o.nom)}${won ? " ✓" : ""}${lead ? ` <span class="lead-tag">En tête</span>` : ""}</div>${o.bref ? `<div class="ob">${esc(o.bref)}</div>` : ""}<div class="om">${[["Trajet", o.trajet], ["Durée", o.duree], ["Tout compris", g.free ? o.tout : ""], ["Coût", o.cout]].filter(x => String(x[1] || "").trim()).map(([kk, vv]) => `<span class="om-i"><b>${kk}</b> ${esc(vv)}</span>`).join("")}</div>${ficheLink(o.code)}
-          ${n ? `<div class="tally"><i style="width:${k / max * 100}%"></i></div><div class="tw">${k ? `<b>${k} voix</b> · ${esc(who.join(", "))}` : (g.free ? "Pas encore de voix" : "Pas encore de voix ce jour-là")}</div>` : ""}</div></li>`;
+          ${n && !prog ? `<div class="tally"><i style="width:${k / max * 100}%"></i></div><div class="tw">${k ? `<b>${k} voix</b> · ${esc(who.join(", "))}` : (g.free ? "Pas encore de voix" : "Pas encore de voix ce jour-là")}</div>` : ""}</div></li>`;
       }).join("")}</ul>
       ${live && g.hidden ? `<div class="hint small muted">${g.hidden > 1 ? `${g.hidden} sorties que vous avez déjà choisies dans un autre créneau n'apparaissent plus ici.` : "Une sortie que vous avez déjà choisie dans un autre créneau n'apparaît plus ici."}</div>` : ""}
       ${live && g.free ? `<div class="hint small muted">Touchez toutes les sorties que vous aimeriez faire un après-midi, autant que vous voulez, ou aucune. Ce sont les sorties les plus courtes, de 2 h 30 à 4 h environ trajet aller-retour compris : voir « Tout compris » sur chacune.</div>` : ""}
@@ -225,8 +234,8 @@
     votes.filter(v => chain.some(g => g.n === v.choix)).forEach(v => v.opts.forEach(c => { if (pool[c]) pool[c].who.add(v.qui); }));
     const rank = Object.values(pool).map(x => ({ ...x, k: x.who.size })).sort((a, b) => b.k - a.k || a.o.nom.localeCompare(b.o.nom));
     const rmax = Math.max(1, ...rank.map(x => x.k));
-    $("#vote-rank").hidden = !chain.length;
-    $("#vote-rank").innerHTML = chain.length ? `<div class="sec-h"><h2>Les sorties qui plaisent le plus</h2><span class="aside">Tous jours confondus</span></div>
+    $("#vote-rank").hidden = !chain.length || prog;
+    $("#vote-rank").innerHTML = chain.length && !prog ? `<div class="sec-h"><h2>Les sorties qui plaisent le plus</h2><span class="aside">Tous jours confondus</span></div>
       <div class="card"><p class="small muted" style="margin:0 0 8px">À la fin, on retiendra les sorties qui ont le plus de voix, quel que soit le jour où elles ont été choisies.</p><ol class="rank">${rank.map((x, i) => `<li class="${x.k && x.k === rank[0].k ? "top" : ""}"><span class="rn">${i + 1}</span><div class="rb"><div class="rt"><b>${esc(x.o.nom)}</b><span>${x.k} voix</span></div>${ficheLink(x.o.code, "Voir la fiche →")}<div class="tally"><i style="width:${x.k / rmax * 100}%"></i></div>${x.k ? `<div class="tw">${esc([...x.who].join(", "))}</div>` : ""}</div></li>`).join("")}</ol></div>` : "";
     return todoMine;
   }
