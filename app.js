@@ -79,9 +79,9 @@
   async function load(quiet) {
     if (!quiet) $("#loading").style.display = "";
     try {
-      const [infos, fil, dec, todo, heb, pre, plan, part, pts, vols, choix, votes, fiches] = await Promise.all([
+      const [infos, fil, dec, todo, heb, pre, plan, part, pts, vols, choix, votes, fiches, prog] = await Promise.all([
         opt("Infos"), opt("Fil"), opt("Décisions"), opt("À faire"), opt("Hébergements"), opt("Prestataires"),
-        opt("Plan (fichier de Noé)"), opt("Participants (fichier de Noé)"), opt("Point du jour"), opt("Trajets"), opt("Choix"), opt("Votes"), opt("Fiches")
+        opt("Plan (fichier de Noé)"), opt("Participants (fichier de Noé)"), opt("Point du jour"), opt("Trajets"), opt("Choix"), opt("Votes"), opt("Fiches"), opt("Programme")
       ]);
       if (!infos.length && !fil.length && !heb.length) throw new Error("vide");
       const I = {}; const liens = [];
@@ -89,7 +89,7 @@
       const fm = {}; fiches.forEach(r => { const c = String(r["Code"] || "").trim(); if (c && !fm[c]) fm[c] = r; });
       const ci = {}; let cr = "", cn = "";
       choix.forEach(r => { const n = String(r["Choix"] || "").trim(); if (n !== cn) { cn = n; cr = ""; } cr = String(r["Créneau"] || "").trim() || cr; const c = String(r["Code"] || "").trim(); if (c && (!ci[c] || ci[c].free) ) ci[c] = { nom: r["Nom"], bref: r["En bref"], trajet: r["Trajet"], duree: r["Durée"], cout: r["Coût"], cr, free: /sans limite|facultatif|libre/.test(norm(r["Vote"])) }; });
-      D = { I, liens, fil, dec, todo, heb, pre, plan, part, pts, vols, choix, votes, fm, ci };
+      D = { I, liens, fil, dec, todo, heb, pre, plan, part, pts, vols, choix, votes, fm, ci, prog };
       $("#error").innerHTML = "";
       render();
       if (ficheWant) openFiche(ficheWant);
@@ -240,6 +240,29 @@
     return todoMine;
   }
 
+  /* ---------- programme détaillé (onglet « Programme ») ---------- */
+  function drawProgramme(rows) {
+    const L = rows.map(r => ({ jour: String(r["Jour"] || "").trim(), h: String(r["Heure"] || "").trim(), quoi: String(r["Quoi"] || "").trim(), det: String(r["Détail"] || "").trim(), qui: String(r["Qui"] || "").trim(), c: String(r["Code"] || "").trim() })).filter(r => r.quoi);
+    let j = ""; L.forEach(r => { if (r.jour) j = r.jour; else r.jour = j; });
+    const days = [...new Set(L.map(r => r.jour))];
+    $("#prog").innerHTML = days.length ? days.map(d => `<div class="card prog-day"><h3>${esc(d)}</h3><ul class="prog-l">${L.filter(r => r.jour === d).map(r => `<li><span class="ph">${esc(r.h)}</span><div><div class="pw">${esc(r.quoi)}</div>${r.det ? `<div class="pd">${esc(r.det)}</div>` : ""}${r.qui ? `<div class="pq">${esc(r.qui)}</div>` : ""}${r.c ? ficheLink(r.c, "Voir la fiche →") : ""}</div></li>`).join("")}</ul></div>`).join("") : `<p class="empty">Le programme détaillé arrive bientôt.</p>`;
+  }
+
+  /* ---------- activités de secours : les sorties repérées mais non retenues ---------- */
+  function drawSecours(rows) {
+    const ok = new Set(), inc = new Set();
+    rows.forEach(r => { if (/^(retenu|choisi|reserve)/.test(norm(r["Statut"]))) { ok.add(String(r["Code"] || "").trim()); String(r["Inclut"] || "").split(/[,;\s]+/).filter(Boolean).forEach(c => inc.add(c)); } });
+    const CAT = { "4": "Moments spirituels", "5": "Entre adultes", "6": "À la finca" }, order = ["Sorties", "À la finca", "Entre adultes", "Moments spirituels"];
+    const seen = new Set(), by = {};
+    rows.forEach(r => {
+      const c = String(r["Code"] || "").trim();
+      if (!c || !r["Nom"] || ok.has(c) || inc.has(c) || seen.has(c) || isPast(r["Statut"]) || /sans limite|facultatif|libre/.test(norm(r["Vote"]))) return;
+      seen.add(c); const cat = CAT[String(r["Choix"] || "").trim()] || "Sorties"; (by[cat] = by[cat] || []).push(r);
+    });
+    const card = r => `<div class="card sec-c"><h3>${esc(r["Nom"])}</h3>${r["En bref"] ? `<p class="small">${esc(r["En bref"])}</p>` : ""}<div class="om">${[["Trajet", r["Trajet"]], ["Durée", r["Durée"]], ["Coût", r["Coût"]]].filter(x => String(x[1] || "").trim()).map(([k, v]) => `<span class="om-i"><b>${k}</b> ${esc(v)}</span>`).join("")}</div>${ficheLink(String(r["Code"]).trim(), "Voir la fiche →")}</div>`;
+    $("#secours").innerHTML = order.filter(k => by[k]).map(k => `<div class="sec-h"><h2>${esc(k)}</h2><span class="aside">${by[k].length}</span></div><div class="grid g2">${by[k].map(card).join("")}</div>`).join("") || `<p class="empty">Aucune activité de secours pour le moment.</p>`;
+  }
+
   /* ---------- fiches détaillées (onglet « Fiches ») ---------- */
   function ficheLink(c, txt) {
     return D && D.fm && D.fm[c] ? `<a class="fiche-lk" href="#fiche/${encodeURIComponent(c)}">${esc(txt || "Voir la fiche : photos, atouts, contraintes →")}</a>` : "";
@@ -277,7 +300,7 @@
         ${sec("warn", "Les contraintes", lines(f["Contraintes"]).length ? list(f["Contraintes"]) : "")}
         ${sec("prat", "Infos pratiques", lines(f["Infos pratiques"]).length ? list(f["Infos pratiques"]) : "")}
         <div class="fi-links">${links.map(([t, u]) => `<a class="btn ghost sm" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join("")}</div>
-        <button type="button" class="btn fi-close">Revenir au vote</button>
+        <button type="button" class="btn fi-close">Fermer la fiche</button>
       </div></div>`;
     ficheEl.querySelectorAll(".fi-gal img").forEach(im => im.addEventListener("error", () => { const g = im.parentNode; im.remove(); if (g && !g.querySelector("img")) { const cr = ficheEl.querySelector(".fi-cred"); if (cr) cr.remove(); g.classList.add("none"); g.innerHTML = `<span>${esc(nom)}</span>`; } }));
     if (!document.querySelector("section.view.on")) { const a = document.getElementById("v-accueil"); if (a) a.classList.add("on"); }
@@ -440,7 +463,11 @@
     const badgeN = toVote || open.length;
     if (badgeN) tab0.insertAdjacentHTML("beforeend", `<span class="n">${badgeN}</span>`);
 
-    /* activités */
+    /* programme détaillé */
+    drawProgramme(D.prog || []);
+
+    /* activités de secours et prestataires */
+    drawSecours(D.choix || []);
     $("#activites").innerHTML = Pact.map(presCard).join("") || `<p class="empty">Aucune activité pour le moment.</p>`;
     const actPlan = acts.filter(a => isActivite(a.cat));
     $("#act-plan").innerHTML = actPlan.length ? `<div class="sec-h"><h2>À organiser</h2><span class="aside">Actions du plan</span></div><div class="grid g2">${actPlan.map(a => `<div class="act"><div class="ref">${esc(a.ref)} · ${esc(a.statut)}${a.prio ? ` · <span class="prio ${esc(a.prio)}">${esc(a.prio)}</span>` : ""}</div><div class="a">${esc(a.action)}</div>${a.notes ? `<div class="n">${esc(a.notes)}</div>` : ""}</div>`).join("")}</div>` : "";

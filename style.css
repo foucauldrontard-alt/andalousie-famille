@@ -493,3 +493,19 @@ body.noscroll{overflow:hidden}
 .fi-c .om{display:flex;flex-wrap:wrap;gap:4px 14px;margin-bottom:4px}
 .notice.cond{margin:0 0 8px;font-size:13px}
 .incl{margin:2px 0 4px;padding:5px 9px;border-radius:9px;background:var(--terra-soft);color:var(--terra);font-size:12.5px;font-weight:600;line-height:1.35}
+
+/* programme détaillé */
+.prog-day{margin-bottom:14px}
+.prog-day h3{font-size:19px;margin-bottom:8px;color:var(--terra)}
+.prog-l{list-style:none;margin:0;padding:0}
+.prog-l li{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:9px 0;border-top:1px dashed var(--line)}
+.prog-l li:first-child{border-top:0}
+.prog-l .ph{font-weight:600;font-size:14px;color:var(--ink);white-space:nowrap}
+.prog-l .pw{font-weight:600}
+.prog-l .pd{font-size:13px;color:var(--muted);margin-top:2px}
+.prog-l .pq{font-size:12px;color:var(--olive);margin-top:3px;font-weight:600}
+@media (max-width:720px){.prog-l li{grid-template-columns:70px 1fr;gap:10px}.prog-l .ph{font-size:13px;white-space:normal}}
+/* activités de secours */
+.sec-c .om{font-size:12px;color:var(--muted);margin-top:6px;display:flex;flex-wrap:wrap;gap:3px 12px}
+.sec-c .om-i b{font-weight:600;color:var(--ink);opacity:.75;margin-right:2px}
+.sec-c p{margin:4px 0 0}
