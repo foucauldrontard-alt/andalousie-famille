@@ -187,7 +187,7 @@
     $("#vote-eyebrow").textContent = prog ? "C'est décidé" : "Le sujet du moment";
     $("#vote-title").textContent = prog ? "Le programme de la semaine" : "Choisissons ensemble les activités du séjour";
     $("#vote-intro").textContent = prog ? "Les sorties et les soirées retenues, jour par jour. Chaque sortie a sa fiche, avec photos, contraintes et infos pratiques." : VOTE_INTRO;
-    $("#vote-stats").hidden = prog; $("#vote-who").hidden = prog;
+    $("#vote-stats").style.display = prog ? "none" : ""; $("#vote-who").style.display = prog ? "none" : "";
     $("#vote-h").textContent = prog ? "Jour par jour" : "Les choix";
     $("#vote-aside").textContent = openReq.length ? `${openReq.length} choix ouverts${fin ? " · jusqu'au " + fDay(fin) : ""}` : "";
     $("#vote-stats").innerHTML = [[voters.length, voters.length > 1 ? "votants" : "votant"], [adults.length || 13, "adultes invités à voter"], [avis.length, "avis"], [openReq.length, "choix à trancher"]].map(([k, l]) => `<div class="stat"><b>${k}</b><span>${l}</span></div>`).join("");
@@ -216,14 +216,14 @@
         const who = gv.filter(v => v.opts.includes(o.code)).map(v => v.qui), k = who.length, won = g.ok.includes(o);
         const sel = !!(my && my.opts.includes(o.code)), lead = !done && showLead && k === top, warn = done ? "" : warnOf(o.code, sel);
         return `<li class="${won ? "won" : ""}${sel ? " sel" : ""}${lead ? " lead" : ""}${o.from ? " carried" : ""}">
-          <button type="button" class="vote-btn" data-l="${esc(o.code)}"${warn ? ` data-warn="${esc(warn)}"` : ""} ${live ? "" : "disabled"} aria-pressed="${sel ? "true" : "false"}" title="${live ? (sel ? "Retirer mon choix" : "Choisir cette option") : ""}"><span class="ol">${sel ? "✓" : esc(o.dl)}</span></button>
+          ${prog ? "" : `<button type="button" class="vote-btn" data-l="${esc(o.code)}"${warn ? ` data-warn="${esc(warn)}"` : ""} ${live ? "" : "disabled"} aria-pressed="${sel ? "true" : "false"}" title="${live ? (sel ? "Retirer mon choix" : "Choisir cette option") : ""}"><span class="ol">${sel ? "✓" : esc(o.dl)}</span></button>`}
           <div class="ob-w">${o.from ? `<div class="from">Reportée de ${esc(o.from)}</div>` : ""}${warn ? `<div class="incl">⚠ ${esc(warn)}</div>` : ""}<div class="on">${esc(o.nom)}${won ? " ✓" : ""}${lead ? ` <span class="lead-tag">En tête</span>` : ""}</div>${o.bref ? `<div class="ob">${esc(o.bref)}</div>` : ""}<div class="om">${[["Trajet", o.trajet], ["Durée", o.duree], ["Tout compris", g.free ? o.tout : ""], ["Coût", o.cout]].filter(x => String(x[1] || "").trim()).map(([kk, vv]) => `<span class="om-i"><b>${kk}</b> ${esc(vv)}</span>`).join("")}</div>${ficheLink(o.code)}
           ${n && !prog ? `<div class="tally"><i style="width:${k / max * 100}%"></i></div><div class="tw">${k ? `<b>${k} voix</b> · ${esc(who.join(", "))}` : (g.free ? "Pas encore de voix" : "Pas encore de voix ce jour-là")}</div>` : ""}</div></li>`;
       }).join("")}</ul>
       ${live && g.hidden ? `<div class="hint small muted">${g.hidden > 1 ? `${g.hidden} sorties que vous avez déjà choisies dans un autre créneau n'apparaissent plus ici.` : "Une sortie que vous avez déjà choisie dans un autre créneau n'apparaît plus ici."}</div>` : ""}
       ${live && g.free ? `<div class="hint small muted">Touchez toutes les sorties que vous aimeriez faire un après-midi, autant que vous voulez, ou aucune. Ce sont les sorties les plus courtes, de 2 h 30 à 4 h environ trajet aller-retour compris : voir « Tout compris » sur chacune.</div>` : ""}
       ${live && !g.free ? `<div class="hint small muted">Touchez les ${g.max} options qui vous plaisent le plus. Touchez à nouveau pour retirer.${g.report && G(g.report) ? ` Celles que vous ne choisissez pas passent au ${esc(dayOf(g.report))} matin.` : ""}</div>` : ""}
-      <div class="avis-list">${ga.map(a => `<div class="avis-it"><span class="av">${esc(ini(a.qui))}</span><div><div class="small"><b>${esc(a.qui)}</b>${a.attente ? " · envoi en cours" : (parseD(a.le) ? " · " + fDay(parseD(a.le)) : "")}</div><div>${esc(a.texte)}</div></div></div>`).join("")}</div>
+      <div class="avis-list">${(prog ? [] : ga).map(a => `<div class="avis-it"><span class="av">${esc(ini(a.qui))}</span><div><div class="small"><b>${esc(a.qui)}</b>${a.attente ? " · envoi en cours" : (parseD(a.le) ? " · " + fDay(parseD(a.le)) : "")}</div><div>${esc(a.texte)}</div></div></div>`).join("")}</div>
       ${live ? `<form class="avis-form"><textarea rows="2" maxlength="800" placeholder="Votre avis sur ce choix (facultatif)"></textarea><button class="btn sm" type="submit">Publier</button></form>` : ""}
     </div>`;
     }).join("");
