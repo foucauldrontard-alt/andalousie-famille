@@ -134,6 +134,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;letter-spacin
 .other[hidden]{display:none}
 #prep-tile{display:block;text-decoration:none;color:inherit;background:linear-gradient(180deg,#FFFDF8,#F7F1E4)}
 #prep-tile[hidden]{display:none}
+#gate-banner{background:var(--terra-soft);border-color:#ecc7b4}
+#gate-banner[hidden]{display:none}
+nav.tabs button.lock{opacity:.4}
 .lect{list-style:none;margin:10px 0 14px}
 .lect li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
 .lect li:last-child{border-bottom:0}
@@ -245,6 +248,8 @@ section[hidden]{display:none}
         <h1 id="charte-titre">Ce que nous nous promettons</h1>
         <p class="pre" id="charte-pre"></p>
       </header>
+
+      <div class="tile" id="gate-banner" hidden><b style="font-family:var(--serif);font-size:18px">Bienvenue dans le carnet du voyage</b><p class="small" style="margin-top:6px">Pour l’ouvrir, lisez la charte, touchez votre prénom puis gardez le doigt six secondes sur « Je m’engage ». Le déroulé du voyage, les pages de chaque jour et la prière s’ouvrent juste après.</p></div>
 
       <div class="tile">
         <ol class="engs" id="engs"></ol>
@@ -582,8 +587,11 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
     return { i: DAYS.length - 1, during: false, after: true };
   }
   const VIEWS = ["home", "jours", "charte", "priere"];
+  const isOpen = () => mine.length > 0 || !!(qui && engaged()[norm(qui)]);
+  function refreshLock() { const o = isOpen(); document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("lock", !o && b.dataset.v !== "charte")); $("#gate-banner").hidden = o; }
   function show(v, sub) {
     if (!VIEWS.includes(v)) v = "home";
+    if (!isOpen()) v = "charte";
     VIEWS.forEach(x => { const el = $("#v-" + x); el.hidden = x !== v; if (x === v) { el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); } });
     document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
     if (v === "jours") renderDay(sub || dayId || DAYS[currentDay().i].id);
@@ -593,7 +601,7 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
     const h = location.hash.replace(/^#/, "").split("/");
     show(h[0] || "home", h[1]);
   }
-  document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => { location.hash = b.dataset.v === "home" ? "" : b.dataset.v; if (b.dataset.v === "home") route(); }));
+  document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => { if (!isOpen() && b.dataset.v !== "charte") toast("Engagez-vous d’abord : le carnet s’ouvre juste après."); location.hash = b.dataset.v === "home" ? "" : b.dataset.v; if (b.dataset.v === "home") route(); }));
   window.addEventListener("hashchange", route);
   let tt;
   function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 2600); }
@@ -722,7 +730,7 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
     if (me) {
       const d = me.le ? new Date(me.le) : null;
       zone = `<div class="signed"><div class="press ok" aria-hidden="true" style="margin:6px auto 0;pointer-events:none"><svg viewBox="0 0 220 220"><circle class="track" cx="110" cy="110" r="100"/><circle class="prog" cx="110" cy="110" r="100" stroke-dasharray="628.3" stroke-dashoffset="0"/></svg><div class="core"><b>Engagé(e)</b><small>${esc(qui)}</small></div></div>
-        <p class="hand" style="margin-top:14px">Merci, ${esc(qui)} !</p><p class="small muted">${d && !isNaN(d) ? `Engagement pris le ${d.toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}.` : "Engagement pris."} Il ne reste plus qu’à le vivre.</p></div>`;
+        <p class="hand" style="margin-top:14px">Merci, ${esc(qui)} !</p><p class="small muted">${d && !isNaN(d) ? `Engagement pris le ${d.toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}.` : "Engagement pris."} Il ne reste plus qu’à le vivre.</p><a class="btn sm" id="open-carnet" href="#" style="margin-top:12px">Ouvrir le carnet →</a></div>`;
     } else {
       zone = `<div class="press-zone">
         <button type="button" class="press" id="press" ${qui ? "" : "disabled"} aria-label="Maintenir six secondes pour s’engager">
@@ -738,6 +746,8 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
     $("#other-ok").onclick = () => { const v = $("#other-in").value.trim().replace(/\s+/g, " "); if (v.length > 1) { otherOpen = false; setQui(v.charAt(0).toUpperCase() + v.slice(1)); } };
     $("#other-in").onkeydown = e => { if (e.key === "Enter") $("#other-ok").click(); };
     if (!me && qui) bindPress();
+    const ob = $("#open-carnet"); if (ob) ob.onclick = e => { e.preventDefault(); location.hash = ""; route(); };
+    refreshLock();
   }
   function setQui(nm) { qui = nm; try { localStorage.setItem(QUI, nm); } catch (e) {} renderSign(); renderEngTile(); }
 
@@ -782,8 +792,9 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
     function finish() {
       holding = false; btn.classList.remove("holding"); btn.classList.add("ok"); btn.disabled = true;
       core.innerHTML = `<b>Engagé(e)</b><small>${esc(qui)}</small>`; val.textContent = "Merci !"; buzz([60, 40, 140]); petals();
+      const was = !isOpen();
       record(qui);
-      setTimeout(() => { renderSign(); renderBoard(); renderEngTile(); }, 2200);
+      setTimeout(() => { renderSign(); renderBoard(); renderEngTile(); if (was) { toast("Le carnet est ouvert. Bon voyage !"); location.hash = ""; route(); } }, 2200);
     }
     btn.addEventListener("pointerdown", start);
     ["pointerup", "pointercancel", "lostpointercapture"].forEach(ev => btn.addEventListener(ev, stop));
