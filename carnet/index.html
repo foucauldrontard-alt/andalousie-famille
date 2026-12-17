@@ -136,6 +136,16 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;letter-spacin
 #prep-tile[hidden]{display:none}
 #gate-banner{background:var(--terra-soft);border-color:#ecc7b4}
 #gate-banner[hidden]{display:none}
+#vote-tile{border-color:#e7c9a0;background:linear-gradient(180deg,#FFFDF8,#FBF1E1)}
+#vote-tile[hidden]{display:none}
+.vopt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;margin-top:10px}
+.vopt b{display:block;font-family:var(--serif);font-size:17px}
+.vopt span{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.vopt.on{border-color:var(--terra);background:var(--terra-soft)}
+.vopt.on b:after{content:"  ✓";color:var(--terra)}
+.vres{margin-top:14px;font-size:14px}
+.vres .row{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:6px}
+.vres .bar{grid-column:1 / -1;margin:2px 0 0}
 nav.tabs button.lock{opacity:.4}
 .lect{list-style:none;margin:10px 0 14px}
 .lect li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
@@ -208,6 +218,8 @@ section[hidden]{display:none}
       </header>
 
       <a class="tile" id="prep-tile" href="#priere" hidden><div class="eyebrow">Le voyage a déjà commencé</div><p class="lede" style="margin-top:8px">Dès maintenant, nous demandons pour notre famille les grâces de ce séjour.</p><span class="chev">Les grâces que nous demandons →</span></a>
+
+      <div class="tile" id="vote-tile" hidden></div>
 
       <a class="today" id="today" href="#jours"></a>
 
@@ -646,6 +658,7 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
     $("#graces").innerHTML = GRACES.map(t => `<li>${esc(fill(t, P))}</li>`).join("");
     $("#intentions").innerHTML = INTENTIONS.map(t => `<li>${esc(fill(t, P))}</li>`).join("");
     renderEngTile();
+    renderVote();
   }
   function renderEngTile() {
     const { adults } = people(), E = engaged();
@@ -794,7 +807,7 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
       core.innerHTML = `<b>Engagé(e)</b><small>${esc(qui)}</small>`; val.textContent = "Merci !"; buzz([60, 40, 140]); petals();
       const was = !isOpen();
       record(qui);
-      setTimeout(() => { renderSign(); renderBoard(); renderEngTile(); if (was) { toast("Le carnet est ouvert. Bon voyage !"); location.hash = ""; route(); } }, 2200);
+      setTimeout(() => { renderSign(); renderBoard(); renderEngTile(); renderVote(); if (was) { toast("Le carnet est ouvert. Bon voyage !"); location.hash = ""; route(); } }, 2200);
     }
     btn.addEventListener("pointerdown", start);
     ["pointerup", "pointercancel", "lostpointercapture"].forEach(ev => btn.addEventListener(ev, stop));
@@ -844,14 +857,37 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
     const P = D.parents || "Pope et Tiwa";
     [["accueil.sous-titre", "#h-sub"], ["accueil.pourquoi", "#pourquoi"], ["accueil.présentation", "#intro-carnet"], ["charte.titre", "#charte-titre"], ["charte.préambule", "#charte-pre"], ["prière.introduction", "#priere-intro"]].forEach(([k, sel]) => { const v = String((D.textes || {})[k] || "").trim(); if (v) $(sel).innerHTML = md(fill(v, P)); });
   }
+  const VOTE_KEY = "carnet_vote_adultes";
+  let myVotes = store.get(VOTE_KEY, {});
+  const VOPTS = [["DINER", "Un dîner au restaurant à Ronda", "Un dîner entre adultes au restaurant à Ronda, pendant que les enfants sont gardés à la finca."], ["DEGUST", "Une activité le jeudi après-midi", "Un moment entre nous, par exemple une dégustation, pendant que les enfants sont gardés et animés par des professionnelles certifiées."], ["LES2", "Les deux", "Le dîner au restaurant à Ronda et l’activité du jeudi après-midi."]];
+  function voteMap() { const m = {}; (D.adv || []).forEach(v => { m[norm(v.qui)] = v; }); Object.entries(myVotes).forEach(([k, v]) => { m[k] = v; }); return m; }
+  function renderVote() {
+    const el = $("#vote-tile"); const { adults, kids } = people();
+    const adult = qui && (adults.some(a => norm(a) === norm(qui)) || !kids.some(k => norm(k) === norm(qui)));
+    el.hidden = !(isOpen() && adult); if (el.hidden) return;
+    const M = voteMap(), mine = M[norm(qui)], opts = VOPTS.map(([k, t, x], j) => [k, tx("vote.option " + (j + 1) + " titre", t), tx("vote.option " + (j + 1) + " texte", x)]);
+    const all = Object.values(M), total = all.length, voters = all.map(v => v.qui);
+    el.innerHTML = `<div class="eyebrow">${esc(tx("vote.surtitre", "À décider entre adultes"))}</div>
+      <h3 style="margin-top:6px">${esc(tx("vote.question", "Le temps entre adultes"))}</h3>
+      <p class="small muted">${esc(tx("vote.introduction", "Une seule question vous est posée : que préférez-vous pour le moment entre adultes ? Touchez votre choix ; vous pouvez le changer tant que le vote est ouvert."))}</p>
+      ${opts.map(([k, t, x]) => `<button type="button" class="vopt ${mine && mine.opt === k ? "on" : ""}" data-opt="${k}"><b>${esc(t)}</b><span>${esc(x)}</span></button>`).join("")}
+      ${mine ? `<div class="vres"><b>${total} adulte${total > 1 ? "s ont" : " a"} voté</b>${opts.map(([k, t]) => { const n = all.filter(v => v.opt === k).length; return `<div class="row"><span>${esc(t)}</span><b>${n}</b><div class="bar"><i style="width:${total ? Math.round(100 * n / total) : 0}%"></i></div></div>`; }).join("")}<p class="small muted" style="margin-top:8px">Ont voté : ${voters.map(esc).join(", ")}</p></div>` : ""}`;
+    el.querySelectorAll("[data-opt]").forEach(b => b.onclick = () => castVote(b.dataset.opt, opts.find(o => o[0] === b.dataset.opt)[1]));
+  }
+  function castVote(code, label) {
+    myVotes[norm(qui)] = { qui, opt: code, le: new Date().toISOString() }; store.set(VOTE_KEY, myVotes); renderVote();
+    if (!D.vote) { toast("Vote gardé sur ce téléphone ; il sera envoyé à la prochaine connexion."); return; }
+    fetch(D.vote, { method: "POST", mode: "no-cors", body: new URLSearchParams({ k: KEY, qui, type: "avis", choix: "ADULTES", options: code, texte: label }) }).then(() => toast("Vote enregistré. Merci !"), () => toast("Pas de réseau : vote gardé sur ce téléphone."));
+  }
   function renderAll() { applyTexts(); renderHome(); renderCharte(); postTexts(); if (!$("#v-jours").hidden) renderDay(dayId); }
   async function load(quiet) {
     const [infos, part, prog, votes, carnet] = await Promise.all([opt("Infos"), opt("Participants (fichier de Noé)"), opt("Programme"), opt("Votes"), opt("Carnet")]);
     if (!infos && !part && !prog) { if (!quiet) toast("Hors connexion : le carnet s’affiche avec les dernières données."); return; }
     const I = {}; (infos || []).forEach(r => { const k = String(r["Clé"] || "").trim(); if (k) I[k] = String(r["Valeur"] || "").trim(); });
+    const adv = (votes || []).filter(r => String(r["Choix"] || "").trim().toUpperCase() === "ADULTES" && String(r["Qui"] || "").trim()).map(r => ({ qui: String(r["Qui"]).trim(), opt: String(r["Options"] || "").trim().toUpperCase(), le: r["Date"] || "" }));
     const eng = (votes || []).filter(r => String(r["Choix"] || "").trim().toUpperCase() === "CHARTE" && String(r["Qui"] || "").trim())
       .map(r => ({ qui: String(r["Qui"]).trim(), le: r["Date"] || "" }));
-    D = { parents: I.parents || D.parents || "Pope et Tiwa", vote: I.vote || D.vote || "", part: part || D.part || [], prog: prog || D.prog || [], eng: votes ? eng : (D.eng || []), textes: carnet ? Object.fromEntries(carnet.map(r => { const kc = Object.keys(r).find(c => /^Clé/.test(c)) || "Clé"; return [String(r[kc] || "").trim(), String(r["Texte"] || "")]; }).filter(([k]) => k)) : (D.textes || {}) };
+    D = { parents: I.parents || D.parents || "Pope et Tiwa", vote: I.vote || D.vote || "", part: part || D.part || [], prog: prog || D.prog || [], eng: votes ? eng : (D.eng || []), adv: votes ? adv : (D.adv || []), textes: carnet ? Object.fromEntries(carnet.map(r => { const kc = Object.keys(r).find(c => /^Clé/.test(c)) || "Clé"; return [String(r[kc] || "").trim(), String(r["Texte"] || "")]; }).filter(([k]) => k)) : (D.textes || {}) };
     store.set(CACHE, D);
     renderAll(); resend();
   }
