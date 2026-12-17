@@ -587,7 +587,8 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
   const fill = (s, P) => s.replace(/Pope et Tiwa/g, P).replace(/chez Pope, et une chez Tiwa/g, P === "Pope et Tiwa" ? "chez Pope, et une chez Tiwa" : "chez chacun d’eux");
   let D = store.get(CACHE, null) || { parents: "Pope et Tiwa", vote: "", part: [], prog: [], eng: [] };
   let qui = ""; try { qui = localStorage.getItem(QUI) || ""; } catch (e) {}
-  let mine = store.get(MINE, []); // engagements faits depuis ce téléphone : [{qui, le}]
+  const tsOf = v => { v = String(v || "").trim(); let m = v.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{1,2}):(\d{2})(?::(\d{2}))?)?/); if (m && /(Z|[+-]\d{2}:?\d{2})$/.test(v)) return Date.parse(v); if (m) return new Date(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)).getTime(); m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/); if (m) return new Date(+m[3], m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)).getTime(); return 0; };
+  let mine = store.get(MINE, []).filter(m => tsOf(m.le) >= ((D && D.since) || 0)); // engagements faits depuis ce téléphone : [{qui, le}]
   let dayId = null;
   const today0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
   const dOf = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
@@ -820,7 +821,7 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
     const e = { qui: nm, le: new Date().toISOString() };
     mine = mine.filter(x => norm(x.qui) !== norm(nm)).concat(e); store.set(MINE, mine);
     if (!D.vote) { toast("Engagement gardé sur ce téléphone ; il sera partagé dès la prochaine connexion."); return; }
-    const body = new URLSearchParams({ k: KEY, qui: nm, type: "avis", choix: "CHARTE", options: "", texte: "Je m’engage (charte du carnet)" });
+    const body = new URLSearchParams({ k: KEY, qui: nm, type: "avis", choix: "CHAR", options: "", texte: "Je m’engage (charte du carnet)" });
     fetch(D.vote, { method: "POST", mode: "no-cors", body }).then(() => { toast("Engagement enregistré. Merci !"); setTimeout(() => load(true), 6000); }, () => toast("Pas de réseau : engagement gardé sur ce téléphone."));
   }
   // renvoie les engagements faits hors connexion et pas encore visibles dans la feuille
@@ -829,7 +830,7 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
     const seen = new Set((D.eng || []).map(e => norm(e.qui)));
     mine.filter(m => !seen.has(norm(m.qui)) && !m.renvoye).forEach(m => {
       m.renvoye = true;
-      fetch(D.vote, { method: "POST", mode: "no-cors", body: new URLSearchParams({ k: KEY, qui: m.qui, type: "avis", choix: "CHARTE", options: "", texte: "Je m’engage (charte du carnet)" }) }).catch(() => { m.renvoye = false; });
+      fetch(D.vote, { method: "POST", mode: "no-cors", body: new URLSearchParams({ k: KEY, qui: m.qui, type: "avis", choix: "CHAR", options: "", texte: "Je m’engage (charte du carnet)" }) }).catch(() => { m.renvoye = false; });
     });
     store.set(MINE, mine);
   }
@@ -877,19 +878,22 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
   function castVote(code, label) {
     myVotes[norm(qui)] = { qui, opt: code, le: new Date().toISOString() }; store.set(VOTE_KEY, myVotes); renderVote();
     if (!D.vote) { toast("Vote gardé sur ce téléphone ; il sera envoyé à la prochaine connexion."); return; }
-    fetch(D.vote, { method: "POST", mode: "no-cors", body: new URLSearchParams({ k: KEY, qui, type: "avis", choix: "ADULTES", options: code, texte: label }) }).then(() => toast("Vote enregistré. Merci !"), () => toast("Pas de réseau : vote gardé sur ce téléphone."));
+    fetch(D.vote, { method: "POST", mode: "no-cors", body: new URLSearchParams({ k: KEY, qui, type: "avis", choix: "ADUL", options: code, texte: code + " · " + label }) }).then(() => toast("Vote enregistré. Merci !"), () => toast("Pas de réseau : vote gardé sur ce téléphone."));
   }
   function renderAll() { applyTexts(); renderHome(); renderCharte(); postTexts(); if (!$("#v-jours").hidden) renderDay(dayId); }
   async function load(quiet) {
     const [infos, part, prog, votes, carnet] = await Promise.all([opt("Infos"), opt("Participants (fichier de Noé)"), opt("Programme"), opt("Votes"), opt("Carnet")]);
     if (!infos && !part && !prog) { if (!quiet) toast("Hors connexion : le carnet s’affiche avec les dernières données."); return; }
     const I = {}; (infos || []).forEach(r => { const k = String(r["Clé"] || "").trim(); if (k) I[k] = String(r["Valeur"] || "").trim(); });
-    const adv = (votes || []).filter(r => String(r["Choix"] || "").trim().toUpperCase() === "ADULTES" && String(r["Qui"] || "").trim()).map(r => ({ qui: String(r["Qui"]).trim(), opt: String(r["Options"] || "").trim().toUpperCase(), le: r["Date"] || "" }));
-    const eng = (votes || []).filter(r => String(r["Choix"] || "").trim().toUpperCase() === "CHARTE" && String(r["Qui"] || "").trim())
+    const since = infos ? tsOf(I.charte_depuis) : ((D && D.since) || 0);
+    const adv = (votes || []).filter(r => /^ADUL/.test(String(r["Choix"] || "").trim().toUpperCase()) && String(r["Qui"] || "").trim()).map(r => ({ qui: String(r["Qui"]).trim(), opt: (String(r["Options"] || "").trim() || String(r["Texte"] || "").split(" · ")[0]).trim().toUpperCase(), le: r["Date"] || "" }));
+    const eng = (votes || []).filter(r => /^CHAR/.test(String(r["Choix"] || "").trim().toUpperCase()) && String(r["Qui"] || "").trim() && tsOf(r["Date"]) >= since)
       .map(r => ({ qui: String(r["Qui"]).trim(), le: r["Date"] || "" }));
-    D = { parents: I.parents || D.parents || "Pope et Tiwa", vote: I.vote || D.vote || "", part: part || D.part || [], prog: prog || D.prog || [], eng: votes ? eng : (D.eng || []), adv: votes ? adv : (D.adv || []), textes: carnet ? Object.fromEntries(carnet.map(r => { const kc = Object.keys(r).find(c => /^Clé/.test(c)) || "Clé"; return [String(r[kc] || "").trim(), String(r["Texte"] || "")]; }).filter(([k]) => k)) : (D.textes || {}) };
+    mine = mine.filter(m => tsOf(m.le) >= since); store.set(MINE, mine);
+    D = { since, parents: I.parents || D.parents || "Pope et Tiwa", vote: I.vote || D.vote || "", part: part || D.part || [], prog: prog || D.prog || [], eng: votes ? eng : (D.eng || []), adv: votes ? adv : (D.adv || []), textes: carnet ? Object.fromEntries(carnet.map(r => { const kc = Object.keys(r).find(c => /^Clé/.test(c)) || "Clé"; return [String(r[kc] || "").trim(), String(r["Texte"] || "")]; }).filter(([k]) => k)) : (D.textes || {}) };
     store.set(CACHE, D);
     renderAll(); resend();
+    if (!isOpen() && $("#v-charte").hidden) route();
   }
 
   renderAll(); route(); load();
