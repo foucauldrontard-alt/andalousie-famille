@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F4ECDD">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Carnet">
+<title>Carnet de voyage · Andalousie</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F4ECDD; --paper2:#FBF6EC; --card:#FFFDF8; --ink:#2A231E; --muted:#7A6D61; --line:#E4D8C4;
+  --terra:#B5532E; --terra-soft:#F3DCCF; --olive:#5F6E35; --olive-soft:#E6EAD3; --azul:#2F5D8A; --azul-soft:#DCE7F1;
+  --gold:#C3922E; --gold-soft:#F5E8C8;
+  --serif:"Fraunces",Georgia,serif; --sans:"Inter",system-ui,-apple-system,sans-serif; --hand:"Caveat","Segoe Print",cursive;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);color:var(--ink);background:var(--paper);font-size:16px;line-height:1.55;
+  background-image:radial-gradient(rgba(120,90,50,.045) 1px,transparent 1px);background-size:5px 5px;min-height:100vh}
+a{color:var(--azul)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px}
+main{padding-bottom:calc(92px + var(--safe-b))}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;letter-spacing:-.01em}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--terra);font-weight:600}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+.hand{font-family:var(--hand);font-size:1.35em;line-height:1.1}
+.gate{max-width:480px;margin:20vh auto;padding:0 24px;text-align:center}
+.gate h1{font-size:30px;margin-bottom:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 1px 0 rgba(80,50,20,.04)}
+.tile h3{font-size:19px;margin-bottom:6px}
+.sec{margin:26px 0 8px;display:flex;align-items:baseline;gap:10px}
+.sec h2{font-size:22px}
+.sec .ornament{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.hero{position:relative;padding:calc(26px + env(safe-area-inset-top,0px)) 0 22px;overflow:hidden}
+.hero h1{font-size:34px;margin:6px 0 8px}
+.hero .sub{font-family:var(--serif);font-style:italic;font-size:18px;color:#5b4c40}
+.hero svg.deco{position:absolute;right:-30px;top:10px;width:220px;opacity:.16;pointer-events:none}
+.count{display:flex;gap:14px;align-items:center;margin-top:18px}
+.count b{font-family:var(--serif);font-size:46px;color:var(--terra);line-height:1}
+.count span{font-size:14px;color:var(--muted);line-height:1.3}
+.today{display:block;text-decoration:none;color:inherit;border-radius:20px;overflow:hidden;background:var(--card);border:1px solid var(--line);margin:16px 0}
+.today .ph{height:170px;background:#d8c7ae center/cover no-repeat;position:relative}
+.today .ph:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(30,20,10,.55))}
+.today .ph .lab{position:absolute;left:16px;bottom:12px;z-index:1;color:#fff}
+.today .ph .lab small{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.9}
+.today .ph .lab b{font-family:var(--serif);font-size:24px;font-weight:600}
+.today .tx{padding:14px 16px}
+.chev{color:var(--terra);font-weight:600;font-size:14px;margin-top:6px;display:inline-block}
+.week a{display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px dashed var(--line);text-decoration:none;color:inherit}
+.week a:last-child{border-bottom:0}
+.week .d{width:52px;flex:none;text-align:center;border-radius:12px;background:var(--paper2);border:1px solid var(--line);padding:6px 0}
+.week .d small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.week .d b{font-family:var(--serif);font-size:22px;line-height:1}
+.week .t b{display:block;font-family:var(--serif);font-weight:600;font-size:17px}
+.week .t span{font-size:14px;color:var(--muted)}
+.week a.now .d{background:var(--terra);border-color:var(--terra);color:#fff}
+.week a.now .d small{color:#fde9dd}
+.estat{display:flex;gap:14px;align-items:center}
+.ring-mini{width:58px;height:58px;flex:none}
+.btn{text-decoration:none;display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:11px 18px;font-weight:600;font-size:15px;background:var(--terra);color:#fff}
+.btn.ghost{background:transparent;color:var(--terra);border:1.5px solid var(--terra)}
+.btn.sm{padding:7px 13px;font-size:14px}
+.daytabs{position:sticky;top:0;z-index:5;background:rgba(244,236,221,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.daytabs .row{display:flex;gap:8px;overflow-x:auto;padding:10px 18px;max-width:640px;margin:0 auto;scrollbar-width:none}
+.daytabs .row::-webkit-scrollbar{display:none}
+.dtab{flex:none;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:6px 12px;text-align:center;min-width:62px}
+.dtab small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.dtab b{font-family:var(--serif);font-size:19px}
+.dtab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.dtab.on small{color:#d9cfc4}
+.cover{height:240px;background:#cbb79a center/cover no-repeat;position:relative;margin:0 -18px;}
+.cover:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(25,15,8,.7))}
+.cover .cap{position:absolute;left:18px;right:18px;bottom:16px;z-index:1;color:#fff}
+.cover .cap small{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.9}
+.cover .cap h2{font-size:30px;margin-top:2px}
+.cover .credit{position:absolute;right:8px;top:8px;z-index:1;font-size:10px;color:rgba(255,255,255,.8);background:rgba(0,0,0,.25);padding:2px 6px;border-radius:6px;text-decoration:none}
+.lede{font-family:var(--serif);font-size:19px;line-height:1.5;margin:18px 0 6px}
+.story p{margin:10px 0}
+.story p:first-letter{}
+.facts{display:grid;gap:10px;margin-top:6px}
+.fact{background:var(--gold-soft);border-radius:14px;padding:13px 15px;border-left:4px solid var(--gold)}
+.fact b{display:block;font-family:var(--serif);font-size:16px;margin-bottom:2px}
+.spirit{background:linear-gradient(180deg,#FFFDF8,#F7F1E4);border:1px solid var(--line);border-radius:18px;padding:20px 18px;position:relative}
+.spirit .verse{font-family:var(--serif);font-style:italic;font-size:20px;line-height:1.45;color:#3d2f24}
+.spirit .ref{display:block;font-family:var(--sans);font-style:normal;font-size:13px;color:var(--muted);margin-top:6px}
+.spirit .saint{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:15px}
+.spirit .cross{position:absolute;right:16px;top:14px;color:var(--gold);opacity:.6}
+.kids{background:var(--azul-soft);border-radius:18px;padding:16px 18px}
+.kids h3{color:var(--azul)}
+.kids .word{display:inline-flex;gap:8px;align-items:baseline;background:#fff;border-radius:10px;padding:6px 10px;margin-top:10px;font-size:15px}
+.kids .word b{font-family:var(--serif);color:var(--azul);font-size:18px}
+.soir{background:var(--terra-soft);border-radius:18px;padding:18px}
+.soir .q{font-family:var(--hand);font-size:28px;line-height:1.15;color:#7a3417;margin-top:4px}
+.timeline{list-style:none;margin-top:4px}
+.timeline li{display:grid;grid-template-columns:86px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.timeline li:last-child{border-bottom:0}
+.timeline .h{font-weight:600;font-size:14px;color:var(--terra);padding-top:1px}
+.timeline .w b{display:block;font-weight:600;font-size:15px}
+.timeline .w span{display:block;font-size:13.5px;color:var(--muted)}
+.timeline .w em{display:inline-block;margin-top:3px;font-style:normal;font-size:12px;background:var(--olive-soft);color:var(--olive);border-radius:999px;padding:1px 8px}
+.nextday{display:flex;justify-content:space-between;gap:10px;margin:24px 0 8px}
+.charte-head{padding-top:calc(26px + env(safe-area-inset-top,0px))}
+.charte-head h1{font-size:32px;margin:6px 0 10px}
+.pre{font-family:var(--serif);font-size:18px;line-height:1.55}
+.engs{counter-reset:e;list-style:none;margin-top:6px}
+.engs li{position:relative;padding:14px 0 14px 46px;border-bottom:1px dashed var(--line)}
+.engs li:last-child{border-bottom:0}
+.engs li:before{counter-increment:e;content:counter(e);position:absolute;left:0;top:13px;width:32px;height:32px;border-radius:50%;background:var(--olive-soft);color:var(--olive);font-family:var(--serif);font-weight:700;display:grid;place-items:center}
+.engs li b{display:block;font-family:var(--serif);font-size:17px;font-weight:600}
+.engs li span{font-size:15px;color:#4b3f35}
+.kidcharte{background:var(--azul-soft);border-radius:18px;padding:16px 18px}
+.kidcharte ul{margin:8px 0 0 20px}
+.kidcharte li{margin:4px 0}
+.who{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;font-size:15px;font-weight:500}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip.done{border-color:var(--olive);color:var(--olive);background:var(--olive-soft)}
+.chip.done:before{content:"✓ ";font-weight:700}
+.whogroup{margin-top:12px}
+.whogroup small{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.other{display:flex;gap:8px;margin-top:10px}
+.other[hidden]{display:none}
+.other input{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;background:#fff}
+
+.press-zone{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 0 10px}
+.press{position:relative;width:220px;height:220px;border-radius:50%;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;outline:none}
+.press svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.press .track{stroke:var(--line);stroke-width:10;fill:none}
+.press .prog{stroke:var(--terra);stroke-width:10;fill:none;stroke-linecap:round;transition:stroke .3s}
+.press .core{position:absolute;inset:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d26a42,var(--terra) 60%,#8d3d1f);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 10px 28px rgba(140,60,25,.35),inset 0 -6px 14px rgba(0,0,0,.18);transition:transform .25s}
+.press.holding .core{transform:scale(.95)}
+.press .core b{font-family:var(--serif);font-size:25px;font-weight:600;line-height:1.1}
+.press .core small{font-size:13px;opacity:.9;margin-top:6px}
+.press .core .n{font-family:var(--serif);font-size:48px;line-height:1;font-weight:700}
+.press[disabled]{opacity:.45}
+.press.ok .core{background:radial-gradient(circle at 35% 30%,#8a9a52,var(--olive) 60%,#3f4a22)}
+.press.ok .prog{stroke:var(--olive)}
+.value{min-height:30px;margin-top:16px;font-family:var(--hand);font-size:27px;color:var(--terra);transition:opacity .2s}
+.hint{font-size:14px;color:var(--muted);margin-top:4px;max-width:320px}
+.signed{text-align:center;padding:6px 0}
+.signed .hand{font-size:30px;color:var(--olive)}
+.board .who{margin-top:8px}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--olive),#8ea04f);border-radius:99px;transition:width .6s}
+.prayer{font-family:var(--serif);font-size:18px;line-height:1.6;white-space:pre-line}
+.lex{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.lex div{background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.lex b{display:block;font-family:var(--serif);color:var(--azul)}
+.lex span{font-size:13.5px;color:var(--muted)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,253,248,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
+nav.tabs .in{display:flex;max-width:640px;margin:0 auto}
+nav.tabs button{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 0 8px;font-size:11.5px;font-weight:500;color:var(--muted)}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button.on{color:var(--terra)}
+nav.tabs button .dot{position:absolute;top:7px;left:calc(50% + 9px);width:8px;height:8px;border-radius:50%;background:var(--terra)}
+
+.toast{position:fixed;left:50%;bottom:calc(90px + var(--safe-b));transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;transition:.3s;z-index:40;max-width:88vw;text-align:center;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.petal{position:fixed;top:-20px;z-index:50;pointer-events:none;width:12px;height:16px;border-radius:60% 0 60% 0;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),105vh) rotate(var(--r));opacity:.9}}
+section[hidden]{display:none}
+.fade{animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fade,.petal{animation:none}}
+</style>
+</head>
+<body>
+<div id="gate" class="gate" hidden>
+  <div class="eyebrow">Carnet de voyage</div>
+  <h1>Andalousie en famille</h1>
+  <p class="muted">Ouvrez le carnet avec le lien partagé dans le groupe WhatsApp de la famille.</p>
+</div>
+
+<div id="app" hidden>
+<main>
+  <!-- ACCUEIL -->
+  <section id="v-home" class="fade">
+    <div class="wrap">
+      <header class="hero">
+        <svg class="deco" viewBox="0 0 200 200" fill="none" stroke="#B5532E" stroke-width="3" aria-hidden="true"><path d="M20 190V110q40-70 80 0v80"/><path d="M100 190V110q40-70 80 0v80"/><path d="M8 100h184"/><circle cx="150" cy="40" r="20"/></svg>
+        <div class="eyebrow">Carnet de voyage · Serranía de Ronda</div>
+        <h1>Andalousie en famille</h1>
+        <div class="sub" id="h-sub">Un voyage pour dire merci.</div>
+        <div class="count" id="h-count"></div>
+      </header>
+
+      <a class="today" id="today" href="#jours"></a>
+
+      <div class="tile">
+        <div class="eyebrow">Pourquoi ce voyage</div>
+        <p class="lede" style="margin-top:8px" id="pourquoi"></p>
+        <p class="small muted">Ce carnet vous accompagne pendant les cinq jours : un peu d’histoire et d’anecdotes sur chaque lieu, un moment spirituel, un défi pour les enfants, une question à partager le soir, et le programme heure par heure.</p>
+      </div>
+
+      <div class="tile" id="eng-tile"></div>
+
+      <div class="sec"><h2>La semaine</h2><span class="ornament"></span></div>
+      <div class="tile week" id="week"></div>
+
+      <div class="sec"><h2>Petit lexique</h2><span class="ornament"></span></div>
+      <div class="tile">
+        <p class="small muted">Quelques mots pour saluer et remercier nos hôtes.</p>
+        <div class="lex" id="lex"></div>
+      </div>
+
+      <div class="tile small">
+        <b>Urgence en Espagne :</b> composez le <b>112</b> (gratuit, depuis n’importe quel téléphone).
+      </div>
+      <p class="small muted" style="text-align:center;margin:18px 0">Le suivi de l’organisation reste dans <a href="../">l’appli famille</a>.</p>
+    </div>
+  </section>
+
+  <!-- JOURS -->
+  <section id="v-jours" hidden>
+    <div class="daytabs"><div class="row" id="daytabs"></div></div>
+    <div class="wrap" id="day"></div>
+  </section>
+
+  <!-- CHARTE -->
+  <section id="v-charte" hidden>
+    <div class="wrap">
+      <header class="charte-head">
+        <div class="eyebrow">Notre charte</div>
+        <h1>Ce que nous nous promettons</h1>
+        <p class="pre" id="charte-pre"></p>
+      </header>
+
+      <div class="tile">
+        <ol class="engs" id="engs"></ol>
+      </div>
+
+      <div class="kidcharte">
+        <h3 style="font-size:18px">Pour les enfants</h3>
+        <ul id="kidengs"></ul>
+      </div>
+
+      <div class="sec"><h2>Je m’engage</h2><span class="ornament"></span></div>
+      <div class="tile" id="sign"></div>
+
+      <div class="sec"><h2>Ils se sont engagés</h2><span class="ornament"></span></div>
+      <div class="tile board" id="board"></div>
+    </div>
+  </section>
+
+  <!-- PRIERE -->
+  <section id="v-priere" hidden>
+    <div class="wrap">
+      <header class="charte-head">
+        <div class="eyebrow">Prier ensemble</div>
+        <h1>Un voyage en Carême</h1>
+        <p class="pre">Nous partons pendant la deuxième semaine de Carême. Le vendredi, le chemin de croix de Gaucín et la messe d’action de grâce donnent son cœur au séjour. Voici de quoi prier ensemble, matin et soir, à table ou en voiture.</p>
+      </header>
+      <div class="sec"><h2>Prière de la famille</h2><span class="ornament"></span></div>
+      <div class="tile"><p class="prayer" id="prayer-fam"></p></div>
+      <div class="sec"><h2>Bénédicité</h2><span class="ornament"></span></div>
+      <div class="tile"><p class="prayer">Bénissez-nous, Seigneur,
+bénissez ce repas,
+ceux qui l’ont préparé,
+et procurez du pain à ceux qui n’en ont pas.
+Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. À la finca, on peut aussi la dire en espagnol avec les enfants : <i>« Bendice, Señor, estos alimentos… »</i></p></div>
+      <div class="sec"><h2>En voiture</h2><span class="ornament"></span></div>
+      <div class="tile">
+        <p>Sur les routes de montagne, une dizaine de chapelet par voiture, chaque jour à une intention :</p>
+        <ul class="small" style="margin:10px 0 0 20px" id="intentions"></ul>
+      </div>
+      <div class="sec"><h2>Le soir</h2><span class="ornament"></span></div>
+      <div class="tile">
+        <p>Avant le coucher des enfants, trois questions, en famille ou entre cousins de chambre :</p>
+        <ul class="small" style="margin:10px 0 0 20px">
+          <li><b>Merci</b> : de quoi je veux remercier Dieu aujourd’hui ?</li>
+          <li><b>Pardon</b> : à qui ai-je fait de la peine ?</li>
+          <li><b>S’il te plaît</b> : pour qui je veux prier ce soir ?</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="tabs"><div class="in">
+  <button type="button" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V8l8-4 8 4v11"/><path d="M9 19v-5a3 3 0 0 1 6 0v5"/></svg>Carnet</button>
+  <button type="button" data-v="jours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Jour par jour</button>
+  <button type="button" data-v="charte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Charte<i class="dot" id="nav-dot" hidden></i></button>
+  <button type="button" data-v="priere"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 8h10"/></svg>Prière</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const norm = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const STORE = "andalousie_cle", QUI = "andalousie_qui", MINE = "carnet_engagements", CACHE = "carnet_donnees";
+  const HOLD_MS = 6000;
+  const params = new URLSearchParams(location.search);
+  let KEY = params.get("k");
+  try { if (KEY) localStorage.setItem(STORE, KEY); else KEY = localStorage.getItem(STORE); } catch (e) {}
+  if (!KEY || !/^[\w-]{20,}$/.test(KEY)) { $("#gate").hidden = false; return; }
+  $("#app").hidden = false;
+
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  let n = 0;
+  function sheet(name) {
+    return new Promise((resolve, reject) => {
+      const cb = "__carnet" + (++n) + "_" + Date.now();
+      const s = document.createElement("script");
+      const timer = setTimeout(() => { done(); reject(new Error("délai")); }, 20000);
+      function done() { clearTimeout(timer); try { delete window[cb]; } catch (e) { window[cb] = undefined; } s.remove(); }
+      window[cb] = r => {
+        done();
+        if (!r || r.status === "error") return reject(new Error("lecture"));
+        const t = r.table, labels = t.cols.map(c => (c.label || "").trim());
+        resolve(t.rows.map(row => { const o = {}; labels.forEach((l, i) => { const c = row.c[i]; o[l] = c == null ? "" : (c.f != null ? String(c.f) : (c.v == null ? "" : String(c.v))); }); return o; })
+          .filter(o => Object.values(o).some(v => String(v).trim() !== "")));
+      };
+      s.onerror = () => { done(); reject(new Error("réseau")); };
+      s.src = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(KEY)}/gviz/tq?tqx=out:json;responseHandler:${cb}&headers=1&sheet=${encodeURIComponent(name)}&_=${Date.now()}`;
+      document.head.appendChild(s);
+    });
+  }
+  const opt = name => sheet(name).catch(() => null);
+  const WM = "https://thumb.wikimedia.org/wikipedia/commons/thumb/";
+  const DAYS = [
+    {
+      id: "mar", date: "2027-02-23", jour: "Mardi", num: 23, prog: "Mardi 23 février",
+      titre: "Ronda, la ville du pont",
+      bref: "Arrivées, puis Ronda à partir de 15 h",
+      photo: WM + "b/b8/View_of_Puente_Nuevo_bridge_in_Ronda_Spain.jpg/960px-View_of_Puente_Nuevo_bridge_in_Ronda_Spain.jpg",
+      photoPage: "https://commons.wikimedia.org/wiki/File:View_of_Puente_Nuevo_bridge_in_Ronda_Spain.jpg",
+      lede: "On arrive de Paris, de Séville et de Tanger. Le premier rendez-vous de la famille est au bord d’un gouffre : Ronda, coupée en deux par le Tajo.",
+      histoire: [
+        "Ronda est posée sur un plateau rocheux que la rivière Guadalevín a fendu sur près de cent mètres de profondeur. D’un côté, la vieille ville, musulmane pendant près de huit siècles ; de l’autre, le quartier du Mercadillo, né après la prise de la ville par les Rois catholiques en 1485.",
+        "Pour réunir les deux rives, il a fallu deux tentatives. Un premier pont, lancé au-dessus du vide dans les années 1730, s’est effondré quelques années plus tard en emportant une cinquantaine de vies. Le second, le Puente Nuevo, a demandé plus de quarante ans de chantier : commencé en 1751, il est achevé en 1793. Il domine la rivière d’environ 98 mètres et fut longtemps le pont le plus haut du monde.",
+        "Juste à côté, les arènes de la Real Maestranza, inaugurées en 1785, comptent parmi les plus anciennes d’Espagne. C’est ici que la lignée des Romero a fixé les règles de la corrida à pied. On peut y descendre sur la piste et visiter les écuries et le musée."
+      ],
+      faits: [
+        ["Une prison dans le pont", "Sous l’arche centrale du Puente Nuevo se cache une salle creusée dans la pierre. Elle a longtemps servi de prison : on y accède aujourd’hui par un petit escalier depuis la place d’Espagne."],
+        ["Le poète de l’hiver 1912", "Le poète Rainer Maria Rilke a passé l’hiver 1912-1913 à Ronda, à l’hôtel Reina Victoria, au bord de la falaise. Il disait y avoir enfin trouvé la ville qu’il cherchait partout. Sa statue est restée dans le jardin de l’hôtel."],
+        ["Le pays des bandoleros", "Au XIXe siècle, la Serranía était la terre des bandits de grand chemin. Les voyageurs romantiques, anglais et français, venaient frissonner sur ces routes, et le Musée du Bandolero de Ronda en raconte les légendes."]
+      ],
+      verset: "Le Christ est notre paix : des deux, il a fait un seul peuple, en abattant le mur qui les séparait.",
+      ref: "d’après la lettre aux Éphésiens 2, 14",
+      medit: "Un pont relie deux rives que tout sépare. Une famille aussi est faite de ponts : entre les générations, entre les frères et sœurs, entre les beaux-frères et belles-sœurs, entre les cousins qui se voient peu. Pendant cinq jours, chacun peut en jeter un nouveau.",
+      saint: "<b>Saint Polycarpe</b> (fêté le 23 février). Évêque de Smyrne, disciple de l’apôtre Jean, il fut arrêté très âgé. Sommé de renier le Christ, il répondit qu’il le servait depuis quatre-vingt-six ans et que jamais son Maître ne lui avait fait de tort : comment l’aurait-il trahi ? Une fidélité de toute une vie, comme celle que nous venons honorer.",
+      defi: "Repérez sur le Puente Nuevo la petite fenêtre de l’ancienne prison, au-dessus de la grande arche. Puis, dans les arènes, comptez les colonnes de la galerie : qui trouve le bon nombre ?",
+      mot: ["el puente", "le pont"],
+      soir: "Quel est le premier souvenir que vous gardez de Pope et Tiwa ?"
+    },
+    {
+      id: "mer", date: "2027-02-24", jour: "Mercredi", num: 24, prog: "Mercredi 24 février",
+      titre: "Au cœur de la terre, au fil de l’eau",
+      bref: "Journée du Guadiaro, puis dîner des adultes à Ronda",
+      photo: WM + "2/23/Cueva_del_Gato-Benaoj%C3%A1n_%281%29.jpg/960px-Cueva_del_Gato-Benaoj%C3%A1n_%281%29.jpg",
+      photoPage: "https://commons.wikimedia.org/wiki/File:Cueva_del_Gato-Benaoj%C3%A1n_(1).jpg",
+      lede: "Le matin à la lueur des lampes, devant des animaux peints il y a plus de vingt mille ans. L’après-midi au soleil, le long d’une rivière qui sort de la montagne.",
+      histoire: [
+        "En 1905, José Bullón Lobato, un paysan de Benaoján, remarque que des nuées de chauves-souris sortent chaque soir d’un trou de la colline. Il y descend pour récolter leur guano, un excellent engrais, et découvre des galeries couvertes de dessins : chevaux, chèvres, bœufs, signes mystérieux et un grand poisson.",
+        "La nouvelle arrive jusqu’à un officier britannique passionné d’oiseaux, le colonel Willoughby Verner, qui se fait descendre dans la grotte et raconte son exploration dans un journal londonien en 1911. Au printemps 1912, un prêtre français, l’abbé Henri Breuil, grand savant de la préhistoire, vient l’étudier avec le professeur Hugo Obermaier. Leur livre paraît en 1915, avec le soutien du prince Albert Ier de Monaco.",
+        "La grotte appartient toujours à la famille Bullón : ce sont les descendants du découvreur qui guident la visite, lampe à la main, sans électricité. L’après-midi, on longe la rivière jusqu’à la Cueva del Gato, où l’eau qui a traversé la montagne ressort dans un bassin turquoise, au pied d’une falaise."
+      ],
+      faits: [
+        ["Deux bêtes qui portent un nom de famille", "Deux minuscules animaux, un pseudoscorpion et un petit crustacé, ne vivent nulle part ailleurs que dans la Pileta. Les savants les ont baptisés du nom de la famille Bullón."],
+        ["Pourquoi « la grotte du Chat » ?", "Vue de loin, l’ouverture de la Cueva del Gato ressemble à une tête de chat, gueule ouverte, avec deux yeux creusés dans la roche. Cherchez-les avant d’arriver."],
+        ["Le train des Anglais", "La voie ferrée qui longe le Guadiaro a été construite par des Britanniques à la fin du XIXe siècle pour relier Algésiras, en face de Gibraltar, à l’intérieur des terres. Les officiers de Gibraltar venaient ainsi passer l’été dans la fraîcheur de Ronda."]
+      ],
+      verset: "La lumière brille dans les ténèbres, et les ténèbres ne l’ont pas arrêtée.",
+      ref: "d’après l’Évangile selon saint Jean 1, 5",
+      medit: "Dans le noir de la grotte, une petite lampe suffit pour faire apparaître ce que des hommes ont voulu transmettre il y a des millénaires. Nous aussi, nous avons reçu ce que d’autres avaient tracé avant nous : la foi, une manière de vivre, un amour de la famille. Qu’allons-nous laisser, à notre tour, à ceux qui viennent ?",
+      saint: "<b>L’abbé Henri Breuil</b> (1877-1961), prêtre et préhistorien, surnommé « le pape de la préhistoire ». Il a passé sa vie dans les grottes ornées d’Europe et d’Afrique, sans jamais opposer la science à la foi : pour lui, ces premiers artistes disaient déjà quelque chose de la grandeur de l’homme.",
+      defi: "Dans la grotte, soyez le premier à repérer le grand poisson ! Au bord de la rivière : qui trouve les deux yeux du chat dans la falaise ?",
+      mot: ["la cueva", "la grotte"],
+      soir: "Ce soir, les enfants invitent leurs parents. À table, à Ronda : qu’est-ce que Pope et Tiwa vous ont transmis que vous voulez transmettre à vos propres enfants ?"
+    },
+    {
+      id: "jeu", date: "2027-02-25", jour: "Jeudi", num: 25, prog: "Jeudi 25 février",
+      titre: "Les villages blancs",
+      bref: "Setenil, pique-nique, Zahara, puis flamenco à la finca",
+      photo: "https://upload.wikimedia.org/wikipedia/commons/c/cd/Setenil_de_las_Bodegas_Cadiz_Spain.jpg",
+      photoPage: "https://commons.wikimedia.org/wiki/File:Setenil_de_las_Bodegas_Cadiz_Spain.jpg",
+      lede: "Des maisons blotties sous la roche, un château au-dessus d’un lac turquoise, et le soir, les guitares.",
+      histoire: [
+        "À Setenil de las Bodegas, les habitants n’ont pas creusé la montagne : ils se sont glissés sous les énormes rochers qui surplombent la rivière, et n’ont eu qu’à fermer les côtés pour faire une maison. Dans la rue des Cuevas de la Sombra, le plafond de la rue est la falaise elle-même.",
+        "Le village fut une forteresse musulmane réputée imprenable. Une tradition veut que son nom vienne du latin <i>septem nihil</i>, « sept fois rien » : les sept sièges qu’il fallut aux chrétiens pour le prendre, le dernier en septembre 1484, à coups de canon. Les « bodegas » rappellent les vignes plantées ensuite par les nouveaux habitants, qu’une maladie de la vigne, le phylloxéra, a fait disparaître au XIXe siècle.",
+        "Zahara de la Sierra, perchée sur son piton, a joué un rôle décisif dans l’histoire de l’Espagne. En décembre 1481, le sultan de Grenade la prend par surprise en pleine trêve : c’est le signal de la dernière guerre de la Reconquête, qui s’achève avec la prise de Grenade en 1492. Zahara est reprise en 1483 par Rodrigo Ponce de León, qui y gagne le titre de duc de Cadix."
+      ],
+      faits: [
+        ["Pourquoi tout est blanc ?", "Les maisons sont blanchies à la chaux, chaque printemps. La chaux renvoie le soleil et garde les maisons fraîches l’été ; autrefois, on l’utilisait aussi pour assainir les murs pendant les épidémies."],
+        ["Le lac est tout jeune", "Le lac turquoise au pied de Zahara n’existait pas quand on se battait pour le château : c’est un barrage récent qui l’a créé, en noyant le fond de la vallée."],
+        ["Flamenco et sevillanas", "Le flamenco, né en Andalousie de la rencontre des traditions gitanes, arabes, juives et castillanes, est inscrit au patrimoine immatériel de l’humanité depuis 2010. Les sevillanas, elles, se dansent à deux, en quatre petites parties : c’est la danse joyeuse des fêtes, que tout le monde apprend ce soir."]
+      ],
+      verset: "Celui qui écoute ces paroles et les met en pratique est comme l’homme avisé qui a bâti sa maison sur le roc. La pluie est tombée, les vents ont soufflé : elle n’est pas tombée, car elle était fondée sur le roc.",
+      ref: "d’après l’Évangile selon saint Matthieu 7, 24-25",
+      medit: "À Setenil, les maisons tiennent parce qu’elles s’appuient sur la roche. Sur quoi s’appuie notre famille ? Sur ce que Pope et Tiwa ont construit pendant des années, souvent sans bruit : une foi, une maison ouverte, une fidélité. Ce soir, en dansant, rendons grâce pour ce roc.",
+      saint: "Après la Reconquête, ces villages ont été repeuplés autour d’un clocher. À Setenil, l’église de l’Encarnación a été bâtie à la place de l’ancienne mosquée, comme dans bien des villages de la Sierra.",
+      defi: "À Setenil, trouvez une maison dont le toit est un rocher. À Zahara, qui voit le lac en premier ? Ce soir, apprenez à frapper les <i>palmas</i> (les mains) et à crier « ¡Olé! » au bon moment.",
+      mot: ["el pueblo blanco", "le village blanc"],
+      soir: "Une qualité que vous admirez chez Pope, et une chez Tiwa ?"
+    },
+    {
+      id: "ven", date: "2027-02-26", jour: "Vendredi", num: 26, prog: "Vendredi 26 février",
+      titre: "Le chemin, la croix, l’action de grâce",
+      bref: "À pied jusqu’à Benalauría, puis Gaucín et dîner de fête",
+      photo: WM + "7/7a/Gauc%C3%ADn_%28Spain%29.jpg/960px-Gauc%C3%ADn_%28Spain%29.jpg",
+      photoPage: "https://commons.wikimedia.org/wiki/File:Gauc%C3%ADn_(Spain).jpg",
+      lede: "Le matin, on part à pied de la porte de la finca. L’après-midi, on monte vers le château de l’Aigle en portant la croix. Le soir, on dit merci.",
+      histoire: [
+        "Le sentier de Benadalid à Benalauría traverse la vallée du Genal, couverte de châtaigniers, de chênes-lièges et d’oliviers. À l’automne, les châtaigniers prennent une couleur de cuivre qui a valu à la vallée le surnom de « forêt de cuivre ». Les noms en « Ben- » de ces villages rappellent les clans berbères installés ici au Moyen Âge : <i>banū</i>, « les fils de ».",
+        "À Benadalid, le vieux château aux quatre tours, au bord du village, abrite depuis le XIXe siècle le cimetière : les habitants reposent à l’intérieur des remparts.",
+        "Gaucín est accroché à une crête, sous le château de l’Aigle, à près de 700 mètres d’altitude. Par temps clair, on y voit le rocher de Gibraltar et, au-delà, les montagnes d’Afrique. Dans l’enceinte du château, l’ermitage du Saint-Enfant garde le souvenir d’une rencontre : celle de saint Jean de Dieu avec l’Enfant Jésus."
+      ],
+      faits: [
+        ["« Grenade sera ta croix »", "Jean Ciudad, un Portugais qui avait été berger, soldat puis colporteur de livres, passait par Gaucín. Selon la tradition, il porta sur son dos un enfant pieds nus rencontré sur le chemin. L’enfant lui tendit une grenade ouverte et lui dit : « Jean de Dieu, Grenade sera ta croix. » Jean partit pour Grenade, y ouvrit un hôpital pour les pauvres et les malades, et fonda l’ordre des Frères hospitaliers."],
+        ["Une fête en septembre", "Chaque année, autour du 8 septembre, Gaucín fête le Saint-Enfant et saint Jean de Dieu : la statue de l’Enfant descend en pèlerinage, sur une charrette tirée par des bœufs, jusqu’à l’ermitage de l’Adelfilla, là où la rencontre aurait eu lieu."],
+        ["Un vendredi de Carême", "Nous serons le vendredi de la deuxième semaine de Carême. Le chemin de croix, qui suit le Christ de sa condamnation jusqu’au tombeau, est la prière propre aux vendredis de ce temps."]
+      ],
+      verset: "Honore ton père et ta mère, afin que tes jours se prolongent sur la terre que le Seigneur ton Dieu te donne.",
+      ref: "d’après le livre de l’Exode 20, 12",
+      medit: "C’est le seul des dix commandements qui porte une promesse. Honorer, ce n’est pas seulement obéir quand on est petit : c’est, une fois grand, dire merci, faire place, prendre soin. Aujourd’hui, en montant vers le château, chacun peut porter la croix un moment pour quelqu’un de la famille, et confier à Dieu Pope et Tiwa à la messe.",
+      saint: "<b>Saint Jean de Dieu</b> (1495-1550), patron des hôpitaux, des malades et de ceux qui les soignent. Il avait pour devise de faire le bien, et de bien le faire. Ses frères servent aujourd’hui encore dans le monde entier.",
+      defi: "Sur le chemin de croix, portez la croix à tour de rôle, des plus grands aux plus petits. Depuis le château, essayez d’apercevoir le rocher de Gibraltar et, plus loin, l’Afrique !",
+      mot: ["¡gracias!", "merci !"],
+      soir: "Le dîner de fête est pour Pope et Tiwa. Ce soir, chacun dit un merci : un mot, un souvenir, une chanson, un dessin."
+    },
+    {
+      id: "sam", date: "2027-02-27", jour: "Samedi", num: 27, prog: "Samedi 27 février",
+      titre: "Partir, emporter",
+      bref: "Les départs, du matin au soir",
+      photo: WM + "b/b2/Serran%C3%ADa_de_Ronda_%28M%C3%A1laga%29._%2827380621172%29.jpg/960px-Serran%C3%ADa_de_Ronda_%28M%C3%A1laga%29._%2827380621172%29.jpg",
+      photoPage: "https://commons.wikimedia.org/wiki/File:Serran%C3%ADa_de_Ronda_(M%C3%A1laga)._(27380621172).jpg",
+      lede: "On referme les valises, on rend les chambres, on se dit au revoir. Ce qui compte maintenant, c’est ce qu’on emporte.",
+      histoire: [
+        "Le lendemain de notre départ, le 28 février, l’Andalousie est en fête : c’est le Día de Andalucía, qui rappelle le référendum du 28 février 1980 par lequel les Andalous ont voté leur autonomie. Les drapeaux vert et blanc fleurissent aux balcons, et les écoles servent aux enfants le petit-déjeuner andalou : pain grillé, huile d’olive et tomate.",
+        "La Serranía que nous quittons vit au rythme des saisons : la récolte des olives se termine en février, les amandiers fleurissent, les chevreaux naissent dans les fermes. Nous l’aurons vue à son réveil."
+      ],
+      faits: [
+        ["Le vert et le blanc", "Le drapeau andalou a trois bandes, vert, blanc, vert : le vert de l’espérance et des campagnes, le blanc de la paix et des villages."],
+        ["Le goût du voyage", "Dans les valises, pensez à l’huile d’olive de la Serranía et aux <i>chacinas</i> (charcuteries) de Benaoján : un morceau d’Andalousie pour le premier dîner à la maison."]
+      ],
+      verset: "Qu’il est bon, qu’il est doux pour des frères de vivre ensemble et d’être unis !",
+      ref: "d’après le psaume 132 (133), 1",
+      medit: "Le voyage se termine, les liens commencent. Ce qui a été tissé pendant cinq jours ne tiendra que si on l’entretient : un appel, une carte, une visite, un week-end ensemble. Avant de partir, que chacun choisisse une personne de la famille à qui il donnera des nouvelles d’ici Pâques.",
+      saint: "Pâques tombe le 28 mars 2027. Nous avons un mois de Carême devant nous pour garder vivante la grâce de ces jours.",
+      defi: "Avant de monter en voiture, faites un dessin du séjour et offrez-le à Pope et Tiwa. Et dites au revoir à l’équipe de la finca : « ¡Hasta luego! »",
+      mot: ["¡hasta luego!", "à bientôt !"],
+      soir: "Dans la voiture du retour : quel est votre plus beau moment de la semaine, et à qui allez-vous écrire d’ici Pâques ?"
+    }
+  ];
+
+  const LEX = [["¡Hola!", "Bonjour"], ["¡Buenos días!", "Bonjour (le matin)"], ["¡Gracias!", "Merci"], ["Por favor", "S’il vous plaît"], ["¡Qué bonito!", "Que c’est beau !"], ["¡Buen provecho!", "Bon appétit"], ["Perdón", "Pardon"], ["¡Hasta luego!", "À bientôt"]];
+
+  const INTENTIONS = ["Mardi : pour Pope et Tiwa, en action de grâce", "Mercredi : pour nos enfants et ce que nous leur transmettons", "Jeudi : pour l’unité entre les familles", "Vendredi : pour les malades et ceux qui les soignent, avec saint Jean de Dieu", "Samedi : pour la route du retour, et pour ceux de la famille qui ne sont pas avec nous"];
+
+  const fill = (s, P) => s.replace(/Pope et Tiwa/g, P).replace(/chez Pope, et une chez Tiwa/g, P === "Pope et Tiwa" ? "chez Pope, et une chez Tiwa" : "chez chacun d’eux");
+  let D = store.get(CACHE, null) || { parents: "Pope et Tiwa", vote: "", part: [], prog: [], eng: [] };
+  let qui = ""; try { qui = localStorage.getItem(QUI) || ""; } catch (e) {}
+  let mine = store.get(MINE, []); // engagements faits depuis ce téléphone : [{qui, le}]
+  let dayId = null;
+  const today0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+  const dOf = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  function currentDay() {
+    const t = today0().getTime();
+    const i = DAYS.findIndex(x => dOf(x.date).getTime() === t);
+    if (i >= 0) return { i, during: true };
+    if (t < dOf(DAYS[0].date).getTime()) return { i: 0, during: false, before: true };
+    return { i: DAYS.length - 1, during: false, after: true };
+  }
+  const VIEWS = ["home", "jours", "charte", "priere"];
+  function show(v, sub) {
+    if (!VIEWS.includes(v)) v = "home";
+    VIEWS.forEach(x => { const el = $("#v-" + x); el.hidden = x !== v; if (x === v) { el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); } });
+    document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+    if (v === "jours") renderDay(sub || dayId || DAYS[currentDay().i].id);
+    window.scrollTo(0, 0);
+  }
+  function route() {
+    const h = location.hash.replace(/^#/, "").split("/");
+    show(h[0] || "home", h[1]);
+  }
+  document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => { location.hash = b.dataset.v === "home" ? "" : b.dataset.v; if (b.dataset.v === "home") route(); }));
+  window.addEventListener("hashchange", route);
+  let tt;
+  function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 2600); }
+  function petals() {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const cols = ["#B5532E", "#C3922E", "#5F6E35", "#F3DCCF", "#2F5D8A", "#ffffff"];
+    for (let i = 0; i < 46; i++) {
+      const p = document.createElement("i"); p.className = "petal";
+      p.style.left = Math.random() * 100 + "vw"; p.style.background = cols[i % cols.length];
+      p.style.setProperty("--dx", (Math.random() * 120 - 60) + "px"); p.style.setProperty("--r", (Math.random() * 720 - 360) + "deg");
+      p.style.animationDuration = (2.6 + Math.random() * 2.2) + "s"; p.style.animationDelay = (Math.random() * .6) + "s";
+      document.body.appendChild(p); setTimeout(() => p.remove(), 6000);
+    }
+  }
+  function people() {
+    const ok = p => { const n = String(p["Prénom"] || "").trim(); return n.length > 1 && /^[A-Za-zÀ-ÿ]/.test(n) && !/^enfant\s*\d/i.test(n); };
+    const rows = (D.part || []).filter(ok);
+    const adults = rows.filter(p => norm(p["Catégorie"]) === "adulte").map(p => p["Prénom"].trim());
+    const kids = rows.filter(p => norm(p["Catégorie"]) === "enfant").map(p => p["Prénom"].trim());
+    return { adults, kids };
+  }
+  function engaged() {
+    const m = {};
+    (D.eng || []).concat(mine).forEach(e => { const k = norm(e.qui); if (k && !m[k]) m[k] = e; });
+    return m;
+  }
+  function renderHome() {
+    const P = D.parents || "Pope et Tiwa";
+    $("#h-sub").textContent = `Un voyage pour dire merci à ${P}.`;
+    $("#pourquoi").textContent = `Cinq jours tous ensemble, trois générations sous le même toit, pour remercier ${P} de tout ce qu’ils nous ont donné, et pour que les liens entre nous, entre nos familles et entre nos enfants, se resserrent pour longtemps.`;
+    const c = currentDay(), start = dOf(DAYS[0].date);
+    const days = Math.round((start - today0()) / 864e5);
+    $("#h-count").innerHTML = c.before ? `<b>${days}</b><span>jour${days > 1 ? "s" : ""} avant le départ<br>du 23 au 27 février 2027</span>`
+      : c.during ? `<b>J${c.i + 1}</b><span>sur 5<br>${esc(DAYS[c.i].jour)} ${DAYS[c.i].num} février</span>`
+      : `<b>♥</b><span>Le voyage est terminé.<br>Le carnet reste ouvert.</span>`;
+    const d = DAYS[c.i];
+    $("#today").href = "#jours/" + d.id;
+    $("#today").innerHTML = `<div class="ph" style="background-image:url('${d.photo}')"><div class="lab"><small>${c.during ? "Aujourd’hui" : c.before ? "Le premier jour" : "Le dernier jour"} · ${esc(d.jour)} ${d.num}</small><b>${esc(d.titre)}</b></div></div><div class="tx"><div class="small muted">${esc(d.bref)}</div><span class="chev">Ouvrir la page du jour →</span></div>`;
+    $("#week").innerHTML = DAYS.map((x, i) => `<a href="#jours/${x.id}" class="${c.during && c.i === i ? "now" : ""}"><span class="d"><small>${x.jour.slice(0, 3)}.</small><b>${x.num}</b></span><span class="t"><b>${esc(x.titre)}</b><span>${esc(x.bref)}</span></span></a>`).join("");
+    $("#lex").innerHTML = LEX.map(([a, b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("");
+    $("#intentions").innerHTML = INTENTIONS.map(t => `<li>${esc(fill(t, P))}</li>`).join("");
+    $("#prayer-fam").textContent = fill(`Seigneur, merci pour notre famille.
+Merci pour Pope et Tiwa, pour leur amour fidèle,
+pour leur foi, pour la maison qu’ils nous ont ouverte.
+Bénis ces jours que nous vivons ensemble en Andalousie :
+donne-nous la joie, la patience et la douceur,
+garde nos enfants sur les routes et dans les jeux,
+rapproche nos cœurs, et que les liens tissés ici
+demeurent longtemps après le retour.
+Saint Jean de Dieu, Notre-Dame, priez pour nous.
+Amen.`, P);
+    renderEngTile();
+  }
+  function renderEngTile() {
+    const { adults } = people(), E = engaged();
+    const total = adults.length || 13, done = adults.filter(a => E[norm(a)]).length;
+    const me = qui && E[norm(qui)];
+    const pct = Math.min(1, done / total), r = 24, C = 2 * Math.PI * r;
+    $("#eng-tile").innerHTML = `<div class="eyebrow">La charte</div>
+      <div class="estat" style="margin-top:10px">
+        <svg class="ring-mini" viewBox="0 0 58 58"><circle cx="29" cy="29" r="${r}" fill="none" stroke="#E4D8C4" stroke-width="6"/><circle cx="29" cy="29" r="${r}" fill="none" stroke="#5F6E35" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct)}" transform="rotate(-90 29 29)"/><text x="29" y="34" text-anchor="middle" font-family="Fraunces,serif" font-size="15" font-weight="700" fill="#2A231E">${done}</text></svg>
+        <div><b style="font-family:var(--serif);font-size:18px">${done} adulte${done > 1 ? "s" : ""} sur ${total}</b><div class="small muted">${me ? "Vous vous êtes engagé(e). Merci !" : "ont pris l’engagement de vivre ce voyage de bon cœur."}</div></div>
+      </div>
+      <div style="margin-top:14px"><a class="btn ${me ? "ghost sm" : ""}" href="#charte">${me ? "Relire la charte" : "Lire la charte et m’engager"}</a></div>`;
+    $("#nav-dot").hidden = !!me;
+  }
+  function renderDay(id) {
+    const i = Math.max(0, DAYS.findIndex(x => x.id === id)); const d = DAYS[i]; dayId = d.id;
+    const c = currentDay(), P = D.parents || "Pope et Tiwa";
+    $("#daytabs").innerHTML = DAYS.map(x => `<button type="button" class="dtab ${x.id === d.id ? "on" : ""}" data-d="${x.id}"><small>${x.jour.slice(0, 3)}.</small><b>${x.num}</b></button>`).join("");
+    $("#daytabs").querySelectorAll(".dtab").forEach(b => b.onclick = () => { history.replaceState(null, "", "#jours/" + b.dataset.d); renderDay(b.dataset.d); window.scrollTo(0, 0); });
+    const on = $("#daytabs .on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" });
+    const prog = (D.prog || []).filter(r => norm(r["Jour"]) === norm(d.prog) && (r["Quoi"] || "").trim());
+    const tl = prog.length ? `<ul class="timeline">${prog.map(r => `<li><span class="h">${esc(r["Heure"])}</span><span class="w"><b>${esc(r["Quoi"])}</b>${r["Détail"] ? `<span>${esc(r["Détail"])}</span>` : ""}${r["Qui"] && norm(r["Qui"]) !== "tout le monde" ? `<em>${esc(r["Qui"])}</em>` : ""}</span></li>`).join("")}</ul>`
+      : `<p class="small muted">Le programme heure par heure s’affiche dès que le carnet a pu se connecter une fois.</p>`;
+    const prev = DAYS[i - 1], next = DAYS[i + 1];
+    $("#day").innerHTML = `
+      <div class="cover" style="background-image:url('${d.photo}')"><a class="credit" href="${d.photoPage}" target="_blank" rel="noopener">Photo : Wikimedia Commons</a>
+        <div class="cap"><small>${c.during && c.i === i ? "Aujourd’hui · " : ""}${esc(d.jour)} ${d.num} février</small><h2>${esc(d.titre)}</h2></div></div>
+      <p class="lede">${esc(d.lede)}</p>
+      <div class="sec"><h2>L’histoire</h2><span class="ornament"></span></div>
+      <div class="story">${d.histoire.map(p => `<p>${p}</p>`).join("")}</div>
+      <div class="sec"><h2>Le saviez-vous ?</h2><span class="ornament"></span></div>
+      <div class="facts">${d.faits.map(([t, x]) => `<div class="fact"><b>${esc(t)}</b>${x}</div>`).join("")}</div>
+      <div class="sec"><h2>Le moment spirituel</h2><span class="ornament"></span></div>
+      <div class="spirit"><svg class="cross" width="18" height="24" viewBox="0 0 18 24" fill="currentColor"><rect x="7" y="0" width="4" height="24" rx="1"/><rect x="0" y="6" width="18" height="4" rx="1"/></svg>
+        <p class="verse">« ${esc(d.verset)} »<span class="ref">${esc(d.ref)}</span></p>
+        <p style="margin-top:12px">${esc(fill(d.medit, P))}</p>
+        <div class="saint">${d.saint}</div></div>
+      <div class="sec"><h2>Pour les enfants</h2><span class="ornament"></span></div>
+      <div class="kids"><h3>Le défi du jour</h3><p>${d.defi}</p><span class="word"><b>${esc(d.mot[0])}</b><span>${esc(d.mot[1])}</span></span></div>
+      <div class="sec"><h2>La question du soir</h2><span class="ornament"></span></div>
+      <div class="soir"><div class="eyebrow">À partager à table</div><p class="q">${esc(fill(d.soir, P))}</p></div>
+      <div class="sec"><h2>Le programme</h2><span class="ornament"></span></div>
+      <div class="tile" style="padding:6px 16px">${tl}</div>
+      <p class="small muted">Horaires indicatifs, tenus à jour par les organisateurs.</p>
+      <div class="nextday">${prev ? `<button type="button" class="btn ghost sm" data-go="${prev.id}">← ${esc(prev.jour)}</button>` : "<span></span>"}${next ? `<button type="button" class="btn sm" data-go="${next.id}">${esc(next.jour)} →</button>` : `<a class="btn sm" href="#charte">La charte →</a>`}</div>`;
+    $("#day").querySelectorAll("[data-go]").forEach(b => b.onclick = () => { history.replaceState(null, "", "#jours/" + b.dataset.go); renderDay(b.dataset.go); window.scrollTo(0, 0); });
+  }
+  const ENGS = [
+    ["De bonne volonté", "Je viens pour le groupe avant de venir pour moi. Je participe aux temps communs (sorties, repas, messe), je suis à l’heure aux départs, et j’accueille le programme tel qu’il est, même s’il pleut ou si ce n’était pas mon premier choix."],
+    ["Avec enthousiasme", "J’apporte ma bonne humeur. Je ne me plains pas de la route, du froid ou de la fatigue devant les autres ; je cherche ce qui est beau et je le dis."],
+    ["En esprit de famille", "Les enfants des autres sont un peu les miens : je les surveille, je les console, je joue avec eux. Je donne un coup de main sans qu’on me le demande : voitures, bébés, valises, rangement."],
+    ["Dans la gratitude envers Pope et Tiwa", "Ce voyage est pour eux. Je leur laisse la place d’honneur, je ménage leur repos, je leur dis merci, et je prépare quelque chose pour le dîner de fête du vendredi."],
+    ["Pour tisser des liens durables", "Je prends le temps de parler avec ceux que je vois moins : un frère, une belle-sœur, un neveu. Je pose mon téléphone aux repas. Je repars avec l’envie, et un projet, de nous revoir."],
+    ["Dans la bienveillance", "Je parle des autres en bien et je pardonne vite. Je laisse de côté les sujets qui fâchent et les comparaisons entre familles ; chacun élève ses enfants à sa manière."],
+    ["En respectant nos hôtes", "La finca est notre maison pour quatre jours : je respecte l’équipe, le calme de la nuit, les lieux et les habitants des villages que nous visitons."],
+    ["En priant ensemble", "Je m’unis, à ma mesure, aux moments de prière, au chemin de croix et à la messe d’action de grâce du vendredi."]
+  ];
+  const KIDS = ["J’écoute tous les grands, pas seulement papa et maman.", "Je joue avec tous mes cousins, même les plus petits.", "Je dis bonjour, s’il vous plaît et merci (et même ¡gracias!).", "Je fais un câlin et je dis merci à Pope et Tiwa.", "Je range mes affaires et je ne crie pas quand les bébés dorment."];
+  const VALUES = ["de bonne volonté", "avec enthousiasme", "en esprit de famille", "dans la gratitude", "pour des liens durables", "je m’engage"];
+
+  function renderCharte() {
+    const P = D.parents || "Pope et Tiwa";
+    $("#charte-pre").textContent = `Nous partons ensemble pour remercier ${P}. Pour que ce voyage soit beau pour tous, des plus petits aux plus grands, chacun prend librement ces engagements, devant les autres et devant Dieu.`;
+    $("#engs").innerHTML = ENGS.map(([t, x]) => `<li><b>${esc(fill(t, P))}</b><span>${esc(fill(x, P))}</span></li>`).join("");
+    $("#kidengs").innerHTML = KIDS.map(t => `<li>${esc(fill(t, P))}</li>`).join("");
+    renderSign(); renderBoard();
+  }
+
+  let otherOpen = false;
+  function renderSign() {
+    const { adults, kids } = people(), E = engaged();
+    const me = qui && E[norm(qui)];
+    const chips = list => list.map(nm => `<button type="button" class="chip ${norm(nm) === norm(qui) ? "on" : ""} ${E[norm(nm)] ? "done" : ""}" data-qui="${esc(nm)}">${esc(nm)}</button>`).join("");
+    const picker = `<div><b>Qui êtes-vous ?</b><div class="small muted">Si vous partagez un téléphone, chacun s’engage à son tour.</div></div>
+      ${adults.length ? `<div class="whogroup"><small>Les adultes</small><div class="who">${chips(adults)}</div></div>` : ""}
+      ${kids.length ? `<div class="whogroup"><small>Les enfants</small><div class="who">${chips(kids)}</div></div>` : ""}
+      <div class="who" style="margin-top:12px"><button type="button" class="chip" id="other-btn">Autre prénom…</button></div>
+      <div class="other" id="other" ${otherOpen ? "" : "hidden"}><input id="other-in" maxlength="40" placeholder="Votre prénom" autocomplete="given-name"><button type="button" class="btn sm" id="other-ok">OK</button></div>`;
+    let zone;
+    if (me) {
+      const d = me.le ? new Date(me.le) : null;
+      zone = `<div class="signed"><div class="press ok" aria-hidden="true" style="margin:6px auto 0;pointer-events:none"><svg viewBox="0 0 220 220"><circle class="track" cx="110" cy="110" r="100"/><circle class="prog" cx="110" cy="110" r="100" stroke-dasharray="628.3" stroke-dashoffset="0"/></svg><div class="core"><b>Engagé(e)</b><small>${esc(qui)}</small></div></div>
+        <p class="hand" style="margin-top:14px">Merci, ${esc(qui)} !</p><p class="small muted">${d && !isNaN(d) ? `Engagement pris le ${d.toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}.` : "Engagement pris."} Il ne reste plus qu’à le vivre.</p></div>`;
+    } else {
+      zone = `<div class="press-zone">
+        <button type="button" class="press" id="press" ${qui ? "" : "disabled"} aria-label="Maintenir six secondes pour s’engager">
+          <svg viewBox="0 0 220 220"><circle class="track" cx="110" cy="110" r="100"/><circle class="prog" id="prog" cx="110" cy="110" r="100" stroke-dasharray="628.3" stroke-dashoffset="628.3"/></svg>
+          <span class="core" id="core"><b>Je m’engage</b><small>${qui ? "Appuyez 6 secondes" : "Choisissez votre prénom"}</small></span>
+        </button>
+        <div class="value" id="value"></div>
+        <p class="hint">${qui ? `En tant que <b>${esc(qui)}</b>. Gardez le doigt sur le bouton jusqu’au bout : six secondes pour prendre le temps de dire oui.` : "Touchez d’abord votre prénom ci-dessus."}</p></div>`;
+    }
+    $("#sign").innerHTML = picker + zone;
+    $("#sign").querySelectorAll("[data-qui]").forEach(b => b.onclick = () => setQui(b.dataset.qui));
+    $("#other-btn").onclick = () => { otherOpen = !otherOpen; $("#other").hidden = !otherOpen; if (otherOpen) $("#other-in").focus(); };
+    $("#other-ok").onclick = () => { const v = $("#other-in").value.trim().replace(/\s+/g, " "); if (v.length > 1) { otherOpen = false; setQui(v.charAt(0).toUpperCase() + v.slice(1)); } };
+    $("#other-in").onkeydown = e => { if (e.key === "Enter") $("#other-ok").click(); };
+    if (!me && qui) bindPress();
+  }
+  function setQui(nm) { qui = nm; try { localStorage.setItem(QUI, nm); } catch (e) {} renderSign(); renderEngTile(); }
+
+  function renderBoard() {
+    const { adults, kids } = people(), E = engaged();
+    const all = Object.values(E);
+    const total = adults.length || 13, done = adults.filter(a => E[norm(a)]).length;
+    const known = new Set(adults.concat(kids).map(norm));
+    const extra = all.filter(e => !known.has(norm(e.qui))).map(e => e.qui);
+    const tag = nm => `<span class="chip ${E[norm(nm)] ? "done" : ""}">${esc(nm)}</span>`;
+    $("#board").innerHTML = `<b style="font-family:var(--serif);font-size:18px">${done} adulte${done > 1 ? "s" : ""} sur ${total}</b>
+      <div class="bar"><i style="width:${Math.round(100 * done / total)}%"></i></div>
+      ${adults.length ? `<div class="who">${adults.map(tag).join("")}</div>` : `<p class="small muted">${all.length ? all.map(e => esc(e.qui)).join(", ") : "Personne pour l’instant : soyez le premier !"}</p>`}
+      ${kids.length ? `<div class="whogroup"><small>Les enfants</small><div class="who">${kids.map(tag).join("")}</div></div>` : ""}
+      ${extra.length ? `<div class="whogroup"><small>Et aussi</small><div class="who">${extra.map(tag).join("")}</div></div>` : ""}`;
+  }
+  function bindPress() {
+    const btn = $("#press"), prog = $("#prog"), core = $("#core"), val = $("#value");
+    const C = 628.3; let t0 = 0, raf = 0, holding = false, lastSec = -1, back = 0;
+    const setP = p => { prog.style.strokeDashoffset = String(C * (1 - p)); };
+    const buzz = x => { try { navigator.vibrate && navigator.vibrate(x); } catch (e) {} };
+    function tick() {
+      const p = Math.min(1, (performance.now() - t0) / HOLD_MS); setP(p);
+      const sec = Math.floor(p * 6);
+      if (sec !== lastSec && sec < 6) { lastSec = sec; core.innerHTML = `<span class="n">${6 - sec}</span><small>gardez le doigt</small>`; val.style.opacity = 0; setTimeout(() => { val.textContent = VALUES[sec]; val.style.opacity = 1; }, 120); if (sec > 0) buzz(18); }
+      if (p >= 1) return finish();
+      raf = requestAnimationFrame(tick);
+    }
+    function start(e) {
+      if (btn.disabled || holding) return;
+      e.preventDefault(); holding = true; cancelAnimationFrame(back);
+      try { btn.setPointerCapture(e.pointerId); } catch (x) {}
+      btn.classList.add("holding"); t0 = performance.now(); lastSec = -1; buzz(12); tick();
+    }
+    function stop() {
+      if (!holding) return; holding = false; cancelAnimationFrame(raf); btn.classList.remove("holding");
+      const from = Math.min(1, (performance.now() - t0) / HOLD_MS), s = performance.now();
+      if (from > 0.04) toast("Encore un peu : maintenez jusqu’au bout des six secondes.");
+      (function rew() { const k = Math.max(0, from * (1 - (performance.now() - s) / 450)); setP(k); if (k > 0) back = requestAnimationFrame(rew); })();
+      core.innerHTML = `<b>Je m’engage</b><small>Appuyez 6 secondes</small>`; val.textContent = "";
+    }
+    function finish() {
+      holding = false; btn.classList.remove("holding"); btn.classList.add("ok"); btn.disabled = true;
+      core.innerHTML = `<b>Engagé(e)</b><small>${esc(qui)}</small>`; val.textContent = "Merci !"; buzz([60, 40, 140]); petals();
+      record(qui);
+      setTimeout(() => { renderSign(); renderBoard(); renderEngTile(); }, 2200);
+    }
+    btn.addEventListener("pointerdown", start);
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(ev => btn.addEventListener(ev, stop));
+    btn.addEventListener("contextmenu", e => e.preventDefault());
+    btn.addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && !e.repeat) start(e); });
+    btn.addEventListener("keyup", e => { if (e.key === " " || e.key === "Enter") stop(); });
+  }
+
+  function record(nm) {
+    const e = { qui: nm, le: new Date().toISOString() };
+    mine = mine.filter(x => norm(x.qui) !== norm(nm)).concat(e); store.set(MINE, mine);
+    if (!D.vote) { toast("Engagement gardé sur ce téléphone ; il sera partagé dès la prochaine connexion."); return; }
+    const body = new URLSearchParams({ k: KEY, qui: nm, type: "avis", choix: "CHARTE", options: "", texte: "Je m’engage (charte du carnet)" });
+    fetch(D.vote, { method: "POST", mode: "no-cors", body }).then(() => { toast("Engagement enregistré. Merci !"); setTimeout(() => load(true), 6000); }, () => toast("Pas de réseau : engagement gardé sur ce téléphone."));
+  }
+  // renvoie les engagements faits hors connexion et pas encore visibles dans la feuille
+  function resend() {
+    if (!D.vote) return;
+    const seen = new Set((D.eng || []).map(e => norm(e.qui)));
+    mine.filter(m => !seen.has(norm(m.qui)) && !m.renvoye).forEach(m => {
+      m.renvoye = true;
+      fetch(D.vote, { method: "POST", mode: "no-cors", body: new URLSearchParams({ k: KEY, qui: m.qui, type: "avis", choix: "CHARTE", options: "", texte: "Je m’engage (charte du carnet)" }) }).catch(() => { m.renvoye = false; });
+    });
+    store.set(MINE, mine);
+  }
+  function renderAll() { renderHome(); renderCharte(); if (!$("#v-jours").hidden) renderDay(dayId); }
+  async function load(quiet) {
+    const [infos, part, prog, votes] = await Promise.all([opt("Infos"), opt("Participants (fichier de Noé)"), opt("Programme"), opt("Votes")]);
+    if (!infos && !part && !prog) { if (!quiet) toast("Hors connexion : le carnet s’affiche avec les dernières données."); return; }
+    const I = {}; (infos || []).forEach(r => { const k = String(r["Clé"] || "").trim(); if (k) I[k] = String(r["Valeur"] || "").trim(); });
+    const eng = (votes || []).filter(r => String(r["Choix"] || "").trim().toUpperCase() === "CHARTE" && String(r["Qui"] || "").trim())
+      .map(r => ({ qui: String(r["Qui"]).trim(), le: r["Date"] || "" }));
+    D = { parents: I.parents || D.parents || "Pope et Tiwa", vote: I.vote || D.vote || "", part: part || D.part || [], prog: prog || D.prog || [], eng: votes ? eng : (D.eng || []) };
+    store.set(CACHE, D);
+    renderAll(); resend();
+  }
+
+  renderAll(); route(); load();
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) load(true); });
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>
