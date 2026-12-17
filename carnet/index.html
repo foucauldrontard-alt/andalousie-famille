@@ -136,6 +136,10 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;letter-spacin
 #prep-tile[hidden]{display:none}
 #gate-banner{background:var(--terra-soft);border-color:#ecc7b4}
 #gate-banner[hidden]{display:none}
+#charte-body[hidden],#engs-tile[hidden],#kid-tile[hidden],#perso[hidden]{display:none}
+#perso{background:linear-gradient(180deg,#FFFDF8,#F5E8C8);border-color:#e7cf9a}
+#who-tile .me{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#who-tile .me b{display:block;font-family:var(--serif);font-size:22px}
 #vote-tile{border-color:#e7c9a0;background:linear-gradient(180deg,#FFFDF8,#FBF1E1)}
 #vote-tile[hidden]{display:none}
 .vopt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;margin-top:10px}
@@ -261,19 +265,25 @@ section[hidden]{display:none}
         <p class="pre" id="charte-pre"></p>
       </header>
 
-      <div class="tile" id="gate-banner" hidden><b style="font-family:var(--serif);font-size:18px">Bienvenue dans le carnet du voyage</b><p class="small" style="margin-top:6px">Pour l’ouvrir, lisez la charte, touchez votre prénom puis gardez le doigt six secondes sur « Je m’engage ». Le déroulé du voyage, les pages de chaque jour et la prière s’ouvrent juste après.</p></div>
+      <div class="tile" id="gate-banner" hidden><b style="font-family:var(--serif);font-size:18px">Bienvenue dans le carnet du voyage</b><p class="small" style="margin-top:6px">Touchez d’abord votre prénom : votre charte s’affiche. Lisez-la, puis gardez le doigt six secondes sur « Je m’engage ». Le déroulé du voyage, les pages de chaque jour et la prière s’ouvrent juste après.</p></div>
 
-      <div class="tile">
+      <div class="tile" id="who-tile"></div>
+
+      <div id="charte-body" hidden>
+      <div class="tile" id="engs-tile">
         <ol class="engs" id="engs"></ol>
       </div>
 
-      <div class="kidcharte">
-        <h3 style="font-size:18px">Pour les enfants</h3>
+      <div class="tile" id="perso" hidden></div>
+
+      <div class="kidcharte" id="kid-tile">
+        <h3 style="font-size:18px" id="kid-titre">Mes engagements</h3>
         <ul id="kidengs"></ul>
       </div>
 
       <div class="sec"><h2>Je m’engage</h2><span class="ornament"></span></div>
       <div class="tile" id="sign"></div>
+      </div>
 
       <div class="sec"><h2>Ils se sont engagés</h2><span class="ornament"></span></div>
       <div class="tile board" id="board"></div>
@@ -727,7 +737,15 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
     $("#charte-pre").textContent = `Nous partons ensemble pour remercier ${P}. Pour que ce voyage soit beau pour tous, des plus petits aux plus grands, chacun prend librement ces engagements, devant les autres et devant Dieu.`;
     $("#engs").innerHTML = ENGS.map(([t, x]) => `<li><b>${esc(fill(t, P))}</b><span>${esc(fill(x, P))}</span></li>`).join("");
     $("#kidengs").innerHTML = KIDS.map(t => `<li>${esc(fill(t, P))}</li>`).join("");
-    renderSign(); renderBoard();
+    tailor(); renderSign(); renderBoard();
+  }
+  function tailor() {
+    const P = D.parents || "Pope et Tiwa", { kids } = people(), isKid = !!qui && kids.some(k => norm(k) === norm(qui));
+    $("#charte-body").hidden = !qui; $("#engs-tile").hidden = isKid; $("#kid-tile").hidden = !isKid;
+    const T = D.textes || {}, pk = Object.keys(T).find(k => /^charte\.perso /i.test(k) && norm(k.replace(/^charte\.perso /i, "")) === norm(qui));
+    const pv = pk ? String(T[pk] || "").trim() : "", el = $("#perso");
+    el.hidden = !(qui && pv && pv !== "-");
+    if (!el.hidden) el.innerHTML = `<div class="eyebrow">Rien que pour vous, ${esc(qui)}</div><p class="pre" style="margin-top:8px">${md(fill(pv, P))}</p>`;
   }
 
   let otherOpen = false;
@@ -735,7 +753,8 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
     const { adults, kids } = people(), E = engaged();
     const me = qui && E[norm(qui)];
     const chips = list => list.map(nm => `<button type="button" class="chip ${norm(nm) === norm(qui) ? "on" : ""} ${E[norm(nm)] ? "done" : ""}" data-qui="${esc(nm)}">${esc(nm)}</button>`).join("");
-    const picker = `<div><b>Qui êtes-vous ?</b><div class="small muted">Si vous partagez un téléphone, chacun s’engage à son tour.</div></div>
+    const whoSel = `<div class="me"><div><small class="muted">Je suis</small><b>${esc(qui)}</b></div><button type="button" class="btn ghost sm" id="who-change">Ce n’est pas moi</button></div>`;
+    const picker = `<div><b style="font-family:var(--serif);font-size:20px">Qui êtes-vous ?</b><div class="small muted">Touchez votre prénom pour ouvrir votre charte. Si vous partagez un téléphone, chacun s’engage à son tour.</div></div>
       ${adults.length ? `<div class="whogroup"><small>Les adultes</small><div class="who">${chips(adults)}</div></div>` : ""}
       ${kids.length ? `<div class="whogroup"><small>Les enfants</small><div class="who">${chips(kids)}</div></div>` : ""}
       <div class="who" style="margin-top:12px"><button type="button" class="chip" id="other-btn">Autre prénom…</button></div>
@@ -754,16 +773,17 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
         <div class="value" id="value"></div>
         <p class="hint">${qui ? `En tant que <b>${esc(qui)}</b>. Gardez le doigt sur le bouton jusqu’au bout : six secondes pour prendre le temps de dire oui.` : "Touchez d’abord votre prénom ci-dessus."}</p></div>`;
     }
-    $("#sign").innerHTML = picker + zone;
-    $("#sign").querySelectorAll("[data-qui]").forEach(b => b.onclick = () => setQui(b.dataset.qui));
-    $("#other-btn").onclick = () => { otherOpen = !otherOpen; $("#other").hidden = !otherOpen; if (otherOpen) $("#other-in").focus(); };
+    $("#who-tile").innerHTML = qui ? whoSel : picker; $("#sign").innerHTML = zone;
+    $("#who-tile").querySelectorAll("[data-qui]").forEach(b => b.onclick = () => setQui(b.dataset.qui));
+    const wc = $("#who-change"); if (wc) wc.onclick = () => setQui("");
+    if ($("#other-btn")) { $("#other-btn").onclick = () => { otherOpen = !otherOpen; $("#other").hidden = !otherOpen; if (otherOpen) $("#other-in").focus(); };
     $("#other-ok").onclick = () => { const v = $("#other-in").value.trim().replace(/\s+/g, " "); if (v.length > 1) { otherOpen = false; setQui(v.charAt(0).toUpperCase() + v.slice(1)); } };
-    $("#other-in").onkeydown = e => { if (e.key === "Enter") $("#other-ok").click(); };
+    $("#other-in").onkeydown = e => { if (e.key === "Enter") $("#other-ok").click(); }; }
     if (!me && qui) bindPress();
     const ob = $("#open-carnet"); if (ob) ob.onclick = e => { e.preventDefault(); location.hash = ""; route(); };
     refreshLock();
   }
-  function setQui(nm) { qui = nm; try { localStorage.setItem(QUI, nm); } catch (e) {} renderSign(); renderEngTile(); }
+  function setQui(nm) { qui = nm; try { if (nm) localStorage.setItem(QUI, nm); else localStorage.removeItem(QUI); } catch (e) {} renderCharte(); postTexts(); renderEngTile(); renderVote(); const w = $("#who-tile"); if (w && !$("#v-charte").hidden) w.scrollIntoView({ behavior: "smooth", block: "start" }); }
 
   function renderBoard() {
     const { adults, kids } = people(), E = engaged();
