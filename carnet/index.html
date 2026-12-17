@@ -132,6 +132,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;letter-spacin
 .whogroup small{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .other{display:flex;gap:8px;margin-top:10px}
 .other[hidden]{display:none}
+#prep-tile{display:block;text-decoration:none;color:inherit;background:linear-gradient(180deg,#FFFDF8,#F7F1E4)}
+#prep-tile[hidden]{display:none}
 .other input{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;background:#fff}
 
 .press-zone{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 0 10px}
@@ -196,6 +198,8 @@ section[hidden]{display:none}
         <div class="count" id="h-count"></div>
       </header>
 
+      <a class="tile" id="prep-tile" href="#priere" hidden><div class="eyebrow">Le voyage a déjà commencé</div><p class="lede" style="margin-top:8px">Dès maintenant, nous demandons pour notre famille les grâces de ce séjour.</p><span class="chev">La prière de préparation →</span></a>
+
       <a class="today" id="today" href="#jours"></a>
 
       <div class="tile">
@@ -259,8 +263,14 @@ section[hidden]{display:none}
       <header class="charte-head">
         <div class="eyebrow">Prier ensemble</div>
         <h1>Un voyage en Carême</h1>
-        <p class="pre">Nous partons pendant la deuxième semaine de Carême. Le vendredi, le chemin de croix de Gaucín et la messe d’action de grâce donnent son cœur au séjour. Voici de quoi prier ensemble, matin et soir, à table ou en voiture.</p>
+        <p class="pre">Le voyage commence dès à présent. Avant même de partir, nous confions ces jours à Dieu et nous lui demandons, pour notre famille, les grâces dont elle a besoin. Nous partirons pendant la deuxième semaine de Carême ; le vendredi, le chemin de croix de Gaucín et la messe d’action de grâce donneront son cœur au séjour.</p>
       </header>
+      <div class="sec"><h2>Dès maintenant, jusqu’au départ</h2><span class="ornament"></span></div>
+      <div class="tile"><p class="small muted" style="margin-bottom:10px">Chaque soir en famille, d’ici au départ du 23 février.</p><p class="prayer" id="prayer-prep"></p></div>
+      <div class="tile">
+        <b style="font-family:var(--serif);font-size:17px">Les grâces que nous demandons</b>
+        <ul class="small" style="margin:10px 0 0 20px" id="graces"></ul>
+      </div>
       <div class="sec"><h2>Prière de la famille</h2><span class="ornament"></span></div>
       <div class="tile"><p class="prayer" id="prayer-fam"></p></div>
       <div class="sec"><h2>Bénédicité</h2><span class="ornament"></span></div>
@@ -465,6 +475,9 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
 
   const INTENTIONS = ["Mardi : pour Pope et Tiwa, en action de grâce", "Mercredi : pour nos enfants et ce que nous leur transmettons", "Jeudi : pour l’unité entre les familles", "Vendredi : pour les malades et ceux qui les soignent, avec saint Jean de Dieu", "Samedi : pour la route du retour, et pour ceux de la famille qui ne sont pas avec nous"];
 
+  const GRACES = ["L’unité et la paix entre nos foyers", "Une vraie gratitude envers Pope et Tiwa, et la joie de les honorer", "Un esprit fraternel durable entre frères, sœurs, beaux-frères et belles-sœurs", "L’amitié entre les cousins", "La joie, la patience et la douceur, surtout dans la fatigue", "La protection de chacun sur les routes", "Les fruits de ce Carême pour chacune de nos familles"];
+  const PREP = "Seigneur, notre voyage commence dès aujourd’hui.\nAvant même de partir, nous te confions ces jours en famille.\nPrépare nos cœurs : donne-nous la gratitude envers Pope et Tiwa,\nl’esprit fraternel entre nous, la joie et la patience avec les enfants.\nAccorde à notre famille les grâces dont elle a besoin :\nl’unité là où elle est fragile, la paix entre nos foyers,\net des liens qui durent bien au-delà de ce voyage.\nGarde chacun de nous d’ici au départ et sur les routes.\nNotre-Dame, saint Joseph, saint Jean de Dieu, priez pour nous.\nAmen.";
+
   const fill = (s, P) => s.replace(/Pope et Tiwa/g, P).replace(/chez Pope, et une chez Tiwa/g, P === "Pope et Tiwa" ? "chez Pope, et une chez Tiwa" : "chez chacun d’eux");
   let D = store.get(CACHE, null) || { parents: "Pope et Tiwa", vote: "", part: [], prog: [], eng: [] };
   let qui = ""; try { qui = localStorage.getItem(QUI) || ""; } catch (e) {}
@@ -532,6 +545,9 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
     $("#today").innerHTML = `<div class="ph" style="background-image:url('${d.photo}')"><div class="lab"><small>${c.during ? "Aujourd’hui" : c.before ? "Le premier jour" : "Le dernier jour"} · ${esc(d.jour)} ${d.num}</small><b>${esc(d.titre)}</b></div></div><div class="tx"><div class="small muted">${esc(d.bref)}</div><span class="chev">Ouvrir la page du jour →</span></div>`;
     $("#week").innerHTML = DAYS.map((x, i) => `<a href="#jours/${x.id}" class="${c.during && c.i === i ? "now" : ""}"><span class="d"><small>${x.jour.slice(0, 3)}.</small><b>${x.num}</b></span><span class="t"><b>${esc(x.titre)}</b><span>${esc(x.bref)}</span></span></a>`).join("");
     $("#lex").innerHTML = LEX.map(([a, b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("");
+    $("#prep-tile").hidden = !c.before;
+    $("#prayer-prep").textContent = fill(PREP, P);
+    $("#graces").innerHTML = GRACES.map(t => `<li>${esc(fill(t, P))}</li>`).join("");
     $("#intentions").innerHTML = INTENTIONS.map(t => `<li>${esc(fill(t, P))}</li>`).join("");
     $("#prayer-fam").textContent = fill(`Seigneur, merci pour notre famille.
 Merci pour Pope et Tiwa, pour leur amour fidèle,
