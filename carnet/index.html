@@ -211,7 +211,7 @@ section[hidden]{display:none}
       <div class="tile">
         <div class="eyebrow">Pourquoi ce voyage</div>
         <p class="lede" style="margin-top:8px" id="pourquoi"></p>
-        <p class="small muted">Ce carnet vous accompagne pendant les cinq jours : un peu d’histoire et d’anecdotes sur chaque lieu, un moment spirituel, un défi pour les enfants, une question à partager le soir, et le programme heure par heure.</p>
+        <p class="small muted" id="intro-carnet">Ce carnet vous accompagne pendant les cinq jours : un peu d’histoire et d’anecdotes sur chaque lieu, un moment spirituel, un défi pour les enfants, une question à partager le soir, et le programme heure par heure.</p>
       </div>
 
       <div class="tile" id="eng-tile"></div>
@@ -242,7 +242,7 @@ section[hidden]{display:none}
     <div class="wrap">
       <header class="charte-head">
         <div class="eyebrow">Notre charte</div>
-        <h1>Ce que nous nous promettons</h1>
+        <h1 id="charte-titre">Ce que nous nous promettons</h1>
         <p class="pre" id="charte-pre"></p>
       </header>
 
@@ -269,7 +269,7 @@ section[hidden]{display:none}
       <header class="charte-head">
         <div class="eyebrow">Prier ensemble</div>
         <h1>Un voyage en Carême</h1>
-        <p class="pre">Le voyage commence dès à présent. Avant même de partir, nous confions ces jours à Dieu et nous lui demandons, pour notre famille, les grâces dont elle a besoin. Nous partirons pendant la deuxième semaine de Carême ; le vendredi, le chemin de croix de Gaucín et la messe d’action de grâce donneront son cœur au séjour.</p>
+        <p class="pre" id="priere-intro">Le voyage commence dès à présent. Avant même de partir, nous confions ces jours à Dieu et nous lui demandons, pour notre famille, les grâces dont elle a besoin. Nous partirons pendant la deuxième semaine de Carême ; le vendredi, le chemin de croix de Gaucín et la messe d’action de grâce donneront son cœur au séjour.</p>
       </header>
       <div class="sec"><h2>Dès maintenant, jusqu’au départ</h2><span class="ornament"></span></div>
       <div class="tile">
@@ -809,14 +809,38 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
     });
     store.set(MINE, mine);
   }
-  function renderAll() { renderHome(); renderCharte(); if (!$("#v-jours").hidden) renderDay(dayId); }
+  const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(.+?)\*/g, "<i>$1</i>").replace(/\n/g, "<br>");
+  const okUrl = (v, def) => /^https:\/\/[^\s'"()<>]+$/.test(v) ? v : def;
+  let BASE = null;
+  function tx(k, def, html) { const v = String((D.textes || {})[k] || "").trim(); if (!v) return def; if (v === "-") return ""; return html ? md(v) : v; }
+  function list(prefix, base, html) { const out = []; for (let j = 0; j < Math.max(base.length, 12); j++) { const v = tx(prefix + (j + 1), base[j] || "", html); if (v) out.push(v); } return out; }
+  function pairs(prefix, base, html) { const out = []; for (let j = 0; j < Math.max(base.length, 12); j++) { const o = base[j] || ["", ""]; const t = tx(prefix + (j + 1) + " titre", o[0]), x = tx(prefix + (j + 1) + " texte", o[1], html); if (t || x) out.push([t, x]); } return out; }
+  function setList(arr, vals) { arr.length = 0; vals.forEach(v => arr.push(v)); }
+  function applyTexts() {
+    if (!BASE) BASE = JSON.parse(JSON.stringify({ DAYS, ENGS, KIDS, GRACES, INTENTIONS, LECT }));
+    BASE.DAYS.forEach((b, i) => {
+      const d = DAYS[i], p = d.id + ".";
+      d.titre = tx(p + "titre", b.titre); d.bref = tx(p + "en bref", b.bref); d.lede = tx(p + "introduction", b.lede); d.photo = okUrl(tx(p + "photo", b.photo), b.photo);
+      d.histoire = list(p + "histoire ", b.histoire, true);
+      d.faits = pairs(p + "anecdote ", b.faits, true);
+      d.defi = tx(p + "défi enfants", b.defi, true); d.mot = [tx(p + "mot espagnol", b.mot[0]), tx(p + "mot traduit", b.mot[1])]; d.soir = tx(p + "question du soir", b.soir);
+      const l = LECT[d.id], bl = BASE.LECT[d.id]; l.titre = tx(p + "homélie titre", bl.titre); l.homelie = okUrl(tx(p + "homélie lien", bl.homelie), bl.homelie); l.note = tx(p + "homélie note", bl.note);
+    });
+    setList(ENGS, pairs("charte.engagement ", BASE.ENGS));
+    setList(KIDS, list("charte.enfants ", BASE.KIDS)); setList(GRACES, list("prière.grâce ", BASE.GRACES)); setList(INTENTIONS, list("prière.chapelet ", BASE.INTENTIONS));
+  }
+  function postTexts() {
+    const P = D.parents || "Pope et Tiwa";
+    [["accueil.sous-titre", "#h-sub"], ["accueil.pourquoi", "#pourquoi"], ["accueil.présentation", "#intro-carnet"], ["charte.titre", "#charte-titre"], ["charte.préambule", "#charte-pre"], ["prière.introduction", "#priere-intro"]].forEach(([k, sel]) => { const v = String((D.textes || {})[k] || "").trim(); if (v) $(sel).innerHTML = md(fill(v, P)); });
+  }
+  function renderAll() { applyTexts(); renderHome(); renderCharte(); postTexts(); if (!$("#v-jours").hidden) renderDay(dayId); }
   async function load(quiet) {
-    const [infos, part, prog, votes] = await Promise.all([opt("Infos"), opt("Participants (fichier de Noé)"), opt("Programme"), opt("Votes")]);
+    const [infos, part, prog, votes, carnet] = await Promise.all([opt("Infos"), opt("Participants (fichier de Noé)"), opt("Programme"), opt("Votes"), opt("Carnet")]);
     if (!infos && !part && !prog) { if (!quiet) toast("Hors connexion : le carnet s’affiche avec les dernières données."); return; }
     const I = {}; (infos || []).forEach(r => { const k = String(r["Clé"] || "").trim(); if (k) I[k] = String(r["Valeur"] || "").trim(); });
     const eng = (votes || []).filter(r => String(r["Choix"] || "").trim().toUpperCase() === "CHARTE" && String(r["Qui"] || "").trim())
       .map(r => ({ qui: String(r["Qui"]).trim(), le: r["Date"] || "" }));
-    D = { parents: I.parents || D.parents || "Pope et Tiwa", vote: I.vote || D.vote || "", part: part || D.part || [], prog: prog || D.prog || [], eng: votes ? eng : (D.eng || []) };
+    D = { parents: I.parents || D.parents || "Pope et Tiwa", vote: I.vote || D.vote || "", part: part || D.part || [], prog: prog || D.prog || [], eng: votes ? eng : (D.eng || []), textes: carnet ? Object.fromEntries(carnet.map(r => { const kc = Object.keys(r).find(c => /^Clé/.test(c)) || "Clé"; return [String(r[kc] || "").trim(), String(r["Texte"] || "")]; }).filter(([k]) => k)) : (D.textes || {}) };
     store.set(CACHE, D);
     renderAll(); resend();
   }
