@@ -271,8 +271,6 @@ section[hidden]{display:none}
         <b style="font-family:var(--serif);font-size:17px">Les grâces que nous demandons</b>
         <ul class="small" style="margin:10px 0 0 20px" id="graces"></ul>
       </div>
-      <div class="sec"><h2>Prière de la famille</h2><span class="ornament"></span></div>
-      <div class="tile"><p class="prayer" id="prayer-fam"></p></div>
       <div class="sec"><h2>Bénédicité</h2><span class="ornament"></span></div>
       <div class="tile"><p class="prayer">Bénissez-nous, Seigneur,
 bénissez ce repas,
@@ -549,16 +547,6 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
     $("#prayer-prep").textContent = fill(PREP, P);
     $("#graces").innerHTML = GRACES.map(t => `<li>${esc(fill(t, P))}</li>`).join("");
     $("#intentions").innerHTML = INTENTIONS.map(t => `<li>${esc(fill(t, P))}</li>`).join("");
-    $("#prayer-fam").textContent = fill(`Seigneur, merci pour notre famille.
-Merci pour Pope et Tiwa, pour leur amour fidèle,
-pour leur foi, pour la maison qu’ils nous ont ouverte.
-Bénis ces jours que nous vivons ensemble en Andalousie :
-donne-nous la joie, la patience et la douceur,
-garde nos enfants sur les routes et dans les jeux,
-rapproche nos cœurs, et que les liens tissés ici
-demeurent longtemps après le retour.
-Saint Jean de Dieu, Notre-Dame, priez pour nous.
-Amen.`, P);
     renderEngTile();
   }
   function renderEngTile() {
