@@ -134,6 +134,12 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;letter-spacin
 .other[hidden]{display:none}
 #prep-tile{display:block;text-decoration:none;color:inherit;background:linear-gradient(180deg,#FFFDF8,#F7F1E4)}
 #prep-tile[hidden]{display:none}
+.lect{list-style:none;margin:10px 0 14px}
+.lect li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.lect li:last-child{border-bottom:0}
+.lect span{font-size:14px;color:var(--muted)}
+.lect b{font-family:var(--serif);font-weight:600;text-align:right}
+.lk{display:block;font-weight:600;font-size:15px;color:var(--terra);text-decoration:none;margin-top:8px}
 .other input{flex:1;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;background:#fff}
 
 .press-zone{display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 0 10px}
@@ -198,7 +204,7 @@ section[hidden]{display:none}
         <div class="count" id="h-count"></div>
       </header>
 
-      <a class="tile" id="prep-tile" href="#priere" hidden><div class="eyebrow">Le voyage a déjà commencé</div><p class="lede" style="margin-top:8px">Dès maintenant, nous demandons pour notre famille les grâces de ce séjour.</p><span class="chev">La prière de préparation →</span></a>
+      <a class="tile" id="prep-tile" href="#priere" hidden><div class="eyebrow">Le voyage a déjà commencé</div><p class="lede" style="margin-top:8px">Dès maintenant, nous demandons pour notre famille les grâces de ce séjour.</p><span class="chev">Les grâces que nous demandons →</span></a>
 
       <a class="today" id="today" href="#jours"></a>
 
@@ -266,7 +272,6 @@ section[hidden]{display:none}
         <p class="pre">Le voyage commence dès à présent. Avant même de partir, nous confions ces jours à Dieu et nous lui demandons, pour notre famille, les grâces dont elle a besoin. Nous partirons pendant la deuxième semaine de Carême ; le vendredi, le chemin de croix de Gaucín et la messe d’action de grâce donneront son cœur au séjour.</p>
       </header>
       <div class="sec"><h2>Dès maintenant, jusqu’au départ</h2><span class="ornament"></span></div>
-      <div class="tile"><p class="small muted" style="margin-bottom:10px">Chaque soir en famille, d’ici au départ du 23 février.</p><p class="prayer" id="prayer-prep"></p></div>
       <div class="tile">
         <b style="font-family:var(--serif);font-size:17px">Les grâces que nous demandons</b>
         <ul class="small" style="margin:10px 0 0 20px" id="graces"></ul>
@@ -361,10 +366,6 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
         ["Le poète de l’hiver 1912", "Le poète Rainer Maria Rilke a passé l’hiver 1912-1913 à Ronda, à l’hôtel Reina Victoria, au bord de la falaise. Il disait y avoir enfin trouvé la ville qu’il cherchait partout. Sa statue est restée dans le jardin de l’hôtel."],
         ["Le pays des bandoleros", "Au XIXe siècle, la Serranía était la terre des bandits de grand chemin. Les voyageurs romantiques, anglais et français, venaient frissonner sur ces routes, et le Musée du Bandolero de Ronda en raconte les légendes."]
       ],
-      verset: "Le Christ est notre paix : des deux, il a fait un seul peuple, en abattant le mur qui les séparait.",
-      ref: "d’après la lettre aux Éphésiens 2, 14",
-      medit: "Un pont relie deux rives que tout sépare. Une famille aussi est faite de ponts : entre les générations, entre les frères et sœurs, entre les beaux-frères et belles-sœurs, entre les cousins qui se voient peu. Pendant cinq jours, chacun peut en jeter un nouveau.",
-      saint: "<b>Saint Polycarpe</b> (fêté le 23 février). Évêque de Smyrne, disciple de l’apôtre Jean, il fut arrêté très âgé. Sommé de renier le Christ, il répondit qu’il le servait depuis quatre-vingt-six ans et que jamais son Maître ne lui avait fait de tort : comment l’aurait-il trahi ? Une fidélité de toute une vie, comme celle que nous venons honorer.",
       defi: "Repérez sur le Puente Nuevo la petite fenêtre de l’ancienne prison, au-dessus de la grande arche. Puis, dans les arènes, comptez les colonnes de la galerie : qui trouve le bon nombre ?",
       mot: ["el puente", "le pont"],
       soir: "Quel est le premier souvenir que vous gardez de Pope et Tiwa ?"
@@ -386,10 +387,6 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
         ["Pourquoi « la grotte du Chat » ?", "Vue de loin, l’ouverture de la Cueva del Gato ressemble à une tête de chat, gueule ouverte, avec deux yeux creusés dans la roche. Cherchez-les avant d’arriver."],
         ["Le train des Anglais", "La voie ferrée qui longe le Guadiaro a été construite par des Britanniques à la fin du XIXe siècle pour relier Algésiras, en face de Gibraltar, à l’intérieur des terres. Les officiers de Gibraltar venaient ainsi passer l’été dans la fraîcheur de Ronda."]
       ],
-      verset: "La lumière brille dans les ténèbres, et les ténèbres ne l’ont pas arrêtée.",
-      ref: "d’après l’Évangile selon saint Jean 1, 5",
-      medit: "Dans le noir de la grotte, une petite lampe suffit pour faire apparaître ce que des hommes ont voulu transmettre il y a des millénaires. Nous aussi, nous avons reçu ce que d’autres avaient tracé avant nous : la foi, une manière de vivre, un amour de la famille. Qu’allons-nous laisser, à notre tour, à ceux qui viennent ?",
-      saint: "<b>L’abbé Henri Breuil</b> (1877-1961), prêtre et préhistorien, surnommé « le pape de la préhistoire ». Il a passé sa vie dans les grottes ornées d’Europe et d’Afrique, sans jamais opposer la science à la foi : pour lui, ces premiers artistes disaient déjà quelque chose de la grandeur de l’homme.",
       defi: "Dans la grotte, soyez le premier à repérer le grand poisson ! Au bord de la rivière : qui trouve les deux yeux du chat dans la falaise ?",
       mot: ["la cueva", "la grotte"],
       soir: "Ce soir, les enfants invitent leurs parents. À table, à Ronda : qu’est-ce que Pope et Tiwa vous ont transmis que vous voulez transmettre à vos propres enfants ?"
@@ -411,10 +408,6 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
         ["Le lac est tout jeune", "Le lac turquoise au pied de Zahara n’existait pas quand on se battait pour le château : c’est un barrage récent qui l’a créé, en noyant le fond de la vallée."],
         ["Flamenco et sevillanas", "Le flamenco, né en Andalousie de la rencontre des traditions gitanes, arabes, juives et castillanes, est inscrit au patrimoine immatériel de l’humanité depuis 2010. Les sevillanas, elles, se dansent à deux, en quatre petites parties : c’est la danse joyeuse des fêtes, que tout le monde apprend ce soir."]
       ],
-      verset: "Celui qui écoute ces paroles et les met en pratique est comme l’homme avisé qui a bâti sa maison sur le roc. La pluie est tombée, les vents ont soufflé : elle n’est pas tombée, car elle était fondée sur le roc.",
-      ref: "d’après l’Évangile selon saint Matthieu 7, 24-25",
-      medit: "À Setenil, les maisons tiennent parce qu’elles s’appuient sur la roche. Sur quoi s’appuie notre famille ? Sur ce que Pope et Tiwa ont construit pendant des années, souvent sans bruit : une foi, une maison ouverte, une fidélité. Ce soir, en dansant, rendons grâce pour ce roc.",
-      saint: "Après la Reconquête, ces villages ont été repeuplés autour d’un clocher. À Setenil, l’église de l’Encarnación a été bâtie à la place de l’ancienne mosquée, comme dans bien des villages de la Sierra.",
       defi: "À Setenil, trouvez une maison dont le toit est un rocher. À Zahara, qui voit le lac en premier ? Ce soir, apprenez à frapper les <i>palmas</i> (les mains) et à crier « ¡Olé! » au bon moment.",
       mot: ["el pueblo blanco", "le village blanc"],
       soir: "Une qualité que vous admirez chez Pope, et une chez Tiwa ?"
@@ -436,10 +429,6 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
         ["Une fête en septembre", "Chaque année, autour du 8 septembre, Gaucín fête le Saint-Enfant et saint Jean de Dieu : la statue de l’Enfant descend en pèlerinage, sur une charrette tirée par des bœufs, jusqu’à l’ermitage de l’Adelfilla, là où la rencontre aurait eu lieu."],
         ["Un vendredi de Carême", "Nous serons le vendredi de la deuxième semaine de Carême. Le chemin de croix, qui suit le Christ de sa condamnation jusqu’au tombeau, est la prière propre aux vendredis de ce temps."]
       ],
-      verset: "Honore ton père et ta mère, afin que tes jours se prolongent sur la terre que le Seigneur ton Dieu te donne.",
-      ref: "d’après le livre de l’Exode 20, 12",
-      medit: "C’est le seul des dix commandements qui porte une promesse. Honorer, ce n’est pas seulement obéir quand on est petit : c’est, une fois grand, dire merci, faire place, prendre soin. Aujourd’hui, en montant vers le château, chacun peut porter la croix un moment pour quelqu’un de la famille, et confier à Dieu Pope et Tiwa à la messe.",
-      saint: "<b>Saint Jean de Dieu</b> (1495-1550), patron des hôpitaux, des malades et de ceux qui les soignent. Il avait pour devise de faire le bien, et de bien le faire. Ses frères servent aujourd’hui encore dans le monde entier.",
       defi: "Sur le chemin de croix, portez la croix à tour de rôle, des plus grands aux plus petits. Depuis le château, essayez d’apercevoir le rocher de Gibraltar et, plus loin, l’Afrique !",
       mot: ["¡gracias!", "merci !"],
       soir: "Le dîner de fête est pour Pope et Tiwa. Ce soir, chacun dit un merci : un mot, un souvenir, une chanson, un dessin."
@@ -459,23 +448,125 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
         ["Le vert et le blanc", "Le drapeau andalou a trois bandes, vert, blanc, vert : le vert de l’espérance et des campagnes, le blanc de la paix et des villages."],
         ["Le goût du voyage", "Dans les valises, pensez à l’huile d’olive de la Serranía et aux <i>chacinas</i> (charcuteries) de Benaoján : un morceau d’Andalousie pour le premier dîner à la maison."]
       ],
-      verset: "Qu’il est bon, qu’il est doux pour des frères de vivre ensemble et d’être unis !",
-      ref: "d’après le psaume 132 (133), 1",
-      medit: "Le voyage se termine, les liens commencent. Ce qui a été tissé pendant cinq jours ne tiendra que si on l’entretient : un appel, une carte, une visite, un week-end ensemble. Avant de partir, que chacun choisisse une personne de la famille à qui il donnera des nouvelles d’ici Pâques.",
-      saint: "Pâques tombe le 28 mars 2027. Nous avons un mois de Carême devant nous pour garder vivante la grâce de ces jours.",
       defi: "Avant de monter en voiture, faites un dessin du séjour et offrez-le à Pope et Tiwa. Et dites au revoir à l’équipe de la finca : « ¡Hasta luego! »",
       mot: ["¡hasta luego!", "à bientôt !"],
       soir: "Dans la voiture du retour : quel est votre plus beau moment de la semaine, et à qui allez-vous écrire d’ici Pâques ?"
     }
   ];
 
+  const LECT = {
+   "mar": {
+    "jour": "Mardi de la 2e semaine de Carême",
+    "textes": [
+     [
+      "Première lecture",
+      "Isaïe 1, 10.16-20"
+     ],
+     [
+      "Psaume",
+      "Psaume 49 (50)"
+     ],
+     [
+      "Évangile",
+      "Matthieu 23, 1-12"
+     ]
+    ],
+    "aelf": "https://www.aelf.org/2027-02-23/romain/messe",
+    "homelie": "https://www.vatican.va/content/benedict-xvi/fr/angelus/2011/documents/hf_ben-xvi_ang_20111030.html",
+    "titre": "Benoît XVI, Angélus du 30 octobre 2011",
+    "note": "Benoît XVI n’a pas laissé d’homélie sur cet évangile ; il le commente à l’Angélus du dimanche où il était lu."
+   },
+   "mer": {
+    "jour": "Mercredi de la 2e semaine de Carême",
+    "textes": [
+     [
+      "Première lecture",
+      "Jérémie 18, 18-20"
+     ],
+     [
+      "Psaume",
+      "Psaume 30 (31)"
+     ],
+     [
+      "Évangile",
+      "Matthieu 20, 17-28"
+     ]
+    ],
+    "aelf": "https://www.aelf.org/2027-02-24/romain/messe",
+    "homelie": "https://www.vatican.va/content/benedict-xvi/fr/homilies/2010/documents/hf_ben-xvi_hom_20101120_concistoro.html",
+    "titre": "Benoît XVI, homélie du 20 novembre 2010",
+    "note": "Sur le même épisode chez saint Marc (Mc 10, 32-45) : le Fils de l’homme venu pour servir."
+   },
+   "jeu": {
+    "jour": "Jeudi de la 2e semaine de Carême",
+    "textes": [
+     [
+      "Première lecture",
+      "Jérémie 17, 5-10"
+     ],
+     [
+      "Psaume",
+      "Psaume 1"
+     ],
+     [
+      "Évangile",
+      "Luc 16, 19-31"
+     ]
+    ],
+    "aelf": "https://www.aelf.org/2027-02-25/romain/messe",
+    "homelie": "https://www.vatican.va/content/benedict-xvi/fr/angelus/2007/documents/hf_ben-xvi_ang_20070930.html",
+    "titre": "Benoît XVI, Angélus du 30 septembre 2007",
+    "note": "Commentaire de la parabole du riche et du pauvre Lazare, à l’Angélus du dimanche où elle était lue."
+   },
+   "ven": {
+    "jour": "Vendredi de la 2e semaine de Carême",
+    "textes": [
+     [
+      "Première lecture",
+      "Genèse 37, 3-4.12-13a.17b-28"
+     ],
+     [
+      "Psaume",
+      "Psaume 104 (105)"
+     ],
+     [
+      "Évangile",
+      "Matthieu 21, 33-43.45-46"
+     ]
+    ],
+    "aelf": "https://www.aelf.org/2027-02-26/romain/messe",
+    "homelie": "https://www.vatican.va/content/benedict-xvi/fr/homilies/2005/documents/hf_ben-xvi_hom_20051002_opening-synod-bishops.html",
+    "titre": "Benoît XVI, homélie du 2 octobre 2005",
+    "note": "Homélie d’ouverture du Synode des évêques, sur la vigne et les vignerons."
+   },
+   "sam": {
+    "jour": "Samedi de la 2e semaine de Carême",
+    "textes": [
+     [
+      "Première lecture",
+      "Michée 7, 14-15.18-20"
+     ],
+     [
+      "Psaume",
+      "Psaume 102 (103)"
+     ],
+     [
+      "Évangile",
+      "Luc 15, 1-3.11-32"
+     ]
+    ],
+    "aelf": "https://www.aelf.org/2027-02-27/romain/messe",
+    "homelie": "https://www.vatican.va/content/benedict-xvi/fr/homilies/2007/documents/hf_ben-xvi_hom_20070318_istituto-penitenziario.html",
+    "titre": "Benoît XVI, homélie du 18 mars 2007",
+    "note": "Homélie à la prison pour mineurs de Casal del Marmo, à Rome, sur le père miséricordieux."
+   }
+  };
+
   const LEX = [["¡Hola!", "Bonjour"], ["¡Buenos días!", "Bonjour (le matin)"], ["¡Gracias!", "Merci"], ["Por favor", "S’il vous plaît"], ["¡Qué bonito!", "Que c’est beau !"], ["¡Buen provecho!", "Bon appétit"], ["Perdón", "Pardon"], ["¡Hasta luego!", "À bientôt"]];
 
   const INTENTIONS = ["Mardi : pour Pope et Tiwa, en action de grâce", "Mercredi : pour nos enfants et ce que nous leur transmettons", "Jeudi : pour l’unité entre les familles", "Vendredi : pour les malades et ceux qui les soignent, avec saint Jean de Dieu", "Samedi : pour la route du retour, et pour ceux de la famille qui ne sont pas avec nous"];
 
   const GRACES = ["L’unité et la paix entre nos foyers", "Une vraie gratitude envers Pope et Tiwa, et la joie de les honorer", "Un esprit fraternel durable entre frères, sœurs, beaux-frères et belles-sœurs", "L’amitié entre les cousins", "La joie, la patience et la douceur, surtout dans la fatigue", "La protection de chacun sur les routes", "Les fruits de ce Carême pour chacune de nos familles"];
-  const PREP = "Seigneur, notre voyage commence dès aujourd’hui.\nAvant même de partir, nous te confions ces jours en famille.\nPrépare nos cœurs : donne-nous la gratitude envers Pope et Tiwa,\nl’esprit fraternel entre nous, la joie et la patience avec les enfants.\nAccorde à notre famille les grâces dont elle a besoin :\nl’unité là où elle est fragile, la paix entre nos foyers,\net des liens qui durent bien au-delà de ce voyage.\nGarde chacun de nous d’ici au départ et sur les routes.\nNotre-Dame, saint Joseph, saint Jean de Dieu, priez pour nous.\nAmen.";
-
   const fill = (s, P) => s.replace(/Pope et Tiwa/g, P).replace(/chez Pope, et une chez Tiwa/g, P === "Pope et Tiwa" ? "chez Pope, et une chez Tiwa" : "chez chacun d’eux");
   let D = store.get(CACHE, null) || { parents: "Pope et Tiwa", vote: "", part: [], prog: [], eng: [] };
   let qui = ""; try { qui = localStorage.getItem(QUI) || ""; } catch (e) {}
@@ -544,7 +635,6 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
     $("#week").innerHTML = DAYS.map((x, i) => `<a href="#jours/${x.id}" class="${c.during && c.i === i ? "now" : ""}"><span class="d"><small>${x.jour.slice(0, 3)}.</small><b>${x.num}</b></span><span class="t"><b>${esc(x.titre)}</b><span>${esc(x.bref)}</span></span></a>`).join("");
     $("#lex").innerHTML = LEX.map(([a, b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("");
     $("#prep-tile").hidden = !c.before;
-    $("#prayer-prep").textContent = fill(PREP, P);
     $("#graces").innerHTML = GRACES.map(t => `<li>${esc(fill(t, P))}</li>`).join("");
     $("#intentions").innerHTML = INTENTIONS.map(t => `<li>${esc(fill(t, P))}</li>`).join("");
     renderEngTile();
@@ -571,7 +661,7 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
     const prog = (D.prog || []).filter(r => norm(r["Jour"]) === norm(d.prog) && (r["Quoi"] || "").trim());
     const tl = prog.length ? `<ul class="timeline">${prog.map(r => `<li><span class="h">${esc(r["Heure"])}</span><span class="w"><b>${esc(r["Quoi"])}</b>${r["Détail"] ? `<span>${esc(r["Détail"])}</span>` : ""}${r["Qui"] && norm(r["Qui"]) !== "tout le monde" ? `<em>${esc(r["Qui"])}</em>` : ""}</span></li>`).join("")}</ul>`
       : `<p class="small muted">Le programme heure par heure s’affiche dès que le carnet a pu se connecter une fois.</p>`;
-    const prev = DAYS[i - 1], next = DAYS[i + 1];
+    const prev = DAYS[i - 1], next = DAYS[i + 1], L = LECT[d.id];
     $("#day").innerHTML = `
       <div class="cover" style="background-image:url('${d.photo}')"><a class="credit" href="${d.photoPage}" target="_blank" rel="noopener">Photo : Wikimedia Commons</a>
         <div class="cap"><small>${c.during && c.i === i ? "Aujourd’hui · " : ""}${esc(d.jour)} ${d.num} février</small><h2>${esc(d.titre)}</h2></div></div>
@@ -580,11 +670,13 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
       <div class="story">${d.histoire.map(p => `<p>${p}</p>`).join("")}</div>
       <div class="sec"><h2>Le saviez-vous ?</h2><span class="ornament"></span></div>
       <div class="facts">${d.faits.map(([t, x]) => `<div class="fact"><b>${esc(t)}</b>${x}</div>`).join("")}</div>
-      <div class="sec"><h2>Le moment spirituel</h2><span class="ornament"></span></div>
+      <div class="sec"><h2>Les lectures du jour</h2><span class="ornament"></span></div>
       <div class="spirit"><svg class="cross" width="18" height="24" viewBox="0 0 18 24" fill="currentColor"><rect x="7" y="0" width="4" height="24" rx="1"/><rect x="0" y="6" width="18" height="4" rx="1"/></svg>
-        <p class="verse">« ${esc(d.verset)} »<span class="ref">${esc(d.ref)}</span></p>
-        <p style="margin-top:12px">${esc(fill(d.medit, P))}</p>
-        <div class="saint">${d.saint}</div></div>
+        <div class="eyebrow" style="color:var(--gold);padding-right:28px">${esc(L.jour)}</div>
+        <ul class="lect">${L.textes.map(([k, r]) => `<li><span>${esc(k)}</span><b>${esc(r)}</b></li>`).join("")}</ul>
+        <a class="lk" href="${L.aelf}" target="_blank" rel="noopener">Lire les textes sur AELF →</a>
+        <a class="lk" href="${L.homelie}" target="_blank" rel="noopener">${esc(L.titre)} →</a>
+        <p class="small muted" style="margin-top:4px">${esc(L.note)}</p></div>
       <div class="sec"><h2>Pour les enfants</h2><span class="ornament"></span></div>
       <div class="kids"><h3>Le défi du jour</h3><p>${d.defi}</p><span class="word"><b>${esc(d.mot[0])}</b><span>${esc(d.mot[1])}</span></span></div>
       <div class="sec"><h2>La question du soir</h2><span class="ornament"></span></div>
