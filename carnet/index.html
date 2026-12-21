@@ -145,6 +145,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;letter-spacin
 .vopt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;margin-top:10px}
 .vopt b{display:block;font-family:var(--serif);font-size:17px}
 .vopt span{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.vopt em{display:block;font-style:normal;font-size:13px;font-weight:600;color:var(--terra);margin-top:6px}
 .vopt.on{border-color:var(--terra);background:var(--terra-soft)}
 .vopt.on b:after{content:"  ✓";color:var(--terra)}
 .vres{margin-top:14px;font-size:14px}
@@ -880,18 +881,20 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
   }
   const VOTE_KEY = "carnet_vote_adultes";
   let myVotes = store.get(VOTE_KEY, {});
-  const VOPTS = [["DINER", "Un dîner au restaurant à Ronda", "Un dîner entre adultes au restaurant à Ronda, pendant que les enfants sont gardés à la finca."], ["DEGUST", "Une activité le jeudi après-midi", "Un moment entre nous, par exemple une dégustation, pendant que les enfants sont gardés et animés par des professionnelles certifiées."], ["LES2", "Les deux", "Le dîner au restaurant à Ronda et l’activité du jeudi après-midi."]];
+  const VOPTS = [["DINER", "Un dîner au restaurant à Ronda", "Un dîner entre adultes au restaurant à Ronda, pendant que les enfants sont gardés à la finca.", "≈ 300 € par couple avec enfants (garde comprise) · ≈ 105 € pour un adulte seul"], ["DEGUST", "Une activité le jeudi après-midi", "Un moment entre nous, par exemple une dégustation, pendant que les enfants sont gardés et animés par des professionnelles certifiées.", "≈ 240 € par couple avec enfants (garde comprise) · ≈ 80 € pour un adulte seul"], ["LES2", "Les deux", "Le dîner au restaurant à Ronda et l’activité du jeudi après-midi.", "≈ 540 € par couple avec enfants (garde comprise) · ≈ 185 € pour un adulte seul"]];
   function voteMap() { const m = {}; (D.adv || []).forEach(v => { m[norm(v.qui)] = v; }); Object.entries(myVotes).forEach(([k, v]) => { m[k] = v; }); return m; }
   function renderVote() {
     const el = $("#vote-tile"); const { adults, kids } = people();
     const adult = qui && (adults.some(a => norm(a) === norm(qui)) || !kids.some(k => norm(k) === norm(qui)));
     el.hidden = !(isOpen() && adult); if (el.hidden) return;
-    const M = voteMap(), mine = M[norm(qui)], opts = VOPTS.map(([k, t, x], j) => [k, tx("vote.option " + (j + 1) + " titre", t), tx("vote.option " + (j + 1) + " texte", x)]);
+    const M = voteMap(), mine = M[norm(qui)], opts = VOPTS.map(([k, t, x, p], j) => [k, tx("vote.option " + (j + 1) + " titre", t), tx("vote.option " + (j + 1) + " texte", x), tx("vote.option " + (j + 1) + " surcoût", p)]);
     const all = Object.values(M), total = all.length, voters = all.map(v => v.qui);
     el.innerHTML = `<div class="eyebrow">${esc(tx("vote.surtitre", "À décider entre adultes"))}</div>
       <h3 style="margin-top:6px">${esc(tx("vote.question", "Le temps entre adultes"))}</h3>
       <p class="small muted">${esc(tx("vote.introduction", "Une seule question vous est posée : que préférez-vous pour le moment entre adultes ? Touchez votre choix ; vous pouvez le changer tant que le vote est ouvert."))}</p>
-      ${opts.map(([k, t, x]) => `<button type="button" class="vopt ${mine && mine.opt === k ? "on" : ""}" data-opt="${k}"><b>${esc(t)}</b><span>${esc(x)}</span></button>`).join("")}
+      <p class="small" style="margin-top:8px"><b>Avant de choisir :</b> ${esc(tx("vote.conseil", "regardez d’abord le programme, car ce choix change la journée du jeudi."))} <a href="#jours/jeu">Voir le jeudi →</a></p>
+      ${opts.map(([k, t, x, p]) => `<button type="button" class="vopt ${mine && mine.opt === k ? "on" : ""}" data-opt="${k}"><b>${esc(t)}</b><span>${esc(x)}</span>${p ? `<em>Surcoût estimé : ${esc(p)}</em>` : ""}</button>`).join("")}
+      <p class="small muted" style="margin-top:8px">${esc(tx("vote.base des coûts", "Estimations, en plus du prix du séjour : dîner chez Tragatá à 90 € par adulte vins compris, offert à Pope et Tiwa et partagé entre les 11 autres adultes ; garde des enfants ≈ 420 € par séance, partagée entre les 5 familles avec enfants ; dégustation ≈ 67 € par adulte (base : 670 € pour 10), partagée de la même façon."))}</p>
       ${mine ? `<div class="vres"><b>${total} adulte${total > 1 ? "s ont" : " a"} voté</b>${opts.map(([k, t]) => { const n = all.filter(v => v.opt === k).length; return `<div class="row"><span>${esc(t)}</span><b>${n}</b><div class="bar"><i style="width:${total ? Math.round(100 * n / total) : 0}%"></i></div></div>`; }).join("")}<p class="small muted" style="margin-top:8px">Ont voté : ${voters.map(esc).join(", ")}</p></div>` : ""}`;
     el.querySelectorAll("[data-opt]").forEach(b => b.onclick = () => castVote(b.dataset.opt, opts.find(o => o[0] === b.dataset.opt)[1]));
   }
