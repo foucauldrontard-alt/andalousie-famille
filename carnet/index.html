@@ -144,6 +144,22 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;letter-spacin
 .apl li:last-child{border-bottom:0}
 .apl b{font-weight:600;color:var(--terra)}
 #cta-detail[hidden]{display:none}
+.dc{display:block;text-decoration:none;color:inherit;border-radius:24px;overflow:hidden;background:var(--card);border:1px solid var(--line);margin:0 0 18px;box-shadow:0 10px 28px -16px rgba(60,35,15,.45)}
+.dc-ph{height:270px;background:#cbb79a center/cover no-repeat;position:relative}
+.dc-ph:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.18) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 45%,rgba(25,14,6,.78) 100%)}
+.dc-day{position:absolute;left:14px;top:14px;z-index:1;background:rgba(255,253,248,.94);color:var(--ink);border-radius:14px;padding:6px 10px 5px;text-align:center;line-height:1;min-width:52px}
+.dc-day small{display:block;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--terra);font-weight:700}
+.dc-day b{font-family:var(--serif);font-size:24px;font-weight:600}
+.dc-n{position:absolute;right:14px;top:16px;z-index:1;color:#fff;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;background:rgba(0,0,0,.28);padding:4px 9px;border-radius:999px}
+.dc-n.now{background:var(--terra)}
+.dc-cap{position:absolute;left:18px;right:18px;bottom:16px;z-index:1;color:#fff}
+.dc-cap small{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.92}
+.dc-cap h3{font-family:var(--serif);font-size:29px;line-height:1.08;margin-top:4px;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.dc-body{padding:16px 18px 18px}
+.dc-lede{font-family:var(--serif);font-size:17px;line-height:1.45;color:#3d3128}
+.dc-tf{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.dc-tf li{font-size:13px;font-weight:600;color:var(--terra);background:var(--terra-soft);border-radius:999px;padding:5px 11px}
+.dc .chev{margin-top:12px}
 #charte-body[hidden],#engs-tile[hidden],#kid-tile[hidden],#perso[hidden]{display:none}
 #perso{background:linear-gradient(180deg,#FFFDF8,#F5E8C8);border-color:#e7cf9a}
 #who-tile .me{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -232,9 +248,9 @@ section[hidden]{display:none}
 
       <div class="tile" id="vote-tile" hidden></div>
 
-      <div class="sec"><h2>Le programme en bref</h2><span class="ornament"></span></div>
-      <div class="tile" id="cta-detail" hidden><b style="font-family:var(--serif);font-size:18px">Le détail de chaque journée</b><p class="small" style="margin-top:6px">Horaires complets, histoire des lieux et lectures du jour : tout s’ouvre après avoir pris la charte, en trois engagements simples.</p><a class="btn sm" href="#charte" style="margin-top:10px">Lire la charte →</a></div>
+      <div class="sec"><h2>Cinq jours en Serranía</h2><span class="ornament"></span></div>
       <div id="apercu"></div>
+      <div class="tile" id="cta-detail" hidden><b style="font-family:var(--serif);font-size:18px">Le détail de chaque journée</b><p class="small" style="margin-top:6px">Horaires complets, histoire des lieux et lectures du jour : tout s’ouvre après avoir pris la charte, en trois engagements simples.</p><a class="btn sm" href="#charte" style="margin-top:10px">Lire la charte →</a></div>
 
       <div class="tile" id="eng-tile"></div>
 
@@ -333,6 +349,13 @@ section[hidden]{display:none}
   }
   const opt = name => sheet(name).catch(() => null);
   const WM = "https://thumb.wikimedia.org/wikipedia/commons/thumb/";
+  const TEMPS = {
+    mar: ["Le Puente Nuevo au-dessus du vide", "Les arènes de Ronda", "Premier dîner tous ensemble"],
+    mer: ["Peintures vieilles de 20 000 ans", "Balade jusqu’à la Cueva del Gato", "Soirée des adultes chez Tragatá"],
+    jeu: ["Setenil, les maisons sous la roche", "Zahara et son lac turquoise", "Soirée flamenco"],
+    ven: ["À pied jusqu’à Benalauría", "Chemin de croix à Gaucín", "Dîner de fête"],
+    sam: ["Dernier petit-déjeuner ensemble", "Au revoir à la Serranía"]
+  };
   const DAYS = [
     {
       id: "mar", date: "2027-02-23", jour: "Mardi", num: 23, prog: "Mardi 23 février",
@@ -619,7 +642,7 @@ section[hidden]{display:none}
       : `<b>♥</b><span>Le voyage est terminé.<br>Le carnet reste ouvert.</span>`;
     const d = DAYS[c.i];
     const open = isOpen();
-    $("#apercu").innerHTML = DAYS.map((x, i) => { const rows = (D.prog || []).filter(r => norm(r["Jour"]) === norm(x.prog) && (r["Quoi"] || "").trim() && !/^petit-d/i.test(norm(r["Quoi"]))); return `<div class="tile apd"><span class="eyebrow">${c.during && c.i === i ? "Aujourd’hui · " : ""}${esc(x.jour)} ${x.num} février</span><h3>${esc(x.titre)}</h3>${rows.length ? `<ul class="apl">${rows.map(r => `<li><b>${esc(r["Heure"])}</b><span>${esc(r["Quoi"])}</span></li>`).join("")}</ul>` : `<p class="small muted">${esc(x.bref)}</p>`}${open ? `<a class="chev" href="#jours/${x.id}">Voir le détail →</a>` : `<a class="chev" href="#charte">Le détail, après la charte →</a>`}</div>`; }).join("");
+    $("#apercu").innerHTML = DAYS.map((x, i) => { const tf = (TEMPS[x.id] || []).map((t, n) => tx(x.id + ".temps fort " + (n + 1), t)).filter(t => t && t !== "-"); const now = c.during && c.i === i; return `<a class="dc" href="${open ? "#jours/" + x.id : "#charte"}"><div class="dc-ph" style="background-image:url('${x.photo}')"><span class="dc-day"><small>${esc(x.jour.slice(0, 3))}.</small><b>${x.num}</b></span><span class="dc-n ${now ? "now" : ""}">${now ? "Aujourd’hui" : "Jour " + (i + 1)}</span><div class="dc-cap"><small>${esc(x.jour)} ${x.num} février</small><h3>${esc(x.titre)}</h3></div></div><div class="dc-body"><p class="dc-lede">${esc(fill(x.lede, D.parents || "Pope et Tiwa"))}</p>${tf.length ? `<ul class="dc-tf">${tf.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}<span class="chev">${open ? "Voir la journée →" : "Le détail, après la charte →"}</span></div></a>`; }).join("");
     renderEngTile();
     renderVote();
   }
