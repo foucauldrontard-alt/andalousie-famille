@@ -95,6 +95,10 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;letter-spacin
 .snd span{font-size:13px;font-weight:700;border-radius:999px;padding:4px 11px}
 .snd .y{background:var(--olive-soft);color:var(--olive)}
 .snd .n{background:var(--terra-soft);color:#8d3d1f}
+.snd.wd{flex-wrap:wrap;gap:6px}
+.snd .m{background:#f3e3b5;color:#7a5a12}
+.snd s{opacity:.75}
+.az-by{font-size:11.5px;color:var(--muted);margin-top:10px}
 .lx-sheet .heard small{font-style:normal;font-family:var(--sans);font-size:12.5px;color:var(--muted)}
 .lx-sheet.good .bub{color:var(--olive);animation:bub 1.7s infinite}
 .lx-sheet.bad .bub{color:#8d3d1f;animation:bub 1.6s infinite}
@@ -1290,7 +1294,93 @@ section[hidden]{display:none}
     if (mx < 0.01) return null;
     try { const r = accAnalyze(x, R.sr); return r.speech > 0.2 ? r : null; } catch (e) { return null; }
   }
+  // Notation par Microsoft Azure (évaluation de prononciation) : jeton de 10 min donné par le script « Jeton Azure », SDK chargé à la demande.
+  // Si Azure ne répond pas, on retombe sur le détecteur maison ci-dessous.
+  const AZ = { sdk: null, tok: null, at: 0, fail: 0 };
+  const AZ_SDK = "https://cdn.jsdelivr.net/npm/microsoft-cognitiveservices-speech-sdk@1.53.0/distrib/browser/microsoft.cognitiveservices.speech.sdk.bundle-min.js";
+  function azLoad() {
+    if (!D.azure || AZ.fail > 2) return Promise.resolve(false);
+    const sdk = AZ.sdk || (AZ.sdk = new Promise((ok, ko) => {
+      if (window.SpeechSDK) return ok(window.SpeechSDK);
+      const sc = document.createElement("script"); sc.src = AZ_SDK; sc.async = true;
+      sc.onload = () => window.SpeechSDK ? ok(window.SpeechSDK) : ko(new Error("sdk")); sc.onerror = () => ko(new Error("sdk"));
+      document.head.appendChild(sc);
+    }).catch(e => { AZ.sdk = null; throw e; }));
+    const tok = AZ.tok && Date.now() - AZ.at < 8 * 60e3 ? Promise.resolve(AZ.tok)
+      : fetch(D.azure + (D.azure.includes("?") ? "&" : "?") + "k=" + encodeURIComponent(KEY || "")).then(r => r.json()).then(j => { if (!j || !j.token) throw new Error("jeton"); AZ.tok = j; AZ.at = Date.now(); return j; });
+    return Promise.all([sdk, tok]).then(() => true).catch(() => { AZ.fail++; return false; });
+  }
+  const azRef = es => String(es).split("/")[0].replace(/…/g, "").replace(/\s+/g, " ").trim();
   function prOpen(i) {
+    if (!D.azure || AZ.fail > 2 || !navigator.mediaDevices) return prOpenLocal(i);
+    const [es, fr] = lexFlat[i], box = $("#lx-pr"), sh = $("#lx-sheet");
+    let gone = false;
+    box.hidden = false; box.onclick = e => { if (e.target === box) { gone = true; box.hidden = true; } };
+    sh.className = "lx-sheet";
+    sh.innerHTML = '<div class="eyebrow">À vous de le dire</div><div class="tg">' + esc(es) + '</div><div class="fr">' + esc(fr) + '</div><div class="heard">Un instant, je prépare l’oreille…</div>';
+    Promise.race([azLoad(), new Promise(r => setTimeout(() => r(false), 9000))]).then(ok => { if (gone || box.hidden) return; if (ok) prAzure(i); else prOpenLocal(i); });
+  }
+  function prAzure(i) {
+    const S = window.SpeechSDK, [es, fr] = lexFlat[i], ref = azRef(es), box = $("#lx-pr"), sh = $("#lx-sheet");
+    const head = '<div class="eyebrow">À vous de le dire</div><div class="tg">' + esc(es) + '</div><div class="fr">' + esc(fr) + '</div>' + (ref !== es ? '<div class="small muted">Dites : « ' + esc(ref) + ' »</div>' : '');
+    let reco = null, done = false;
+    const stop = () => { try { reco && reco.close(); } catch (e) {} reco = null; };
+    const close = () => { done = true; stop(); box.hidden = true; };
+    box.onclick = e => { if (e.target === box) close(); };
+    sh.className = "lx-sheet";
+    sh.innerHTML = head + '<div class="lx-listen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><div class="heard">Je vous écoute… dites-le en espagnol.<br><small>Chaque son est noté, r roulé et jota compris.</small></div><div class="row"><button type="button" class="btn ghost sm" id="pr-x">Annuler</button></div>';
+    $("#pr-x").onclick = close;
+    const wire = () => {
+      const a = $("#pr-again"), sy = $("#pr-say"), x = $("#pr-x"), nx = $("#pr-next");
+      if (nx) nx.onclick = () => lexFlat[i + 1] ? prOpen(i + 1) : close();
+      if (a) a.onclick = () => prOpen(i); if (sy) sy.onclick = () => say(es); if (x) x.onclick = close;
+    };
+    const nothing = msg => { sh.className = "lx-sheet"; sh.innerHTML = head + '<div class="heard">' + esc(msg) + '</div><div class="row"><button type="button" class="btn sm" id="pr-again">Réessayer</button><button type="button" class="btn ghost sm" id="pr-say">Écouter</button><button type="button" class="btn ghost sm" id="pr-x">Fermer</button></div>'; wire(); };
+    try {
+      const cfg = S.SpeechConfig.fromAuthorizationToken(AZ.tok.token, AZ.tok.region); cfg.speechRecognitionLanguage = "es-ES";
+      reco = new S.SpeechRecognizer(cfg, S.AudioConfig.fromDefaultMicrophoneInput());
+      const pa = new S.PronunciationAssessmentConfig(ref, S.PronunciationAssessmentGradingSystem.HundredMark, S.PronunciationAssessmentGranularity.Phoneme, true);
+      pa.applyTo(reco);
+    } catch (e) { stop(); AZ.fail++; return prOpenLocal(i); }
+    reco.recognizeOnceAsync(res => {
+      if (done || box.hidden) return stop();
+      let j = null; try { j = JSON.parse(res.properties.getProperty(S.PropertyId.SpeechServiceResponse_JsonResult)); } catch (e) {}
+      stop();
+      if (res.reason === S.ResultReason.Canceled) {
+        let why = ""; try { why = S.CancellationDetails.fromResult(res).errorDetails || ""; } catch (e) {}
+        if (/401|403|auth|token/i.test(why)) { AZ.tok = null; AZ.fail++; return prOpen(i); }
+        if (/microphone|permission|NotAllowed|getUserMedia/i.test(why)) return nothing("Le micro n’est pas accessible sur ce téléphone.");
+        AZ.fail++; return prOpenLocal(i);
+      }
+      const nb = j && j.NBest && j.NBest[0], P = nb && nb.PronunciationAssessment;
+      if (res.reason !== S.ResultReason.RecognizedSpeech || !P) return nothing("Je n’ai rien entendu.");
+      const acc = Math.round(P.AccuracyScore || 0), flu = Math.round(P.FluencyScore || 0), comp = Math.round(P.CompletenessScore || 0);
+      const words = (nb.Words || []).filter(w => w.PronunciationAssessment && w.PronunciationAssessment.ErrorType !== "Insertion");
+      const note = Math.round(acc * Math.min(1, comp / 100));
+      const ok = note >= 80, url = imgKey(ok ? "lexique.photo bien" : "lexique.photo mal");
+      const weak = words.filter(w => w.PronunciationAssessment.ErrorType !== "Omission" && (w.PronunciationAssessment.AccuracyScore || 0) < 70).map(w => norm(w.Word || ""));
+      const tips = comp < 80 ? ["Il manque des mots : écoutez d’abord, puis dites toute la phrase."] : [];
+      if (weak.some(w => /rr|^r|[nls]r/.test(w))) tips.push(TIP_RR);
+      if (weak.some(w => /j|g[ei]/.test(w))) tips.push(TIP_J);
+      if (!ok && !tips.length) tips.push((weak.length ? "Les mots en rouge sont à reprendre : écoutez et imitez la musique de la phrase." : "Presque ! Articulez un peu plus chaque syllabe."));
+      const chips = words.map(w => { const pa = w.PronunciationAssessment, sc = Math.round(pa.AccuracyScore || 0), om = pa.ErrorType === "Omission", cl = om || sc < 60 ? "n" : sc < 80 ? "m" : "y"; return '<span class="' + cl + '">' + (om ? '<s>' + esc(w.Word) + '</s>' : esc(w.Word) + ' ' + sc) + '</span>'; }).join("");
+      try { navigator.vibrate && navigator.vibrate(ok ? [40, 40, 40, 40, 120] : [220]); } catch (e) {}
+      sh.className = "lx-sheet " + (ok ? "good" : "bad");
+      const face = url ? '<img class="jface" src="' + url + '" alt="">' : (ok ? FACE_OK : FACE_KO);
+      const bubs = (ok ? ["¡Olé!", "¡Muy bien!", "bravo"] : ["Aïe !", "ouille", "hein ?"]).map((b, n) => '<span class="bub b' + (n + 1) + '">' + b + '</span>').join("");
+      sh.innerHTML = head + '<div class="ph-head">' + face + (ok ? "" : '<span class="hand l">' + HAND + '</span><span class="hand r">' + HAND + '</span>') + bubs + '</div>'
+        + '<b class="vt">' + esc(tx(ok ? "lexique.bien" : "lexique.mal", ok ? "¡Muy bien!" : "Aïe…")) + '</b><div class="small muted">' + esc(tx(ok ? "lexique.bien sous-titre" : "lexique.mal sous-titre", ok ? "Noé est content." : "Céline se bouche les oreilles.")) + '</div>'
+        + '<div class="acc"><span>Accent</span><div class="bar"><i style="--w:' + note + '%"></i></div><b>' + note + '/100</b></div>'
+        + (chips ? '<div class="snd wd">' + chips + '</div>' : '')
+        + tips.map(t => '<div class="tip">' + esc(t) + '</div>').join("")
+        + (nb.Display ? '<div class="heard">J’ai entendu : « ' + esc(nb.Display) + ' »</div>' : '')
+        + '<div class="row">' + (ok ? '<button type="button" class="btn sm" id="pr-next">' + (lexFlat[i + 1] ? "Mot suivant" : "Terminer") + '</button><button type="button" class="btn ghost sm" id="pr-again">Encore</button>' : '<button type="button" class="btn sm" id="pr-again">Réessayer</button><button type="button" class="btn ghost sm" id="pr-say">Écouter d’abord</button><button type="button" class="btn ghost sm" id="pr-x">Fermer</button>') + '</div>'
+        + '<div class="az-by">Note calculée son par son par Microsoft Azure.</div>';
+      wire();
+      if (D.vote) { try { fetch(D.vote, { method: "POST", mode: "no-cors", body: new URLSearchParams({ k: KEY, qui: qui || "?", type: "avis", choix: "PRON", options: "", texte: [es, "note " + note, "azure acc " + acc + " flu " + flu + " comp " + comp, nb.Display || ""].join(" | ").slice(0, 300) }) }).catch(() => {}); } catch (e) {} }
+    }, () => { stop(); if (done || box.hidden) return; AZ.fail++; prOpenLocal(i); });
+  }
+  function prOpenLocal(i) {
     const [es, fr] = lexFlat[i], box = $("#lx-pr"), sh = $("#lx-sheet");
     const head = '<div class="eyebrow">À vous de le dire</div><div class="tg">' + esc(es) + '</div><div class="fr">' + esc(fr) + '</div>';
     const needRR = NEED_RR(es), needJ = NEED_J(es), needs = needRR || needJ;
@@ -1348,7 +1438,8 @@ section[hidden]{display:none}
   }
   function renderLex() {
     if (lexDone) return; lexDone = true;
-    const canSay = !!window.speechSynthesis, canHear = !!(window.SpeechRecognition || window.webkitSpeechRecognition); let i = 0;
+    const canSay = !!window.speechSynthesis, canHear = !!(window.SpeechRecognition || window.webkitSpeechRecognition || (D.azure && navigator.mediaDevices)); let i = 0;
+    if (D.azure) setTimeout(azLoad, 1500);
     $("#lx-cats").innerHTML = LEXIQUE.map(([cat], n) => `<a href="#lexique" data-cat="${n}">${esc(cat)}</a>`).join("");
     $("#lx-body").innerHTML = LEXIQUE.map(([cat, items], n) => `<div class="lx-cat" id="lx-cat-${n}"><div class="sec"><h2>${esc(cat)}</h2><span class="ornament"></span></div><div class="tile" style="padding:4px 16px"><ul class="lx-list">${items.map(([es, fr]) => `<li data-k="${esc(norm(es + " " + fr))}"><div class="t"><b>${esc(es)}</b><span>${esc(fr)}</span></div><span class="lx-btns">${canSay ? `<button type="button" class="lx-say" data-i="${i}" aria-label="Écouter">${SAY_SVG}</button>` : ""}${canHear ? `<button type="button" class="lx-say lx-mic" data-p="${i}" aria-label="M’entraîner à le dire"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>` : ""}</span>${(i++, "")}</li>`).join("")}</ul></div></div>`).join("") + '<p class="lx-none" id="lx-none" hidden>Aucun mot trouvé.</p>';
     lexFlat = LEXIQUE.flatMap(([, items]) => items);
@@ -1394,7 +1485,7 @@ section[hidden]{display:none}
     const eng = (votes || []).filter(r => /^CHAR/.test(kindOf(r)) && String(r["Qui"] || "").trim() && tsOf(r["Date"]) >= since)
       .map(r => ({ qui: String(r["Qui"]).trim(), le: r["Date"] || "" }));
     mine = mine.filter(m => tsOf(m.le) >= since); store.set(MINE, mine);
-    D = { since, parents: I.parents || D.parents || "Pope et Tiwa", vote: I.vote || D.vote || "", part: part || D.part || [], prog: prog || D.prog || [], eng: votes ? eng : (D.eng || []), adv: votes ? adv : (D.adv || []), textes: carnet ? Object.fromEntries(carnet.map(r => { const kc = Object.keys(r).find(c => /^Clé/.test(c)) || "Clé"; return [String(r[kc] || "").trim(), String(r["Texte"] || "")]; }).filter(([k]) => k)) : (D.textes || {}) };
+    D = { since, parents: I.parents || D.parents || "Pope et Tiwa", vote: I.vote || D.vote || "", azure: I.azure || D.azure || "", part: part || D.part || [], prog: prog || D.prog || [], eng: votes ? eng : (D.eng || []), adv: votes ? adv : (D.adv || []), textes: carnet ? Object.fromEntries(carnet.map(r => { const kc = Object.keys(r).find(c => /^Clé/.test(c)) || "Clé"; return [String(r[kc] || "").trim(), String(r["Texte"] || "")]; }).filter(([k]) => k)) : (D.textes || {}) };
     store.set(CACHE, D);
     renderAll(); resend();
     if (!isOpen() && !$("#v-jours").hidden) route();
