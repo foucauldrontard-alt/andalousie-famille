@@ -1383,13 +1383,15 @@ section[hidden]{display:none}
     fetch(D.vote, { method: "POST", mode: "no-cors", body: new URLSearchParams({ k: KEY, qui, type: "avis", choix: "ADUL", options: code, texte: code + " · " + label }) }).then(() => toast("Vote enregistré. Merci !"), () => toast("Pas de réseau : vote gardé sur ce téléphone."));
   }
   function renderAll() { applyTexts(); renderHome(); renderCharte(); postTexts(); if (!$("#v-jours").hidden) renderDay(dayId); }
+  // la colonne Choix peut être lue comme un nombre par Google Sheets (anciens votes 1, 2, 3…) : on reconnaît alors la ligne à son texte
+  const kindOf = r => { const k = String(r["Choix"] || "").trim().toUpperCase(); if (k) return k; const t = String(r["Texte"] || "").trim(); if (/^Je m’engage \(charte du carnet\)/.test(t)) return "CHAR"; if (/^(DINER|DEGUST|LES2) · /.test(t)) return "ADUL"; if (/ \| note \d+ \| /.test(t)) return "PRON"; return ""; };
   async function load(quiet) {
     const [infos, part, prog, votes, carnet] = await Promise.all([opt("Infos"), opt("Participants (fichier de Noé)"), opt("Programme"), opt("Votes"), opt("Carnet")]);
     if (!infos && !part && !prog) { if (!quiet) toast("Hors connexion : le carnet s’affiche avec les dernières données."); return; }
     const I = {}; (infos || []).forEach(r => { const k = String(r["Clé"] || "").trim(); if (k) I[k] = String(r["Valeur"] || "").trim(); });
     const since = infos ? tsOf(I.charte_depuis) : ((D && D.since) || 0);
-    const adv = (votes || []).filter(r => /^ADUL/.test(String(r["Choix"] || "").trim().toUpperCase()) && String(r["Qui"] || "").trim()).map(r => ({ qui: String(r["Qui"]).trim(), opt: (String(r["Options"] || "").trim() || String(r["Texte"] || "").split(" · ")[0]).trim().toUpperCase(), le: r["Date"] || "" }));
-    const eng = (votes || []).filter(r => /^CHAR/.test(String(r["Choix"] || "").trim().toUpperCase()) && String(r["Qui"] || "").trim() && tsOf(r["Date"]) >= since)
+    const adv = (votes || []).filter(r => /^ADUL/.test(kindOf(r)) && String(r["Qui"] || "").trim()).map(r => ({ qui: String(r["Qui"]).trim(), opt: (((String(r["Texte"] || "").match(/^(DINER|DEGUST|LES2) · /) || [])[1]) || String(r["Options"] || "").trim()).toUpperCase(), le: r["Date"] || "" }));
+    const eng = (votes || []).filter(r => /^CHAR/.test(kindOf(r)) && String(r["Qui"] || "").trim() && tsOf(r["Date"]) >= since)
       .map(r => ({ qui: String(r["Qui"]).trim(), le: r["Date"] || "" }));
     mine = mine.filter(m => tsOf(m.le) >= since); store.set(MINE, mine);
     D = { since, parents: I.parents || D.parents || "Pope et Tiwa", vote: I.vote || D.vote || "", part: part || D.part || [], prog: prog || D.prog || [], eng: votes ? eng : (D.eng || []), adv: votes ? adv : (D.adv || []), textes: carnet ? Object.fromEntries(carnet.map(r => { const kc = Object.keys(r).find(c => /^Clé/.test(c)) || "Clé"; return [String(r[kc] || "").trim(), String(r["Texte"] || "")]; }).filter(([k]) => k)) : (D.textes || {}) };
