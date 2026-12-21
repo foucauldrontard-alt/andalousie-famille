@@ -752,7 +752,7 @@ section[hidden]{display:none}
       <div class="jtype" id="jtype" hidden><textarea id="jtext" maxlength="500" placeholder="Votre blague…"></textarea><button type="button" class="btn sm" id="jok">Soumettre au jury</button></div></div>`;
   }
   function jokeVerdict() {
-    const ok = joke.ok, url = okUrl(tx(ok ? "blague.photo marrante" : "blague.photo pas marrante", ""), "");
+    const ok = joke.ok, raw = tx(ok ? "blague.photo marrante" : "blague.photo pas marrante", ""), url = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(raw) ? raw : okUrl(raw, "");
     return `<div class="joke verdict ${ok ? "ok" : "ko"}">${url ? `<img class="jface" src="${url}" alt="">` : (ok ? FACE_OK : FACE_KO)}<b class="vt">${esc(tx(ok ? "blague.marrante" : "blague.pas marrante", ok ? "Elle est bonne !" : "Pas marrante."))}</b><div class="small muted">${esc(tx(ok ? "blague.marrante sous-titre" : "blague.pas marrante sous-titre", ok ? "Sophie est morte de rire." : "Noé n’est pas content."))}</div><p class="jq">« ${esc(joke.t)} »</p><button type="button" class="btn ghost sm" id="jagain">${ok ? "J’en ai une autre" : "Une autre, vite"}</button><p class="next">${ok ? "Le jury vous laisse passer : engagez-vous ci-dessous." : "Le jury vous laisse quand même passer : engagez-vous ci-dessous."}</p></div>`;
   }
   function judge(t) {
