@@ -42,6 +42,50 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;letter-spacin
 .tile h3{font-size:19px;margin-bottom:6px}
 .sec{margin:26px 0 8px;display:flex;align-items:baseline;gap:10px}
 .sec h2{font-size:22px}
+.lx-rules{font-size:14.5px;line-height:1.5}
+.lx-rules li{margin:4px 0 4px 18px}
+.lx-search{width:100%;border:1px solid var(--line);border-radius:999px;padding:11px 16px;font:16px var(--sans);background:#fff;margin:6px 0 4px}
+.lx-cats{display:flex;gap:8px;overflow-x:auto;padding:6px 0 4px;scrollbar-width:none}
+.lx-cats a{flex:none;text-decoration:none;font-size:13px;font-weight:600;color:var(--terra);background:var(--terra-soft);border-radius:999px;padding:6px 12px}
+.lx-list{list-style:none}
+.lx-list li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.lx-list li:last-child{border-bottom:0}
+.lx-list .t{flex:1;min-width:0}
+.lx-list .t b{display:block;font-family:var(--serif);font-size:18px;font-weight:600;line-height:1.25}
+.lx-list .t span{font-size:14px;color:var(--muted)}
+.lx-say{flex:none;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--terra);color:var(--terra);background:transparent;display:flex;align-items:center;justify-content:center}
+.lx-say svg{width:18px;height:18px}
+.lx-say.on{background:var(--terra);color:#fff}
+.lx-none{text-align:center;color:var(--muted);padding:20px 0}
+.lx-btns{display:flex;gap:8px;flex:none}
+.lx-mic{border-color:var(--olive);color:var(--olive)}
+.lx-pr{position:fixed;inset:0;z-index:40;background:rgba(30,20,12,.55);display:flex;align-items:flex-end;justify-content:center;animation:fade .2s}
+.lx-pr[hidden]{display:none}
+.lx-sheet{background:var(--card);width:100%;max-width:560px;border-radius:26px 26px 0 0;padding:22px 20px calc(24px + var(--safe-b));text-align:center;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+.lx-sheet .tg{font-family:var(--serif);font-size:30px;font-weight:600;line-height:1.15;margin-top:6px}
+.lx-sheet .fr{color:var(--muted);font-size:15px;margin-top:4px}
+.lx-sheet .heard{font-family:var(--serif);font-style:italic;color:#5b4c40;margin-top:8px;min-height:24px}
+.lx-sheet .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.lx-sheet .vt{display:block;font-family:var(--serif);font-size:30px;font-weight:600;margin-top:4px}
+.lx-sheet.good .vt{color:var(--olive)}
+.lx-sheet.bad .vt{color:#8d3d1f}
+.lx-listen{margin:18px auto 4px;width:112px;height:112px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8a9a52,var(--olive) 60%,#3f4a22);color:#fff;display:flex;align-items:center;justify-content:center;animation:lxp 1.2s infinite}
+.lx-listen svg{width:40px;height:40px}
+@keyframes lxp{0%{box-shadow:0 0 0 0 rgba(95,110,53,.55)}70%{box-shadow:0 0 0 22px rgba(95,110,53,0)}100%{box-shadow:0 0 0 0 rgba(95,110,53,0)}}
+.ph-head{position:relative;width:200px;margin:8px auto 4px;height:170px}
+.ph-head .jface{position:absolute;left:22px;top:6px;margin:0;transform-origin:50% 92%}
+.lx-sheet.good .jface{animation:pop .5s cubic-bezier(.2,1.6,.4,1),lol 1.7s .5s infinite}
+.lx-sheet.bad .jface{animation:pop .5s cubic-bezier(.2,1.6,.4,1),wince 1.6s .9s infinite}
+@keyframes wince{0%,100%{transform:none}20%{transform:scale(.96,1.04) rotate(-4deg)}40%{transform:rotate(5deg)}60%{transform:scale(1.04,.96) rotate(-3deg)}80%{transform:rotate(2deg)}}
+.hand{position:absolute;top:50px;width:62px;height:76px;z-index:2}
+.hand.l{left:-8px;animation:handl .55s .35s cubic-bezier(.2,1.5,.4,1) both,pressl 1.6s .9s infinite}
+.hand.r{right:-8px;animation:handr .55s .35s cubic-bezier(.2,1.5,.4,1) both,pressr 1.6s .9s infinite}
+@keyframes handl{from{transform:translateX(-70px) rotate(-30deg);opacity:0}to{transform:translateX(26px) rotate(8deg);opacity:1}}
+@keyframes handr{from{transform:translateX(70px) rotate(30deg) scaleX(-1);opacity:0}to{transform:translateX(-26px) rotate(-8deg) scaleX(-1);opacity:1}}
+@keyframes pressl{0%,100%{transform:translateX(26px) rotate(8deg)}50%{transform:translateX(30px) rotate(4deg)}}
+@keyframes pressr{0%,100%{transform:translateX(-26px) rotate(-8deg) scaleX(-1)}50%{transform:translateX(-30px) rotate(-4deg) scaleX(-1)}}
+.lx-sheet.good .bub{color:var(--olive);animation:bub 1.7s infinite}
+.lx-sheet.bad .bub{color:#8d3d1f;animation:bub 1.6s infinite}
 .sec .ornament{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
 .hero{position:relative;padding:calc(26px + env(safe-area-inset-top,0px)) 0 22px;overflow:hidden}
 .hero h1{font-size:34px;margin:6px 0 8px}
@@ -178,6 +222,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;letter-spacin
 nav.tabs button.lock{opacity:.4}
 .vote-fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + var(--safe-b));z-index:19;background:var(--olive);color:#fff;border:0;border-radius:999px;padding:11px 18px 11px 14px;font:600 14.5px var(--sans);box-shadow:0 10px 24px -10px rgba(40,50,20,.75);display:flex;align-items:center;gap:9px;white-space:nowrap;animation:fabin .45s cubic-bezier(.2,1.4,.4,1)}
 .vote-fab[hidden]{display:none}
+.lx-list li[hidden],.lx-cat[hidden],.lx-rules[hidden],.lx-cats[hidden],.lx-none[hidden]{display:none}
 .vote-fab .vf-dot{width:9px;height:9px;border-radius:50%;background:#F5E8C8;animation:vfp 1.4s infinite}
 @keyframes vfp{0%{box-shadow:0 0 0 0 rgba(245,232,200,.8)}70%{box-shadow:0 0 0 9px rgba(245,232,200,0)}100%{box-shadow:0 0 0 0 rgba(245,232,200,0)}}
 @keyframes fabin{from{opacity:0;transform:translateX(-50%) translateY(16px)}to{opacity:1;transform:translateX(-50%)}}
@@ -310,6 +355,21 @@ section[hidden]{display:none}
     <div class="wrap" id="day"></div>
   </section>
 
+  <!-- LEXIQUE -->
+  <section id="v-lexique" hidden>
+    <div class="wrap">
+      <header class="charte-head">
+        <div class="eyebrow">Petit lexique</div>
+        <h1>Hablamos español</h1>
+        <p class="small muted" style="margin-top:6px">Une centaine de mots et de phrases pour saluer, commander, se repérer et remercier. Touchez le haut-parleur pour entendre la prononciation, puis le micro pour vous entraîner : si c’est bien dit, Noé est content ; sinon, Céline se bouche les oreilles.</p>
+      </header>
+      <input class="lx-search" id="lx-q" type="search" placeholder="Chercher un mot, en français ou en espagnol" autocomplete="off">
+      <div class="lx-cats" id="lx-cats"></div>
+      <div class="tile lx-rules" id="lx-rules"><b style="font-family:var(--serif);font-size:17px">Prononcer en cinq règles</b><ul style="margin-top:6px"><li><b>j</b>, et <b>g</b> devant e ou i : un « r » raclé au fond de la gorge (<i>jamón</i>, <i>gente</i>).</li><li><b>z</b>, et <b>c</b> devant e ou i : la langue entre les dents ; en Andalousie on dit souvent « s » (<i>gracias</i>).</li><li><b>ll</b> et <b>y</b> se disent « y » ; <b>ñ</b> se dit « gn » (<i>llave</i>, <i>mañana</i>).</li><li><b>u</b> se dit « ou », <b>e</b> se dit « é », et <b>v</b> se dit presque « b » (<i>vino</i>).</li><li>On appuie sur l’avant-dernière syllabe, sauf s’il y a un accent écrit (<i>mesa</i>, mais <i>adiós</i>).</li></ul></div>
+      <div id="lx-body"></div>
+    </div>
+  </section>
+
   <!-- CHARTE -->
   <section id="v-charte" hidden>
     <div class="wrap">
@@ -349,9 +409,11 @@ section[hidden]{display:none}
 <nav class="tabs"><div class="in">
   <button type="button" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V8l8-4 8 4v11"/><path d="M9 19v-5a3 3 0 0 1 6 0v5"/></svg>Programme</button>
   <button type="button" data-v="jours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Jour par jour</button>
+  <button type="button" data-v="lexique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>Lexique</button>
   <button type="button" data-v="charte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Charte<i class="dot" id="nav-dot" hidden></i></button>
 </div></nav>
 <button type="button" class="vote-fab" id="vote-fab" hidden><span class="vf-dot"></span>Voter pour l’option entre grands</button>
+<div class="lx-pr" id="lx-pr" hidden><div class="lx-sheet" id="lx-sheet"></div></div>
 <div class="toast" id="toast"></div>
 </div>
 
@@ -401,6 +463,66 @@ section[hidden]{display:none}
     ven: ["À pied jusqu’à Benalauría", "Chemin de croix à Gaucín", "Dîner de fête"],
     sam: ["Dernier petit-déjeuner ensemble", "Au revoir à la Serranía"]
   };
+  const LEXIQUE = [
+    ["Les indispensables", [
+      ["Hola", "Bonjour, salut"], ["Buenos días", "Bonjour (le matin)"], ["Buenas tardes", "Bonjour (l’après-midi)"], ["Buenas noches", "Bonsoir, bonne nuit"],
+      ["Adiós", "Au revoir"], ["Hasta luego", "À plus tard"], ["Hasta mañana", "À demain"], ["Por favor", "S’il vous plaît"], ["Gracias", "Merci"],
+      ["Muchas gracias", "Merci beaucoup"], ["De nada", "De rien"], ["Perdón", "Pardon"], ["Lo siento", "Je suis désolé(e)"], ["Sí / No", "Oui / Non"],
+      ["Vale", "D’accord"], ["¿Qué tal?", "Comment ça va ?"], ["Muy bien, ¿y usted?", "Très bien, et vous ?"], ["Encantado / Encantada", "Enchanté / Enchantée"],
+      ["Me llamo…", "Je m’appelle…"], ["No hablo español", "Je ne parle pas espagnol"], ["¿Habla francés?", "Vous parlez français ?"],
+      ["No entiendo", "Je ne comprends pas"], ["Más despacio, por favor", "Plus lentement, s’il vous plaît"]
+    ]],
+    ["À table", [
+      ["La mesa", "La table"], ["La carta", "Le menu"], ["¿Qué nos recomienda?", "Que nous conseillez-vous ?"], ["El desayuno", "Le petit-déjeuner"],
+      ["La comida", "Le déjeuner"], ["La cena", "Le dîner"], ["Agua del grifo", "De l’eau du robinet"], ["Una botella de agua", "Une bouteille d’eau"],
+      ["Vino tinto / vino blanco", "Vin rouge / vin blanc"], ["Una caña", "Un demi (de bière)"], ["Un café con leche", "Un café au lait"], ["El pan", "Le pain"],
+      ["Aceite de oliva", "Huile d’olive"], ["Jamón ibérico", "Jambon ibérique"], ["Queso", "Fromage"], ["Pescado / carne", "Poisson / viande"],
+      ["Una tapa", "Une petite assiette à partager"], ["Para compartir", "À partager"], ["¡Buen provecho!", "Bon appétit !"], ["¡Qué rico!", "C’est délicieux !"],
+      ["La cuenta, por favor", "L’addition, s’il vous plaît"]
+    ]],
+    ["Avec les enfants", [
+      ["Los niños", "Les enfants"], ["El bebé", "Le bébé"], ["¿Dónde están los baños?", "Où sont les toilettes ?"], ["Una trona", "Une chaise haute"],
+      ["El carrito", "La poussette"], ["El pañal", "La couche"], ["¡Cuidado!", "Attention !"], ["¡Ven aquí!", "Viens ici !"], ["¡Vamos!", "On y va !"],
+      ["¿Cómo te llamas?", "Comment tu t’appelles ?"], ["¿Cuántos años tienes?", "Quel âge as-tu ?"], ["Tengo cinco años", "J’ai cinq ans"],
+      ["¿Jugamos?", "On joue ?"], ["Un helado", "Une glace"], ["Tengo hambre", "J’ai faim"], ["Tengo sed", "J’ai soif"], ["Tengo sueño", "J’ai sommeil"]
+    ]],
+    ["En route", [
+      ["¿Dónde está…?", "Où est… ?"], ["A la derecha", "À droite"], ["A la izquierda", "À gauche"], ["Todo recto", "Tout droit"], ["Cerca / lejos", "Près / loin"],
+      ["La gasolinera", "La station-service"], ["El aparcamiento", "Le parking"], ["La carretera", "La route"], ["El pueblo", "Le village"],
+      ["La iglesia", "L’église"], ["El castillo", "Le château"], ["El puente", "Le pont"], ["El mirador", "Le belvédère"], ["El sendero", "Le sentier"],
+      ["¿Cuánto se tarda?", "Il faut combien de temps ?"]
+    ]],
+    ["Au village", [
+      ["¿Cuánto cuesta?", "Combien ça coûte ?"], ["¿Tiene…?", "Avez-vous… ?"], ["Quisiera…", "Je voudrais…"], ["La panadería", "La boulangerie"],
+      ["La farmacia", "La pharmacie"], ["El mercado", "Le marché"], ["Abierto / cerrado", "Ouvert / fermé"], ["¿Puedo pagar con tarjeta?", "Je peux payer par carte ?"],
+      ["Una bolsa", "Un sac"], ["Nada más, gracias", "Ce sera tout, merci"]
+    ]],
+    ["À la finca", [
+      ["La habitación", "La chambre"], ["La llave", "La clé"], ["La toalla", "La serviette"], ["No funciona", "Ça ne marche pas"],
+      ["Hace frío / hace calor", "Il fait froid / il fait chaud"], ["La chimenea", "La cheminée"], ["¿A qué hora es la cena?", "À quelle heure est le dîner ?"]
+    ]],
+    ["Dire merci", [
+      ["Gracias por todo", "Merci pour tout"], ["Es precioso", "C’est magnifique"], ["Ha sido un placer", "Ce fut un plaisir"], ["Son muy amables", "Vous êtes très aimables"],
+      ["¡Volveremos!", "Nous reviendrons !"], ["Os queremos mucho", "On vous aime beaucoup"], ["¡Por los abuelos!", "Aux grands-parents !"], ["¡Salud!", "Santé !"]
+    ]],
+    ["À l’église", [
+      ["La misa", "La messe"], ["¿A qué hora es la misa?", "À quelle heure est la messe ?"], ["El Vía Crucis", "Le chemin de croix"], ["La ermita", "La chapelle, l’ermitage"],
+      ["La Cuaresma", "Le Carême"], ["El Señor esté con vosotros", "Le Seigneur soit avec vous"], ["Y con tu espíritu", "Et avec votre esprit"], ["Amén", "Amen"]
+    ]],
+    ["Nombres et moments", [
+      ["Uno, dos, tres", "Un, deux, trois"], ["Cuatro, cinco, seis", "Quatre, cinq, six"], ["Siete, ocho, nueve, diez", "Sept, huit, neuf, dix"],
+      ["Veinte / treinta", "Vingt / trente"], ["¿Qué hora es?", "Quelle heure est-il ?"], ["Hoy / mañana / ayer", "Aujourd’hui / demain / hier"],
+      ["Por la mañana", "Le matin"], ["Por la tarde", "L’après-midi"], ["Por la noche", "Le soir"]
+    ]],
+    ["En cas de besoin", [
+      ["¡Ayuda!", "À l’aide !"], ["Llame al 112", "Appelez le 112"], ["Necesito un médico", "J’ai besoin d’un médecin"], ["Me he perdido", "Je me suis perdu(e)"],
+      ["¿Dónde está el hospital?", "Où est l’hôpital ?"]
+    ]],
+    ["Un peu d’andalou", [
+      ["¡Ojú!", "Oh là là ! (surprise, fatigue)"], ["¡Illo! / ¡Quillo!", "Hé, mon gars ! (de chiquillo)"], ["Chiquillo / chiquilla", "Gamin / gamine"],
+      ["¡Qué arte!", "Quel talent ! Trop fort !"], ["Miarma", "Mon cœur (de mi alma, à Séville)"], ["¡Olé!", "Bravo ! (au flamenco)"]
+    ]]
+  ];
   const DAYS = [
     {
       id: "mar", date: "2027-02-23", jour: "Mardi", num: 23, prog: "Mardi 23 février",
@@ -635,7 +757,7 @@ section[hidden]{display:none}
     if (t < dOf(DAYS[0].date).getTime()) return { i: 0, during: false, before: true };
     return { i: DAYS.length - 1, during: false, after: true };
   }
-  const VIEWS = ["home", "jours", "charte"];
+  const VIEWS = ["home", "jours", "lexique", "charte"];
   const isOpen = () => mine.length > 0 || !!(qui && engaged()[norm(qui)]);
   function refreshLock() { const o = isOpen(); document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("lock", !o && b.dataset.v === "jours")); $("#gate-banner").hidden = o; const ct = $("#cta-detail"); if (ct) ct.hidden = o; }
   function show(v, sub) {
@@ -644,6 +766,7 @@ section[hidden]{display:none}
     VIEWS.forEach(x => { const el = $("#v-" + x); el.hidden = x !== v; if (x === v) { el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); } });
     document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
     if (v === "jours") renderDay(sub || dayId || DAYS[currentDay().i].id);
+    if (v === "lexique") renderLex();
     window.scrollTo(0, 0);
   }
   function route() {
@@ -932,6 +1055,78 @@ section[hidden]{display:none}
   let myVotes = store.get(VOTE_KEY, {});
   const VOPTS = [["DINER", "Un dîner au restaurant à Ronda", "Un dîner entre adultes au restaurant à Ronda, pendant que les enfants sont gardés à la finca.", "≈ 300 € par couple avec enfants (garde comprise) · ≈ 105 € pour un adulte seul"], ["DEGUST", "Une activité le jeudi après-midi", "Un moment entre nous, par exemple une dégustation, pendant que les enfants sont gardés et animés par des professionnelles certifiées.", "≈ 240 € par couple avec enfants (garde comprise) · ≈ 80 € pour un adulte seul"], ["LES2", "Les deux", "Le dîner au restaurant à Ronda et l’activité du jeudi après-midi.", "≈ 540 € par couple avec enfants (garde comprise) · ≈ 185 € pour un adulte seul"]];
   function voteMap() { const m = {}; (D.adv || []).forEach(v => { m[norm(v.qui)] = v; }); Object.entries(myVotes).forEach(([k, v]) => { m[k] = v; }); return m; }
+  let lexDone = false;
+  const SAY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+  function say(t, btn) {
+    try {
+      const S = window.speechSynthesis; if (!S) return;
+      S.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/\s*\/\s*/g, ", ").replace(/…/g, ""));
+      u.lang = "es-ES"; u.rate = 0.85; const v = S.getVoices().find(x => /^es[-_]ES/i.test(x.lang)) || S.getVoices().find(x => /^es/i.test(x.lang)); if (v) u.voice = v;
+      document.querySelectorAll(".lx-say.on").forEach(b => b.classList.remove("on")); if (btn) { btn.classList.add("on"); u.onend = u.onerror = () => btn.classList.remove("on"); }
+      S.speak(u);
+    } catch (e) {}
+  }
+  const HAND = '<svg viewBox="0 0 62 76"><path d="M18 74c-8-4-14-14-14-26V30c0-4 6-5 7 0v10V14c0-5 7-5 7 0v22V8c0-5 8-5 8 0v28V12c0-5 7-5 7 0v26l4-6c3-5 9-2 7 3l-8 18c-4 10-8 19-18 21z" fill="#F1C9A2" stroke="#b5835c" stroke-width="2.2" stroke-linejoin="round"/></svg>';
+  const NUMW = { 0: "cero", 1: "uno", 2: "dos", 3: "tres", 4: "cuatro", 5: "cinco", 6: "seis", 7: "siete", 8: "ocho", 9: "nueve", 10: "diez", 20: "veinte", 30: "treinta" };
+  const pnorm = t => norm(String(t).replace(/\d+/g, d => NUMW[d] || d)).replace(/[¿¡?!.,;:…()"«»'’-]/g, " ").replace(/\s+/g, " ").trim();
+  function lev(a, b) { const m = a.length, n = b.length; if (!m) return n; if (!n) return m; let p = Array.from({ length: n + 1 }, (_, j) => j); for (let i = 1; i <= m; i++) { const q = [i]; for (let j = 1; j <= n; j++) q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } return p[n]; }
+  function pscore(target, heard) {
+    const vs = [target].concat(target.includes("/") ? target.split("/") : []).map(pnorm).filter(Boolean), open = /…/.test(target);
+    let best = 0;
+    heard.map(pnorm).filter(Boolean).forEach(h => vs.forEach(v => { if (open && h.startsWith(v)) best = 1; const r = 1 - lev(v, h) / Math.max(v.length, h.length); if (r > best) best = r; }));
+    return best;
+  }
+  const imgKey = (k, def) => { const raw = tx(k, ""); return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(raw) ? raw : okUrl(raw, def || ""); };
+  let lexFlat = [], prRec = null;
+  function prOpen(i) {
+    const [es, fr] = lexFlat[i], box = $("#lx-pr"), sh = $("#lx-sheet");
+    const head = '<div class="eyebrow">À vous de le dire</div><div class="tg">' + esc(es) + '</div><div class="fr">' + esc(fr) + '</div>';
+    const close = () => { try { prRec && prRec.abort(); } catch (e) {} box.hidden = true; };
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    box.hidden = false; box.onclick = e => { if (e.target === box) close(); };
+    sh.className = "lx-sheet";
+    sh.innerHTML = head + '<div class="lx-listen">' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><div class="heard">Je vous écoute… dites-le en espagnol.</div><div class="row"><button type="button" class="btn ghost sm" id="pr-x">Annuler</button></div>';
+    $("#pr-x").onclick = close;
+    let got = [], fail = "";
+    prRec = new SR(); prRec.lang = "es-ES"; prRec.interimResults = false; prRec.continuous = false; prRec.maxAlternatives = 5;
+    prRec.onresult = e => { got = Array.from(e.results[0] || []).map(a => a.transcript); };
+    prRec.onerror = e => { fail = (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "audio-capture") ? "Le micro n’est pas accessible sur ce téléphone." : (e.error === "no-speech" ? "Je n’ai rien entendu." : ""); };
+    prRec.onend = () => {
+      if (box.hidden) return;
+      if (!got.length) { sh.innerHTML = head + '<div class="heard">' + esc(fail || "Je n’ai rien entendu.") + '</div><div class="row"><button type="button" class="btn sm" id="pr-again">Réessayer</button><button type="button" class="btn ghost sm" id="pr-say">Écouter</button><button type="button" class="btn ghost sm" id="pr-x">Fermer</button></div>'; }
+      else {
+        const ok = pscore(es, got) >= 0.72, url = imgKey(ok ? "lexique.photo bien" : "lexique.photo mal");
+        try { navigator.vibrate && navigator.vibrate(ok ? [40, 40, 40, 40, 120] : [220]); } catch (e) {}
+        sh.className = "lx-sheet " + (ok ? "good" : "bad");
+        const face = url ? '<img class="jface" src="' + url + '" alt="">' : (ok ? FACE_OK : FACE_KO);
+        const bubs = (ok ? ["¡Olé!", "¡Muy bien!", "bravo"] : ["Aïe !", "ouille", "hein ?"]).map((b, n) => '<span class="bub b' + (n + 1) + '">' + b + '</span>').join("");
+        sh.innerHTML = head + '<div class="ph-head">' + face + (ok ? "" : '<span class="hand l">' + HAND + '</span><span class="hand r">' + HAND + '</span>') + bubs + '</div>'
+          + '<b class="vt">' + esc(tx(ok ? "lexique.bien" : "lexique.mal", ok ? "¡Muy bien!" : "Aïe…")) + '</b><div class="small muted">' + esc(tx(ok ? "lexique.bien sous-titre" : "lexique.mal sous-titre", ok ? "Noé est content." : "Céline se bouche les oreilles.")) + '</div>'
+          + '<div class="heard">J’ai entendu : « ' + esc(got[0]) + ' »</div>'
+          + '<div class="row">' + (ok ? '<button type="button" class="btn sm" id="pr-next">' + (lexFlat[i + 1] ? "Mot suivant" : "Terminer") + '</button><button type="button" class="btn ghost sm" id="pr-again">Encore</button>' : '<button type="button" class="btn sm" id="pr-again">Réessayer</button><button type="button" class="btn ghost sm" id="pr-say">Écouter d’abord</button><button type="button" class="btn ghost sm" id="pr-x">Fermer</button>') + '</div>';
+      }
+      const a = $("#pr-again"), sy = $("#pr-say"), x = $("#pr-x"), nx = $("#pr-next");
+      if (nx) nx.onclick = () => lexFlat[i + 1] ? prOpen(i + 1) : close();
+      if (a) a.onclick = () => prOpen(i); if (sy) sy.onclick = () => say(es); if (x) x.onclick = close;
+    };
+    try { prRec.start(); } catch (e) { fail = "La reconnaissance vocale ne démarre pas sur ce téléphone."; prRec.onend(); }
+  }
+  function renderLex() {
+    if (lexDone) return; lexDone = true;
+    const canSay = !!window.speechSynthesis, canHear = !!(window.SpeechRecognition || window.webkitSpeechRecognition); let i = 0;
+    $("#lx-cats").innerHTML = LEXIQUE.map(([cat], n) => `<a href="#lexique" data-cat="${n}">${esc(cat)}</a>`).join("");
+    $("#lx-body").innerHTML = LEXIQUE.map(([cat, items], n) => `<div class="lx-cat" id="lx-cat-${n}"><div class="sec"><h2>${esc(cat)}</h2><span class="ornament"></span></div><div class="tile" style="padding:4px 16px"><ul class="lx-list">${items.map(([es, fr]) => `<li data-k="${esc(norm(es + " " + fr))}"><div class="t"><b>${esc(es)}</b><span>${esc(fr)}</span></div><span class="lx-btns">${canSay ? `<button type="button" class="lx-say" data-i="${i}" aria-label="Écouter">${SAY_SVG}</button>` : ""}${canHear ? `<button type="button" class="lx-say lx-mic" data-p="${i}" aria-label="M’entraîner à le dire"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>` : ""}</span>${(i++, "")}</li>`).join("")}</ul></div></div>`).join("") + '<p class="lx-none" id="lx-none" hidden>Aucun mot trouvé.</p>';
+    lexFlat = LEXIQUE.flatMap(([, items]) => items);
+    $("#lx-body").querySelectorAll(".lx-say[data-i]").forEach(b => b.onclick = () => say(lexFlat[+b.dataset.i][0], b));
+    $("#lx-body").querySelectorAll(".lx-mic").forEach(b => b.onclick = () => prOpen(+b.dataset.p));
+    $("#lx-cats").querySelectorAll("[data-cat]").forEach(a => a.onclick = e => { e.preventDefault(); const t = $("#lx-cat-" + a.dataset.cat); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); });
+    $("#lx-q").oninput = () => {
+      const q = norm($("#lx-q").value); let any = false;
+      document.querySelectorAll("#lx-body .lx-cat").forEach(cat => { let n = 0; cat.querySelectorAll("li").forEach(li => { const ok = !q || li.dataset.k.includes(q); li.hidden = !ok; if (ok) n++; }); cat.hidden = !n; if (n) any = true; });
+      $("#lx-none").hidden = any; $("#lx-rules").hidden = !!q; $("#lx-cats").hidden = !!q;
+    };
+    try { window.speechSynthesis && window.speechSynthesis.getVoices(); } catch (e) {}
+  }
   function renderVote() {
     const el = $("#vote-tile"); const { adults, kids } = people();
     const adult = qui && (adults.some(a => norm(a) === norm(qui)) || !kids.some(k => norm(k) === norm(qui)));
