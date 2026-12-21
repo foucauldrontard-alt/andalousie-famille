@@ -510,6 +510,24 @@ section[hidden]{display:none}
     sam: ["Dernier petit-déjeuner ensemble", "Au revoir à la Serranía"]
   };
   const LEXIQUE = [
+    ["Phrases pièges", [
+      ["Guadalajara", "Guadalajara (la ville : trois a, une jota)"],
+      ["Zaragoza, Jerez y Guadalajara", "Saragosse, Jerez et Guadalajara"],
+      ["Juan juega en el jardín de Guadalajara", "Juan joue dans le jardin de Guadalajara"],
+      ["Jorge y Julia juegan juntos", "Jorge et Julia jouent ensemble"],
+      ["El jaguar jugaba en la jaula", "Le jaguar jouait dans sa cage"],
+      ["Gigante, gemelo, girasol", "Géant, jumeau, tournesol"],
+      ["El perro de San Roque no tiene rabo", "Le chien de saint Roch n’a pas de queue (le classique du r roulé)"],
+      ["Corre, corre, que te pilla el toro", "Cours, cours, le taureau va t’attraper !"],
+      ["Erre con erre cigarro, erre con erre barril", "R avec r, cigare ; r avec r, baril"],
+      ["Rápido ruedan los carros del ferrocarril", "Vite roulent les wagons du chemin de fer"],
+      ["Tres tristes tigres tragaban trigo en un trigal", "Trois tristes tigres avalaient du blé dans un champ de blé"],
+      ["Pablito clavó un clavito", "Pablito a planté un petit clou"],
+      ["Cien cerezas y cinco zanahorias", "Cent cerises et cinq carottes (le c et le z se zézaient)"],
+      ["Ojalá que llueva en la Serranía", "Pourvu qu’il pleuve sur la Serranía"],
+      ["El cielo está enladrillado", "Le ciel est pavé de briques"],
+      ["El rey de Constantinopla se quiere desconstantinopolizar", "Le roi de Constantinople veut se déconstantinopoliser"]
+    ]],
     ["Les indispensables", [
       ["Hola", "Bonjour, salut"], ["Buenos días", "Bonjour (le matin)"], ["Buenas tardes", "Bonjour (l’après-midi)"], ["Buenas noches", "Bonsoir, bonne nuit"],
       ["Adiós", "Au revoir"], ["Hasta luego", "À plus tard"], ["Hasta mañana", "À demain"], ["Por favor", "S’il vous plaît"], ["Gracias", "Merci"],
@@ -1357,7 +1375,8 @@ section[hidden]{display:none}
       const acc = Math.round(P.AccuracyScore || 0), flu = Math.round(P.FluencyScore || 0), comp = Math.round(P.CompletenessScore || 0);
       const words = (nb.Words || []).filter(w => w.PronunciationAssessment && w.PronunciationAssessment.ErrorType !== "Insertion");
       const note = Math.round(acc * Math.min(1, comp / 100));
-      const ok = note >= 80, url = imgKey(ok ? "lexique.photo bien" : "lexique.photo mal");
+      const red = words.some(w => w.PronunciationAssessment.ErrorType === "Omission" || (w.PronunciationAssessment.AccuracyScore || 0) < 60);
+      const ok = note >= 80 && !red, url = imgKey(ok ? "lexique.photo bien" : "lexique.photo mal");
       const weak = words.filter(w => w.PronunciationAssessment.ErrorType !== "Omission" && (w.PronunciationAssessment.AccuracyScore || 0) < 70).map(w => norm(w.Word || ""));
       const tips = comp < 80 ? ["Il manque des mots : écoutez d’abord, puis dites toute la phrase."] : [];
       if (weak.some(w => /rr|^r|[nls]r/.test(w))) tips.push(TIP_RR);
