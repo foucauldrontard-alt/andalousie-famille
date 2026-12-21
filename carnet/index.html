@@ -199,6 +199,29 @@ nav.tabs button.lock{opacity:.4}
 .press.ok .prog{stroke:var(--olive)}
 .value{min-height:30px;margin-top:16px;font-family:var(--hand);font-size:27px;color:var(--terra);transition:opacity .2s}
 .hint{font-size:14px;color:var(--muted);margin-top:4px;max-width:320px}
+.joke{text-align:center;padding:22px 4px 4px}
+.joke .jt{display:block;font-family:var(--serif);font-size:25px;font-weight:600;margin:6px 0 4px}
+.mic{margin:18px auto 6px;width:124px;height:124px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#d26a42,var(--terra) 60%,#8d3d1f);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font:600 13px var(--sans);box-shadow:0 12px 26px -12px rgba(140,60,30,.8);-webkit-tap-highlight-color:transparent}
+.mic[hidden]{display:none}
+.mic svg{width:40px;height:40px}
+.mic.on{background:radial-gradient(circle at 35% 30%,#e0574a,#b8322a 60%,#7d1c16);animation:pulse 1.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(184,50,42,.55)}70%{box-shadow:0 0 0 24px rgba(184,50,42,0)}100%{box-shadow:0 0 0 0 rgba(184,50,42,0)}}
+.jlive{min-height:50px;font-family:var(--serif);font-style:italic;font-size:17px;color:#3d3128;margin:8px auto 0;max-width:330px}
+.jtype[hidden]{display:none}
+.jtype textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;font:16px var(--sans);background:#fff;margin:10px 0;resize:vertical}
+.jury{font-family:var(--hand);font-size:30px;color:var(--terra);margin-top:14px}
+.jury span{display:inline-block;animation:fade .6s infinite alternate}
+.jface{width:156px;height:156px;border-radius:50%;object-fit:cover;display:block;margin:6px auto 8px;border:5px solid #fff;background:#fff;box-shadow:0 12px 28px -12px rgba(0,0,0,.55)}
+.verdict.ko .jface{animation:pop .5s cubic-bezier(.2,1.6,.4,1),nope .45s .5s 3}
+.verdict.ok .jface{animation:pop .5s cubic-bezier(.2,1.6,.4,1),laugh .3s .5s 6}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes nope{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
+@keyframes laugh{50%{transform:translateY(-9px) scale(1.04)}}
+.verdict .vt{display:block;font-family:var(--serif);font-size:32px;font-weight:600;line-height:1.1}
+.verdict.ko .vt{color:#8d3d1f}
+.verdict.ok .vt{color:var(--olive)}
+.verdict .jq{font-family:var(--serif);font-style:italic;color:#5b4c40;margin:10px auto 12px;max-width:330px}
+.verdict .next{font-size:14px;color:var(--muted);margin-top:14px}
 .signed{text-align:center;padding:6px 0}
 .signed .hand{font-size:30px;color:var(--olive)}
 .board .who{margin-top:8px}
@@ -718,7 +741,39 @@ section[hidden]{display:none}
     if (!el.hidden) el.innerHTML = `<div class="eyebrow">Rien que pour vous, ${esc(qui)}</div><p class="pre" style="margin-top:8px">${md(fill(pv, P))}</p>`;
   }
 
-  let otherOpen = false;
+  let otherOpen = false, joke = null;
+  const FACE_KO = `<svg class="jface" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#F1C9A2"/><path d="M14 46Q20 8 60 8t46 38Q92 22 60 24T14 46" fill="#5a3b26"/><path d="M30 44l18 7M90 44l-18 7" stroke="#2A231E" stroke-width="5" stroke-linecap="round"/><circle cx="42" cy="62" r="5" fill="#2A231E"/><circle cx="78" cy="62" r="5" fill="#2A231E"/><path d="M40 94q20-16 40 0" stroke="#2A231E" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
+  const FACE_OK = `<svg class="jface" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#F3CDAA"/><path d="M8 66Q4 6 60 6t52 60Q104 26 60 22T8 66" fill="#8a5a2b"/><path d="M32 56q10-11 20 0M68 56q10-11 20 0" stroke="#2A231E" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M34 72q26 40 52 0z" fill="#5c1f14"/><path d="M48 92q12 8 24 0q-12-8-24 0" fill="#e07a6a"/><path d="M26 62q-6 10 0 14q6-4 0-14M94 62q-6 10 0 14q6-4 0-14" fill="#7fb6e0"/></svg>`;
+  const words = t => String(t || "").split(/\s+/).filter(Boolean).length;
+  function jokeAsk() {
+    return `<div class="joke"><div class="eyebrow">Avant de vous engager</div><b class="jt">${esc(tx("blague.titre", "Racontez-nous une blague"))}</b><p class="small muted">${esc(tx("blague.consigne", "À voix haute, dans le téléphone. Le jury écoute et rend son verdict."))}</p>
+      <button type="button" class="mic" id="mic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Appuyez et parlez</span></button>
+      <p class="jlive" id="jlive"></p>
+      <div class="jtype" id="jtype" hidden><textarea id="jtext" maxlength="500" placeholder="Votre blague…"></textarea><button type="button" class="btn sm" id="jok">Soumettre au jury</button></div></div>`;
+  }
+  function jokeVerdict() {
+    const ok = joke.ok, url = okUrl(tx(ok ? "blague.photo marrante" : "blague.photo pas marrante", ""), "");
+    return `<div class="joke verdict ${ok ? "ok" : "ko"}">${url ? `<img class="jface" src="${url}" alt="">` : (ok ? FACE_OK : FACE_KO)}<b class="vt">${esc(tx(ok ? "blague.marrante" : "blague.pas marrante", ok ? "Elle est bonne !" : "Pas marrante."))}</b><div class="small muted">${esc(tx(ok ? "blague.marrante sous-titre" : "blague.pas marrante sous-titre", ok ? "Sophie est morte de rire." : "Noé n’est pas content."))}</div><p class="jq">« ${esc(joke.t)} »</p><button type="button" class="btn ghost sm" id="jagain">${ok ? "J’en ai une autre" : "Une autre, vite"}</button><p class="next">${ok ? "Le jury vous laisse passer : engagez-vous ci-dessous." : "Le jury vous laisse quand même passer : engagez-vous ci-dessous."}</p></div>`;
+  }
+  function judge(t) {
+    const z = $("#sign .joke"); if (z) z.innerHTML = `<div class="jury">Le jury délibère<span>…</span></div><p class="jlive">« ${esc(t)} »</p>`;
+    setTimeout(() => { joke = { t: t.slice(0, 500), ok: words(t) >= 6 && Math.random() < 0.5 }; try { navigator.vibrate && navigator.vibrate(joke.ok ? [40, 40, 40, 40, 120] : [200]); } catch (e) {} renderSign(); const v = $("#sign .verdict"); if (v) v.scrollIntoView({ block: "start", behavior: "smooth" }); }, 2400);
+  }
+  function bindJoke() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const mic = $("#mic"), live = $("#jlive"), typ = $("#jtype"); let rec = null, txt = "", on = false, tm = 0;
+    const showType = m => { typ.hidden = false; mic.hidden = true; live.textContent = m || ""; };
+    $("#jok").onclick = () => { const v = $("#jtext").value.trim(); if (words(v) >= 3) judge(v); else toast("Un peu court pour une blague."); };
+    if (!SR) { showType("Ce téléphone ne permet pas la dictée ici : écrivez votre blague."); return; }
+    mic.onclick = () => {
+      if (on) { try { rec.stop(); } catch (e) {} return; }
+      txt = ""; rec = new SR(); rec.lang = "fr-FR"; rec.interimResults = true; rec.continuous = true;
+      rec.onresult = e => { let f = "", i = ""; for (const r of e.results) { if (r.isFinal) f += r[0].transcript + " "; else i += r[0].transcript; } txt = (f + i).replace(/\s+/g, " ").trim(); live.textContent = txt ? `« ${txt} »` : "Je vous écoute…"; };
+      rec.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "audio-capture") showType("Le micro n’est pas accessible : écrivez votre blague (ou autorisez le micro puis rechargez la page)."); else if (e.error === "no-speech") live.textContent = "Je n’ai rien entendu. On recommence ?"; };
+      rec.onend = () => { on = false; clearTimeout(tm); mic.classList.remove("on"); mic.querySelector("span").textContent = "Appuyez et parlez"; if (words(txt) >= 3) judge(txt); else if (txt) live.textContent = "Un peu court pour une blague… On recommence ?"; };
+      try { rec.start(); on = true; mic.classList.add("on"); mic.querySelector("span").textContent = "J’ai fini"; live.textContent = "Je vous écoute…"; tm = setTimeout(() => { try { rec.stop(); } catch (e) {} }, 60000); } catch (e) { showType("La dictée ne démarre pas : écrivez votre blague."); }
+    };
+  }
   function renderSign() {
     const { adults, kids } = people(), E = engaged();
     const me = qui && E[norm(qui)];
@@ -733,8 +788,10 @@ section[hidden]{display:none}
       const d = me.le ? new Date(me.le) : null;
       zone = `<div class="signed"><div class="press ok" aria-hidden="true" style="margin:6px auto 0;pointer-events:none"><svg viewBox="0 0 220 220"><circle class="track" cx="110" cy="110" r="100"/><circle class="prog" cx="110" cy="110" r="100" stroke-dasharray="628.3" stroke-dashoffset="0"/></svg><div class="core"><b>Engagé(e)</b><small>${esc(qui)}</small></div></div>
         <p class="hand" style="margin-top:14px">Merci, ${esc(qui)} !</p><p class="small muted">${d && !isNaN(d) ? `Engagement pris le ${d.toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}.` : "Engagement pris."} Il ne reste plus qu’à le vivre.</p><a class="btn sm" id="open-carnet" href="#" style="margin-top:12px">Ouvrir le carnet →</a></div>`;
+    } else if (qui && !joke) {
+      zone = jokeAsk();
     } else {
-      zone = `<div class="press-zone">
+      zone = (qui ? jokeVerdict() : "") + `<div class="press-zone">
         <button type="button" class="press" id="press" ${qui ? "" : "disabled"} aria-label="Maintenir six secondes pour s’engager">
           <svg viewBox="0 0 220 220"><circle class="track" cx="110" cy="110" r="100"/><circle class="prog" id="prog" cx="110" cy="110" r="100" stroke-dasharray="628.3" stroke-dashoffset="628.3"/></svg>
           <span class="core" id="core"><b>Je m’engage</b><small>${qui ? "Appuyez 6 secondes" : "Choisissez votre prénom"}</small></span>
@@ -748,11 +805,13 @@ section[hidden]{display:none}
     if ($("#other-btn")) { $("#other-btn").onclick = () => { otherOpen = !otherOpen; $("#other").hidden = !otherOpen; if (otherOpen) $("#other-in").focus(); };
     $("#other-ok").onclick = () => { const v = $("#other-in").value.trim().replace(/\s+/g, " "); if (v.length > 1) { otherOpen = false; setQui(v.charAt(0).toUpperCase() + v.slice(1)); } };
     $("#other-in").onkeydown = e => { if (e.key === "Enter") $("#other-ok").click(); }; }
-    if (!me && qui) bindPress();
+    if (!me && qui && joke) bindPress();
+    if (!me && qui && !joke) bindJoke();
+    const ja = $("#jagain"); if (ja) ja.onclick = () => { joke = null; renderSign(); const z = $("#sign .joke"); if (z) z.scrollIntoView({ block: "start", behavior: "smooth" }); };
     const ob = $("#open-carnet"); if (ob) ob.onclick = e => { e.preventDefault(); location.hash = ""; route(); };
     refreshLock(); if ($("#apercu")) renderHome();
   }
-  function setQui(nm) { qui = nm; try { if (nm) localStorage.setItem(QUI, nm); else localStorage.removeItem(QUI); } catch (e) {} renderCharte(); postTexts(); renderEngTile(); renderVote(); const w = $("#who-tile"); if (w && !$("#v-charte").hidden) w.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  function setQui(nm) { qui = nm; joke = null; try { if (nm) localStorage.setItem(QUI, nm); else localStorage.removeItem(QUI); } catch (e) {} renderCharte(); postTexts(); renderEngTile(); renderVote(); const w = $("#who-tile"); if (w && !$("#v-charte").hidden) w.scrollIntoView({ behavior: "smooth", block: "start" }); }
 
   function renderBoard() {
     const { adults, kids } = people(), E = engaged();
@@ -806,10 +865,10 @@ section[hidden]{display:none}
   }
 
   function record(nm) {
-    const e = { qui: nm, le: new Date().toISOString() };
+    const e = { qui: nm, le: new Date().toISOString(), t: ("Je m’engage (charte du carnet)" + (joke ? " · Blague " + (joke.ok ? "marrante" : "pas marrante") + " : " + joke.t : "")).slice(0, 600) };
     mine = mine.filter(x => norm(x.qui) !== norm(nm)).concat(e); store.set(MINE, mine);
     if (!D.vote) { toast("Engagement gardé sur ce téléphone ; il sera partagé dès la prochaine connexion."); return; }
-    const body = new URLSearchParams({ k: KEY, qui: nm, type: "avis", choix: "CHAR", options: "", texte: "Je m’engage (charte du carnet)" });
+    const body = new URLSearchParams({ k: KEY, qui: nm, type: "avis", choix: "CHAR", options: "", texte: e.t });
     fetch(D.vote, { method: "POST", mode: "no-cors", body }).then(() => { toast("Engagement enregistré. Merci !"); setTimeout(() => load(true), 6000); }, () => toast("Pas de réseau : engagement gardé sur ce téléphone."));
   }
   // renvoie les engagements faits hors connexion et pas encore visibles dans la feuille
@@ -818,7 +877,7 @@ section[hidden]{display:none}
     const seen = new Set((D.eng || []).map(e => norm(e.qui)));
     mine.filter(m => !seen.has(norm(m.qui)) && !m.renvoye).forEach(m => {
       m.renvoye = true;
-      fetch(D.vote, { method: "POST", mode: "no-cors", body: new URLSearchParams({ k: KEY, qui: m.qui, type: "avis", choix: "CHAR", options: "", texte: "Je m’engage (charte du carnet)" }) }).catch(() => { m.renvoye = false; });
+      fetch(D.vote, { method: "POST", mode: "no-cors", body: new URLSearchParams({ k: KEY, qui: m.qui, type: "avis", choix: "CHAR", options: "", texte: m.t || "Je m’engage (charte du carnet)" }) }).catch(() => { m.renvoye = false; });
     });
     store.set(MINE, mine);
   }
