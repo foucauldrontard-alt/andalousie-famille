@@ -759,10 +759,10 @@ section[hidden]{display:none}
   }
   const VIEWS = ["home", "jours", "lexique", "charte"];
   const isOpen = () => mine.length > 0 || !!(qui && engaged()[norm(qui)]);
-  function refreshLock() { const o = isOpen(); document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("lock", !o && b.dataset.v === "jours")); $("#gate-banner").hidden = o; const ct = $("#cta-detail"); if (ct) ct.hidden = o; }
+  function refreshLock() { const o = isOpen(); document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("lock", !o && (b.dataset.v === "jours" || b.dataset.v === "lexique"))); $("#gate-banner").hidden = o; const ct = $("#cta-detail"); if (ct) ct.hidden = o; }
   function show(v, sub) {
     if (!VIEWS.includes(v)) v = "home";
-    if (!isOpen() && v === "jours") v = "charte";
+    if (!isOpen() && (v === "jours" || v === "lexique")) v = "charte";
     VIEWS.forEach(x => { const el = $("#v-" + x); el.hidden = x !== v; if (x === v) { el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); } });
     document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
     if (v === "jours") renderDay(sub || dayId || DAYS[currentDay().i].id);
@@ -773,7 +773,7 @@ section[hidden]{display:none}
     const h = location.hash.replace(/^#/, "").split("/");
     show(h[0] || "home", h[1]);
   }
-  document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => { if (!isOpen() && b.dataset.v === "jours") toast("Le détail s’ouvre après avoir pris la charte."); location.hash = b.dataset.v === "home" ? "" : b.dataset.v; if (b.dataset.v === "home") route(); }));
+  document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => { if (!isOpen() && (b.dataset.v === "jours" || b.dataset.v === "lexique")) toast(b.dataset.v === "lexique" ? "Le lexique s’ouvre après avoir pris la charte." : "Le détail s’ouvre après avoir pris la charte."); location.hash = b.dataset.v === "home" ? "" : b.dataset.v; if (b.dataset.v === "home") route(); }));
   window.addEventListener("hashchange", route);
   $("#vote-fab").onclick = () => { if (location.hash.replace("#", "")) location.hash = ""; else route(); setTimeout(() => { const t = $("#vote-tile"); if (!t || t.hidden) return; t.scrollIntoView({ behavior: "smooth", block: "start" }); t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash"); }, 160); };
   let tt;
