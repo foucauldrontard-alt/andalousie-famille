@@ -91,6 +91,11 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;letter-spacin
 @keyframes accw{to{width:var(--w)}}
 .acc b{font-family:var(--serif);font-size:18px;color:var(--ink);min-width:62px;text-align:right}
 .lx-sheet .tip{font-size:14px;color:#5b4c40;margin-top:8px}
+.snd{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.snd span{font-size:13px;font-weight:700;border-radius:999px;padding:4px 11px}
+.snd .y{background:var(--olive-soft);color:var(--olive)}
+.snd .n{background:var(--terra-soft);color:#8d3d1f}
+.lx-sheet .heard small{font-style:normal;font-family:var(--sans);font-size:12.5px;color:var(--muted)}
 .lx-sheet.good .bub{color:var(--olive);animation:bub 1.7s infinite}
 .lx-sheet.bad .bub{color:#8d3d1f;animation:bub 1.6s infinite}
 .sec .ornament{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
@@ -1090,40 +1095,141 @@ section[hidden]{display:none}
   }
   const imgKey = (k, def) => { const raw = tx(k, ""); return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(raw) ? raw : okUrl(raw, def || ""); };
   let lexFlat = [], prRec = null;
+  // Détecteur maison : r roulé (trille) et jota, sur un enregistrement mono.
+  function accAnalyze(x, sr) {
+    // 1. ramener à 16 kHz
+    const R = 16000;
+    if (sr !== R) {
+      const k = Math.max(1, Math.round(sr / R / 1)), y = new Float32Array(x.length);
+      for (let i = 0; i < x.length; i++) { let s = 0, n = 0; for (let j = Math.max(0, i - k + 1); j <= i; j++) { s += x[j]; n++; } y[i] = s / n; }
+      const n2 = Math.floor(x.length * R / sr), z = new Float32Array(n2);
+      for (let i = 0; i < n2; i++) { const p = i * sr / R, a = Math.floor(p), f = p - a; z[i] = (y[a] || 0) * (1 - f) + (y[a + 1] || 0) * f; }
+      x = z;
+    }
+    const N = x.length, dB = v => 10 * Math.log10(v + 1e-12);
+    // 2. enveloppe fine (4 ms, pas 1 ms) pour la trille
+    const W = 160, H = 32, env = [];
+    for (let i = 0; i + W <= N; i += H) { let s = 0; for (let j = i; j < i + W; j++) s += x[j] * x[j]; env.push(dB(s / W)); }
+    const sm = env.map((v, i) => (v + (env[i - 1] ?? v) + (env[i + 1] ?? v)) / 3);
+    const emax = Math.max(...sm);
+    // 3. trames de 20 ms (pas 5 ms) : énergie, voisement, centroïde, rapport de bandes
+    const FL = 320, FH = 80, NF = 512, frames = [];
+    const re = new Float32Array(NF), im = new Float32Array(NF), win = new Float32Array(FL).map((_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (FL - 1)));
+    function fft(r, m) { const n = r.length; for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { [r[i], r[j]] = [r[j], r[i]]; [m[i], m[j]] = [m[j], m[i]]; } } for (let len = 2; len <= n; len <<= 1) { const a = -2 * Math.PI / len, wr = Math.cos(a), wi = Math.sin(a); for (let i = 0; i < n; i += len) { let cr = 1, ci = 0; for (let j = 0; j < len / 2; j++) { const ur = r[i + j], ui = m[i + j], vr = r[i + j + len / 2] * cr - m[i + j + len / 2] * ci, vi = r[i + j + len / 2] * ci + m[i + j + len / 2] * cr; r[i + j] = ur + vr; m[i + j] = ui + vi; r[i + j + len / 2] = ur - vr; m[i + j + len / 2] = ui - vi; const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } } } }
+    for (let i = 0; i + FL <= N; i += FH) {
+      let e = 0; for (let j = 0; j < FL; j++) e += x[i + j] * x[i + j];
+      // voisement : autocorrélation normalisée 80-400 Hz
+      let best = 0; const e0 = e + 1e-9;
+      for (let L = 40; L <= 200; L += 1) { let s = 0, e1 = 0, e2 = 0; for (let j = 0; j + L < FL; j++) { s += x[i + j] * x[i + j + L]; e1 += x[i + j] * x[i + j]; e2 += x[i + j + L] * x[i + j + L]; } const r = s / Math.sqrt(e1 * e2 + 1e-12); if (r > best) best = r; }
+      re.fill(0); im.fill(0); for (let j = 0; j < FL; j++) re[j] = x[i + j] * win[j];
+      fft(re, im);
+      let tot = 0, cen = 0, lo = 0, hi = 0;
+      for (let b = 1; b < NF / 2; b++) { const f = b * R / NF; if (f < 200) continue; const p = re[b] * re[b] + im[b] * im[b]; tot += p; cen += p * f; if (f >= 800 && f < 3500) lo += p; else if (f >= 3500) hi += p; }
+      frames.push({ e: dB(e / FL), v: best, c: cen / (tot + 1e-12), ratio: lo / (hi + 1e-12) });
+    }
+    const fmax = Math.max(...frames.map(f => f.e));
+    const speech = frames.filter(f => f.e > fmax - 30).length * FH / R;
+    // trille : creux brefs et rapprochés dans une zone sonore
+    let lastSpeech = 0; sm.forEach((v, i) => { if (v > emax - 30) lastSpeech = i * H / R; });
+    const dips = [];
+    for (let i = 3; i < sm.length - 3; i++) {
+      if (!(sm[i] <= sm[i - 1] && sm[i] <= sm[i + 1])) continue;
+      let lmax = -1e9, rmax = -1e9; for (let j = Math.max(0, i - 10); j < i; j++) lmax = Math.max(lmax, sm[j]); for (let j = i + 1; j <= Math.min(sm.length - 1, i + 10); j++) rmax = Math.max(rmax, sm[j]);
+      const depth = Math.min(lmax, rmax) - sm[i];
+      if (depth < 4 || depth > 30 || Math.min(lmax, rmax) < emax - 28 || i * H / R > lastSpeech - 0.1) continue;
+      let w = 0; for (let j = i; j >= 0 && sm[j] < Math.min(lmax, rmax) - depth / 2; j--) w++; for (let j = i + 1; j < sm.length && sm[j] < Math.min(lmax, rmax) - depth / 2; j++) w++;
+      if (w * H / R > 0.02) continue;
+      dips.push({ t: i * H / R, depth });
+    }
+    let chain = 0, cur = 1;
+    for (let i = 1; i < dips.length; i++) { const d = dips[i].t - dips[i - 1].t; if (d >= 0.018 && d <= 0.06) { cur++; chain = Math.max(chain, cur); } else cur = 1; }
+    // jota : bruit sourd de fond de gorge
+    let run = 0, jrun = 0;
+    for (const f of frames) { const ok = f.v < 0.65 && f.e > fmax - 30 && f.c > 900 && f.c < 3500 && f.ratio > 2.5; run = ok ? run + 1 : 0; jrun = Math.max(jrun, run); }
+    return { speech, trill: chain, jota: jrun, dips: dips.length };
+  }
+  const NEED_RR = t => /(^|[^a-zñ])r|rr|[nls]r/.test(norm(t)), NEED_J = t => /j|g[ei]/.test(norm(t));
+  const TIP_RR = "Le r roulé n’y est pas : faites vibrer la pointe de la langue derrière les dents du haut, « rrrr », comme un petit moteur.";
+  const TIP_J = "La jota n’y est pas : c’est un « r » raclé au fond de la gorge, sans voix, comme le « ch » de « Bach ».";
+  function startRec() {
+    const R = { buf: [], sr: 44100, on: false, ok: false, stop() {} };
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC || !navigator.mediaDevices) return R;
+      const ctx = new AC(); R.sr = ctx.sampleRate; try { ctx.resume(); } catch (e) {}
+      R.on = true;
+      navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }).then(st => {
+        if (!R.on) { st.getTracks().forEach(t => t.stop()); return; }
+        const src = ctx.createMediaStreamSource(st), pr = ctx.createScriptProcessor(4096, 1, 1);
+        pr.onaudioprocess = e => { if (R.on && R.buf.length < 200) R.buf.push(new Float32Array(e.inputBuffer.getChannelData(0))); };
+        src.connect(pr); pr.connect(ctx.destination); R.ok = true;
+        R.stop = () => { R.on = false; try { pr.disconnect(); src.disconnect(); } catch (e) {} st.getTracks().forEach(t => t.stop()); try { ctx.close(); } catch (e) {} };
+      }).catch(() => { R.on = false; });
+      const s0 = R.stop; R.stop = () => { R.on = false; s0(); };
+    } catch (e) {}
+    return R;
+  }
+  function recAnalyze(R) {
+    if (!R.buf.length) return null;
+    const n = R.buf.reduce((a, b) => a + b.length, 0), x = new Float32Array(n); let o = 0, mx = 0;
+    R.buf.forEach(b => { x.set(b, o); o += b.length; }); for (let i = 0; i < n; i++) mx = Math.max(mx, Math.abs(x[i]));
+    if (mx < 0.01) return null;
+    try { const r = accAnalyze(x, R.sr); return r.speech > 0.2 ? r : null; } catch (e) { return null; }
+  }
   function prOpen(i) {
     const [es, fr] = lexFlat[i], box = $("#lx-pr"), sh = $("#lx-sheet");
     const head = '<div class="eyebrow">À vous de le dire</div><div class="tg">' + esc(es) + '</div><div class="fr">' + esc(fr) + '</div>';
-    const close = () => { try { prRec && prRec.abort(); } catch (e) {} box.hidden = true; };
+    const needRR = NEED_RR(es), needJ = NEED_J(es), needs = needRR || needJ;
+    let rec = null;
+    const close = () => { try { prRec && prRec.abort(); } catch (e) {} if (rec) rec.stop(); box.hidden = true; };
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     box.hidden = false; box.onclick = e => { if (e.target === box) close(); };
     sh.className = "lx-sheet";
-    sh.innerHTML = head + '<div class="lx-listen">' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><div class="heard">Je vous écoute… dites-le en espagnol.</div><div class="row"><button type="button" class="btn ghost sm" id="pr-x">Annuler</button></div>';
+    sh.innerHTML = head + '<div class="lx-listen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><div class="heard">Je vous écoute… dites-le en espagnol.' + (needs ? '<br><small>' + [needRR ? "le r roulé" : "", needJ ? "la jota" : ""].filter(Boolean).join(" et ") + ' sont surveillés de près.</small>' : '') + '</div><div class="row"><button type="button" class="btn ghost sm" id="pr-x">Annuler</button></div>';
     $("#pr-x").onclick = close;
-    let got = [], fail = "", conf = 0;
-    prRec = new SR(); prRec.lang = "es-ES"; prRec.interimResults = false; prRec.continuous = false; prRec.maxAlternatives = 5;
-    prRec.onresult = e => { const r0 = Array.from(e.results[0] || []); got = r0.map(a => a.transcript); conf = r0.length ? (+r0[0].confidence || 0) : 0; };
-    prRec.onerror = e => { fail = (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "audio-capture") ? "Le micro n’est pas accessible sur ce téléphone." : (e.error === "no-speech" ? "Je n’ai rien entendu." : ""); };
-    prRec.onend = () => {
-      if (box.hidden) return;
-      if (!got.length) { sh.innerHTML = head + '<div class="heard">' + esc(fail || "Je n’ai rien entendu.") + '</div><div class="row"><button type="button" class="btn sm" id="pr-again">Réessayer</button><button type="button" class="btn ghost sm" id="pr-say">Écouter</button><button type="button" class="btn ghost sm" id="pr-x">Fermer</button></div>'; }
+    if (needs) rec = startRec();
+    let got = [], fail = "", conf = 0, code = "", done = false;
+    const finish = () => {
+      if (done || box.hidden) return; done = true;
+      const ac = rec ? recAnalyze(rec) : null; if (rec) rec.stop();
+      if (!got.length && !ac) { sh.innerHTML = head + '<div class="heard">' + esc(fail || "Je n’ai rien entendu.") + '</div><div class="row"><button type="button" class="btn sm" id="pr-again">Réessayer</button><button type="button" class="btn ghost sm" id="pr-say">Écouter</button><button type="button" class="btn ghost sm" id="pr-x">Fermer</button></div>'; }
       else {
-        const A = accent(es, got, conf), ok = A.note >= 75, url = imgKey(ok ? "lexique.photo bien" : "lexique.photo mal");
+        const A = got.length ? accent(es, got, conf) : { sim: 1, note: 85 };
+        const checks = [], tips = []; let note = A.note;
+        if (needs && ac) {
+          if (needRR) { const okR = ac.trill >= 2; checks.push(["R roulé", okR]); if (!okR) { note = Math.min(note, 55); tips.push(TIP_RR); } }
+          if (needJ) { const okJ = ac.jota >= 10; checks.push(["Jota", okJ]); if (!okJ) { note = Math.min(note, 55); tips.push(TIP_J); } }
+        }
+        const ok = note >= 75, url = imgKey(ok ? "lexique.photo bien" : "lexique.photo mal");
+        if (!ok && !tips.length) tips.push(A.sim >= 0.75 ? "Les mots sont bons, c’est l’accent qui coince : écoutez et imitez la musique de la phrase." : "Ce n’est pas encore la bonne phrase : écoutez d’abord, puis répétez lentement.");
+        if (needs && !ac) tips.push("Ce téléphone n’a pas laissé analyser le son : " + [needRR ? "le r roulé" : "", needJ ? "la jota" : ""].filter(Boolean).join(" et ") + " n’ont pas pu être vérifiés.");
         try { navigator.vibrate && navigator.vibrate(ok ? [40, 40, 40, 40, 120] : [220]); } catch (e) {}
         sh.className = "lx-sheet " + (ok ? "good" : "bad");
         const face = url ? '<img class="jface" src="' + url + '" alt="">' : (ok ? FACE_OK : FACE_KO);
         const bubs = (ok ? ["¡Olé!", "¡Muy bien!", "bravo"] : ["Aïe !", "ouille", "hein ?"]).map((b, n) => '<span class="bub b' + (n + 1) + '">' + b + '</span>').join("");
         sh.innerHTML = head + '<div class="ph-head">' + face + (ok ? "" : '<span class="hand l">' + HAND + '</span><span class="hand r">' + HAND + '</span>') + bubs + '</div>'
           + '<b class="vt">' + esc(tx(ok ? "lexique.bien" : "lexique.mal", ok ? "¡Muy bien!" : "Aïe…")) + '</b><div class="small muted">' + esc(tx(ok ? "lexique.bien sous-titre" : "lexique.mal sous-titre", ok ? "Noé est content." : "Céline se bouche les oreilles.")) + '</div>'
-          + '<div class="acc"><span>Accent</span><div class="bar"><i style="--w:' + A.note + '%"></i></div><b>' + A.note + '/100</b></div>'
-          + (ok ? '' : '<div class="tip">' + (A.sim >= 0.75 ? 'Les mots sont bons, c’est l’accent qui coince : écoutez et imitez la musique de la phrase.' : 'Ce n’est pas encore la bonne phrase : écoutez d’abord, puis répétez lentement.') + '</div>')
-          + '<div class="heard">J’ai entendu : « ' + esc(got[0]) + ' »</div>'
+          + '<div class="acc"><span>Accent</span><div class="bar"><i style="--w:' + note + '%"></i></div><b>' + note + '/100</b></div>'
+          + (checks.length ? '<div class="snd">' + checks.map(([k, v]) => '<span class="' + (v ? "y" : "n") + '">' + k + (v ? " ✓" : " ✗") + '</span>').join("") + '</div>' : '')
+          + tips.map(t => '<div class="tip">' + esc(t) + '</div>').join("")
+          + (got.length ? '<div class="heard">J’ai entendu : « ' + esc(got[0]) + ' »</div>' : '<div class="heard">J’ai analysé le son de votre voix.</div>')
           + '<div class="row">' + (ok ? '<button type="button" class="btn sm" id="pr-next">' + (lexFlat[i + 1] ? "Mot suivant" : "Terminer") + '</button><button type="button" class="btn ghost sm" id="pr-again">Encore</button>' : '<button type="button" class="btn sm" id="pr-again">Réessayer</button><button type="button" class="btn ghost sm" id="pr-say">Écouter d’abord</button><button type="button" class="btn ghost sm" id="pr-x">Fermer</button>') + '</div>';
+        if (needs && D.vote) { try { fetch(D.vote, { method: "POST", mode: "no-cors", body: new URLSearchParams({ k: KEY, qui: qui || "?", type: "avis", choix: "PRON", options: "", texte: [es, "note " + note, ac ? "rr " + ac.trill + " j " + ac.jota : "son non analysé", "conf " + (conf || 0).toFixed(2), got[0] || ""].join(" | ").slice(0, 300) }) }).catch(() => {}); } catch (e) {} }
       }
       const a = $("#pr-again"), sy = $("#pr-say"), x = $("#pr-x"), nx = $("#pr-next");
       if (nx) nx.onclick = () => lexFlat[i + 1] ? prOpen(i + 1) : close();
       if (a) a.onclick = () => prOpen(i); if (sy) sy.onclick = () => say(es); if (x) x.onclick = close;
     };
-    try { prRec.start(); } catch (e) { fail = "La reconnaissance vocale ne démarre pas sur ce téléphone."; prRec.onend(); }
+    if (!SR) { if (rec) setTimeout(finish, 4000); return; }
+    prRec = new SR(); prRec.lang = "es-ES"; prRec.interimResults = false; prRec.continuous = false; prRec.maxAlternatives = 5;
+    prRec.onresult = e => { const r0 = Array.from(e.results[0] || []); got = r0.map(a => a.transcript); conf = r0.length ? (+r0[0].confidence || 0) : 0; };
+    prRec.onerror = e => { code = e.error; fail = (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "audio-capture") ? "Le micro n’est pas accessible sur ce téléphone." : (e.error === "no-speech" ? "Je n’ai rien entendu." : ""); };
+    prRec.onend = () => {
+      if (box.hidden || done) return;
+      // si le téléphone ne permet pas les deux en même temps, on finit l'écoute avec l'enregistreur seul
+      if (!got.length && rec && rec.ok && (code === "audio-capture" || code === "aborted" || code === "network")) { setTimeout(finish, 3500); return; }
+      setTimeout(finish, rec ? 250 : 0);
+    };
+    try { prRec.start(); } catch (e) { fail = "La reconnaissance vocale ne démarre pas sur ce téléphone."; if (rec) setTimeout(finish, 4000); else finish(); }
   }
   function renderLex() {
     if (lexDone) return; lexDone = true;
