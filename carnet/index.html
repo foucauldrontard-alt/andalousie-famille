@@ -84,6 +84,13 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;letter-spacin
 @keyframes handr{from{transform:translateX(70px) rotate(30deg) scaleX(-1);opacity:0}to{transform:translateX(-26px) rotate(-8deg) scaleX(-1);opacity:1}}
 @keyframes pressl{0%,100%{transform:translateX(26px) rotate(8deg)}50%{transform:translateX(30px) rotate(4deg)}}
 @keyframes pressr{0%,100%{transform:translateX(-26px) rotate(-8deg) scaleX(-1)}50%{transform:translateX(-30px) rotate(-4deg) scaleX(-1)}}
+.acc{display:flex;align-items:center;gap:10px;max-width:300px;margin:10px auto 0;font-size:13px;font-weight:600;color:var(--muted)}
+.acc .bar{flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.acc .bar i{display:block;height:100%;border-radius:99px;background:#8d3d1f;width:0;animation:accw 1s .4s ease-out forwards}
+.lx-sheet.good .acc .bar i{background:var(--olive)}
+@keyframes accw{to{width:var(--w)}}
+.acc b{font-family:var(--serif);font-size:18px;color:var(--ink);min-width:62px;text-align:right}
+.lx-sheet .tip{font-size:14px;color:#5b4c40;margin-top:8px}
 .lx-sheet.good .bub{color:var(--olive);animation:bub 1.7s infinite}
 .lx-sheet.bad .bub{color:#8d3d1f;animation:bub 1.6s infinite}
 .sec .ornament{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
@@ -1076,6 +1083,11 @@ section[hidden]{display:none}
     heard.map(pnorm).filter(Boolean).forEach(h => vs.forEach(v => { if (open && h.startsWith(v)) best = 1; const r = 1 - lev(v, h) / Math.max(v.length, h.length); if (r > best) best = r; }));
     return best;
   }
+  function accent(target, heard, conf) {
+    const top = pscore(target, heard.slice(0, 1)), any = pscore(target, heard), sim = Math.max(top, any - 0.15);
+    const c = conf > 0 && conf <= 1 ? conf : 0.85;
+    return { sim, note: Math.round(Math.max(0, Math.min(1, sim * sim * (0.35 + 0.65 * c))) * 100) };
+  }
   const imgKey = (k, def) => { const raw = tx(k, ""); return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(raw) ? raw : okUrl(raw, def || ""); };
   let lexFlat = [], prRec = null;
   function prOpen(i) {
@@ -1087,21 +1099,23 @@ section[hidden]{display:none}
     sh.className = "lx-sheet";
     sh.innerHTML = head + '<div class="lx-listen">' + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div><div class="heard">Je vous écoute… dites-le en espagnol.</div><div class="row"><button type="button" class="btn ghost sm" id="pr-x">Annuler</button></div>';
     $("#pr-x").onclick = close;
-    let got = [], fail = "";
+    let got = [], fail = "", conf = 0;
     prRec = new SR(); prRec.lang = "es-ES"; prRec.interimResults = false; prRec.continuous = false; prRec.maxAlternatives = 5;
-    prRec.onresult = e => { got = Array.from(e.results[0] || []).map(a => a.transcript); };
+    prRec.onresult = e => { const r0 = Array.from(e.results[0] || []); got = r0.map(a => a.transcript); conf = r0.length ? (+r0[0].confidence || 0) : 0; };
     prRec.onerror = e => { fail = (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "audio-capture") ? "Le micro n’est pas accessible sur ce téléphone." : (e.error === "no-speech" ? "Je n’ai rien entendu." : ""); };
     prRec.onend = () => {
       if (box.hidden) return;
       if (!got.length) { sh.innerHTML = head + '<div class="heard">' + esc(fail || "Je n’ai rien entendu.") + '</div><div class="row"><button type="button" class="btn sm" id="pr-again">Réessayer</button><button type="button" class="btn ghost sm" id="pr-say">Écouter</button><button type="button" class="btn ghost sm" id="pr-x">Fermer</button></div>'; }
       else {
-        const ok = pscore(es, got) >= 0.72, url = imgKey(ok ? "lexique.photo bien" : "lexique.photo mal");
+        const A = accent(es, got, conf), ok = A.note >= 75, url = imgKey(ok ? "lexique.photo bien" : "lexique.photo mal");
         try { navigator.vibrate && navigator.vibrate(ok ? [40, 40, 40, 40, 120] : [220]); } catch (e) {}
         sh.className = "lx-sheet " + (ok ? "good" : "bad");
         const face = url ? '<img class="jface" src="' + url + '" alt="">' : (ok ? FACE_OK : FACE_KO);
         const bubs = (ok ? ["¡Olé!", "¡Muy bien!", "bravo"] : ["Aïe !", "ouille", "hein ?"]).map((b, n) => '<span class="bub b' + (n + 1) + '">' + b + '</span>').join("");
         sh.innerHTML = head + '<div class="ph-head">' + face + (ok ? "" : '<span class="hand l">' + HAND + '</span><span class="hand r">' + HAND + '</span>') + bubs + '</div>'
           + '<b class="vt">' + esc(tx(ok ? "lexique.bien" : "lexique.mal", ok ? "¡Muy bien!" : "Aïe…")) + '</b><div class="small muted">' + esc(tx(ok ? "lexique.bien sous-titre" : "lexique.mal sous-titre", ok ? "Noé est content." : "Céline se bouche les oreilles.")) + '</div>'
+          + '<div class="acc"><span>Accent</span><div class="bar"><i style="--w:' + A.note + '%"></i></div><b>' + A.note + '/100</b></div>'
+          + (ok ? '' : '<div class="tip">' + (A.sim >= 0.75 ? 'Les mots sont bons, c’est l’accent qui coince : écoutez et imitez la musique de la phrase.' : 'Ce n’est pas encore la bonne phrase : écoutez d’abord, puis répétez lentement.') + '</div>')
           + '<div class="heard">J’ai entendu : « ' + esc(got[0]) + ' »</div>'
           + '<div class="row">' + (ok ? '<button type="button" class="btn sm" id="pr-next">' + (lexFlat[i + 1] ? "Mot suivant" : "Terminer") + '</button><button type="button" class="btn ghost sm" id="pr-again">Encore</button>' : '<button type="button" class="btn sm" id="pr-again">Réessayer</button><button type="button" class="btn ghost sm" id="pr-say">Écouter d’abord</button><button type="button" class="btn ghost sm" id="pr-x">Fermer</button>') + '</div>';
       }
