@@ -176,6 +176,15 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;letter-spacin
 .vres .row{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:6px}
 .vres .bar{grid-column:1 / -1;margin:2px 0 0}
 nav.tabs button.lock{opacity:.4}
+.vote-fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(78px + var(--safe-b));z-index:19;background:var(--olive);color:#fff;border:0;border-radius:999px;padding:11px 18px 11px 14px;font:600 14.5px var(--sans);box-shadow:0 10px 24px -10px rgba(40,50,20,.75);display:flex;align-items:center;gap:9px;white-space:nowrap;animation:fabin .45s cubic-bezier(.2,1.4,.4,1)}
+.vote-fab[hidden]{display:none}
+.vote-fab .vf-dot{width:9px;height:9px;border-radius:50%;background:#F5E8C8;animation:vfp 1.4s infinite}
+@keyframes vfp{0%{box-shadow:0 0 0 0 rgba(245,232,200,.8)}70%{box-shadow:0 0 0 9px rgba(245,232,200,0)}100%{box-shadow:0 0 0 0 rgba(245,232,200,0)}}
+@keyframes fabin{from{opacity:0;transform:translateX(-50%) translateY(16px)}to{opacity:1;transform:translateX(-50%)}}
+.vote-fab:not([hidden]) ~ .toast{bottom:calc(136px + var(--safe-b))}
+body.has-fab main{padding-bottom:calc(150px + var(--safe-b))}
+#vote-tile.flash{animation:vflash 1.6s ease-out}
+@keyframes vflash{0%,40%{box-shadow:0 0 0 4px var(--olive)}100%{box-shadow:0 0 0 0 rgba(95,110,53,0)}}
 .lect{list-style:none;margin:10px 0 14px}
 .lect li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
 .lect li:last-child{border-bottom:0}
@@ -342,6 +351,7 @@ section[hidden]{display:none}
   <button type="button" data-v="jours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Jour par jour</button>
   <button type="button" data-v="charte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Charte<i class="dot" id="nav-dot" hidden></i></button>
 </div></nav>
+<button type="button" class="vote-fab" id="vote-fab" hidden><span class="vf-dot"></span>Voter pour l’option entre grands</button>
 <div class="toast" id="toast"></div>
 </div>
 
@@ -642,6 +652,7 @@ section[hidden]{display:none}
   }
   document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => { if (!isOpen() && b.dataset.v === "jours") toast("Le détail s’ouvre après avoir pris la charte."); location.hash = b.dataset.v === "home" ? "" : b.dataset.v; if (b.dataset.v === "home") route(); }));
   window.addEventListener("hashchange", route);
+  $("#vote-fab").onclick = () => { if (location.hash.replace("#", "")) location.hash = ""; else route(); setTimeout(() => { const t = $("#vote-tile"); if (!t || t.hidden) return; t.scrollIntoView({ behavior: "smooth", block: "start" }); t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash"); }, 160); };
   let tt;
   function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 2600); }
   function petals() {
@@ -924,7 +935,7 @@ section[hidden]{display:none}
   function renderVote() {
     const el = $("#vote-tile"); const { adults, kids } = people();
     const adult = qui && (adults.some(a => norm(a) === norm(qui)) || !kids.some(k => norm(k) === norm(qui)));
-    el.hidden = !(isOpen() && adult); if (el.hidden) return;
+    el.hidden = !(isOpen() && adult); const fab = $("#vote-fab"); if (fab) { fab.hidden = el.hidden || !!voteMap()[norm(qui)]; document.body.classList.toggle("has-fab", !fab.hidden); } if (el.hidden) return;
     const M = voteMap(), mine = M[norm(qui)], opts = VOPTS.map(([k, t, x, p], j) => [k, tx("vote.option " + (j + 1) + " titre", t), tx("vote.option " + (j + 1) + " texte", x), tx("vote.option " + (j + 1) + " surcoût", p)]);
     const all = Object.values(M), total = all.length, voters = all.map(v => v.qui);
     el.innerHTML = `<div class="eyebrow">${esc(tx("vote.surtitre", "À décider entre adultes"))}</div>
