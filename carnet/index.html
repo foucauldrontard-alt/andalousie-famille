@@ -153,6 +153,29 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;letter-spacin
 .spirit .ref{display:block;font-family:var(--sans);font-style:normal;font-size:13px;color:var(--muted);margin-top:6px}
 .spirit .saint{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:15px}
 .spirit .cross{position:absolute;right:16px;top:14px;color:var(--gold);opacity:.6}
+.fc-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.fc-chips span{font-size:13px;font-weight:600;color:var(--olive);background:var(--olive-soft);border-radius:999px;padding:5px 11px}
+.fc-gal{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:8px -18px 0;padding:4px 18px 10px;scrollbar-width:none}
+.fc-gal::-webkit-scrollbar{display:none}
+.fc-ph{flex:none;width:84%;scroll-snap-align:center;border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 22px -14px rgba(60,35,15,.5);cursor:zoom-in;text-align:left;padding:0}
+.fc-ph i{display:block;height:230px;background:#cbb79a center/cover no-repeat}
+.fc-ph span{display:block;padding:10px 13px 11px;font-size:14px;line-height:1.35}
+.fc-ph small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+.fc-hint{font-size:12.5px;color:var(--muted);text-align:center}
+.fc-steps{display:grid;gap:10px;counter-reset:st}
+.fc-steps div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px 50px;position:relative}
+.fc-steps div:before{counter-increment:st;content:counter(st);position:absolute;left:13px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px}
+.fc-steps b{display:block;font-family:var(--serif);font-size:16px}
+.fc-box{position:fixed;inset:0;z-index:45;background:rgba(15,10,6,.94);display:flex;flex-direction:column;justify-content:center;animation:fade .2s}
+.fc-box[hidden]{display:none}
+.fc-box img{width:100%;max-height:72vh;object-fit:contain}
+.fc-box .cap{color:#fff;text-align:center;padding:12px 20px 0;font-size:15px}
+.fc-box .cap small{display:block;opacity:.65;font-size:11.5px;margin-top:4px}
+.fc-box .cap small a{color:inherit}
+.fc-box button{position:absolute;color:#fff;background:rgba(255,255,255,.14);border:0;border-radius:50%;width:44px;height:44px;font-size:22px}
+.fc-box .x{top:calc(14px + env(safe-area-inset-top));right:14px}
+.fc-box .p{left:10px;top:50%}
+.fc-box .n{right:10px;top:50%}
 .kids{background:var(--azul-soft);border-radius:18px;padding:16px 18px}
 .kids h3{color:var(--azul)}
 .kids .word{display:inline-flex;gap:8px;align-items:baseline;background:#fff;border-radius:10px;padding:6px 10px;margin-top:10px;font-size:15px}
@@ -367,6 +390,11 @@ section[hidden]{display:none}
     <div class="wrap" id="day"></div>
   </section>
 
+  <!-- FINCA -->
+  <section id="v-finca" hidden>
+    <div class="wrap" id="finca"></div>
+  </section>
+
   <!-- LEXIQUE -->
   <section id="v-lexique" hidden>
     <div class="wrap">
@@ -420,11 +448,13 @@ section[hidden]{display:none}
 
 <nav class="tabs"><div class="in">
   <button type="button" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V8l8-4 8 4v11"/><path d="M9 19v-5a3 3 0 0 1 6 0v5"/></svg>Programme</button>
+  <button type="button" data-v="finca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 20v-8l7-5 7 5v8"/><circle cx="12" cy="14" r="2.5"/><path d="M12 7V3"/></svg>La finca</button>
   <button type="button" data-v="jours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Jour par jour</button>
   <button type="button" data-v="lexique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>Lexique</button>
   <button type="button" data-v="charte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Charte<i class="dot" id="nav-dot" hidden></i></button>
 </div></nav>
 <button type="button" class="vote-fab" id="vote-fab" hidden><span class="vf-dot"></span>Voter pour l’option entre grands</button>
+<div class="fc-box" id="fc-box" hidden><button type="button" class="x" aria-label="Fermer">✕</button><button type="button" class="p" aria-label="Précédente">‹</button><button type="button" class="n" aria-label="Suivante">›</button><img alt=""><div class="cap"></div></div>
 <div class="lx-pr" id="lx-pr" hidden><div class="lx-sheet" id="lx-sheet"></div></div>
 <div class="toast" id="toast"></div>
 </div>
@@ -535,6 +565,47 @@ section[hidden]{display:none}
       ["¡Qué arte!", "Quel talent ! Trop fort !"], ["Miarma", "Mon cœur (de mi alma, à Séville)"], ["¡Olé!", "Bravo ! (au flamenco)"]
     ]]
   ];
+  const FINCA_PHOTOS = [
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Benadalid%2C_29493%2C_M%C3%A1laga%2C_Spain_-_panoramio_%281%29.jpg/1280px-Benadalid%2C_29493%2C_M%C3%A1laga%2C_Spain_-_panoramio_%281%29.jpg", "Benadalid, accroché à la montagne", "logopop, CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Benadalid,_29493,_M%C3%A1laga,_Spain_-_panoramio_(1).jpg"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Benadalid%2C_29493%2C_M%C3%A1laga%2C_Spain_-_panoramio_%285%29.jpg/1280px-Benadalid%2C_29493%2C_M%C3%A1laga%2C_Spain_-_panoramio_%285%29.jpg", "Le village dans son écrin de montagnes", "logopop, CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Benadalid,_29493,_M%C3%A1laga,_Spain_-_panoramio_(5).jpg"],
+    ["https://upload.wikimedia.org/wikipedia/commons/8/82/Street_in_Benadalid.jpg", "Une ruelle blanchie à la chaux", "Isaac, CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Street_in_Benadalid.jpg"],
+    ["https://upload.wikimedia.org/wikipedia/commons/6/6f/Castillo_de_Benadalid_1983.jpg", "Le château des Quatre Tours, devenu le cimetière du village", "Brian Harrington Spier, CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Castillo_de_Benadalid_1983.jpg"],
+    ["https://upload.wikimedia.org/wikipedia/commons/6/69/PiedrasMolinoAceite%281%29.jpg", "Meules d’un ancien moulin à huile : c’est avec des pierres comme celles-ci qu’on écrasait les olives", "Valle de Aves, CC0", "https://commons.wikimedia.org/wiki/File:PiedrasMolinoAceite(1).jpg"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Benadalid%2C_29493%2C_M%C3%A1laga%2C_Spain_-_panoramio.jpg/1280px-Benadalid%2C_29493%2C_M%C3%A1laga%2C_Spain_-_panoramio.jpg", "Les crêtes de la Serranía de Ronda", "logopop, CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Benadalid,_29493,_M%C3%A1laga,_Spain_-_panoramio.jpg"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Benadalid%2C_29493%2C_M%C3%A1laga%2C_Spain_-_panoramio_%283%29.jpg/1280px-Benadalid%2C_29493%2C_M%C3%A1laga%2C_Spain_-_panoramio_%283%29.jpg", "Pins et rochers au-dessus du village", "logopop, CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Benadalid,_29493,_M%C3%A1laga,_Spain_-_panoramio_(3).jpg"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/GenalDesMorgens.jpg/1280px-GenalDesMorgens.jpg", "Brume du matin sur la vallée du Genal", "shoplifter_too, CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:GenalDesMorgens.jpg"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/DSC06759-Valle_del_Genal-Malaga.jpg/1280px-DSC06759-Valle_del_Genal-Malaga.jpg", "La vallée du Genal vue de Jubrique", "Rafael Tello, CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:DSC06759-Valle_del_Genal-Malaga.jpg"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Valle_del_Genal_21.jpg/1280px-Valle_del_Genal_21.jpg", "Routes de montagne et sommets enneigés au loin", "jbdodane, CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Valle_del_Genal_21.jpg"],
+    ["https://upload.wikimedia.org/wikipedia/commons/a/a0/Valle_del_Genal_alcornoques.jpg", "Les chênes-lièges de la vallée", "Por los caminos de Málaga, CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Valle_del_Genal_alcornoques.jpg"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Valle_del_Genal_goat.jpg/1280px-Valle_del_Genal_goat.jpg", "Une chèvre de la vallée", "Cyril Doussin, CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Valle_del_Genal_goat.jpg"],
+    ["https://upload.wikimedia.org/wikipedia/commons/7/78/Valle_del_Genal_piglets.jpg", "Des porcelets de cochon ibérique", "Cyril Doussin, CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Valle_del_Genal_piglets.jpg"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Valle_del_Genal_08.jpg/1280px-Valle_del_Genal_08.jpg", "En automne, les châtaigniers virent au cuivre", "Juan Pablo Olmo, CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Valle_del_Genal_08.jpg"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Valle_del_Genal_07.jpg/1280px-Valle_del_Genal_07.jpg", "La « forêt de cuivre » de la vallée du Genal", "Juan Pablo Olmo, CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Valle_del_Genal_07.jpg"],
+    ["https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Valle_del_Genal_11.jpg/1280px-Valle_del_Genal_11.jpg", "Châtaigniers et oliviers sur les pentes", "Juan Pablo Olmo, CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Valle_del_Genal_11.jpg"]
+  ];
+  const FINCA_TXT = {
+    moulin: [
+      "La finca est installée dans un ancien moulin à huile, une *almazara*, qui avait été transformé en petit musée de l’huile avant de devenir un hôtel. Il a été rénové en gardant au maximum son architecture d’origine, et des pièces de l’ancien moulin servent encore de décor.",
+      "Dans le grand salon trône une meule de pierre qui aurait plus de deux cents ans. Autour : un salon avec cheminée pour les soirées d’hiver, une bibliothèque, une salle à manger, une terrasse sur la vallée, un potager bio et une petite ferme.",
+      "C’est une famille de Benadalid qui tient la maison, avec l’envie de faire découvrir la vie, les coutumes et la nature de la Serranía de Ronda. Elle possède aussi, à cinq kilomètres du village, un vaste domaine de chênes verts, de châtaigniers et de pins."
+    ],
+    huile: [
+      ["La récolte", "On cueille les olives en hiver, de novembre à février : nous arrivons juste à la fin de la saison."],
+      ["Les meules", "De lourdes meules de pierre tournent dans un bassin et écrasent les olives, noyaux compris, en une pâte épaisse."],
+      ["La presse", "La pâte est étalée sur des disques tressés en sparte, les *capachos*, empilés puis pressés très fort."],
+      ["L’huile remonte", "Le jus qui coule mélange huile et eau. On le laisse reposer : l’huile, plus légère, remonte à la surface et on la recueille."]
+    ],
+    village: [
+      "Benadalid est un petit village blanc de la vallée du Genal, perché à 668 mètres d’altitude, où vivent environ deux cents habitants. Selon la tradition, son nom vient de l’arabe *Beni Jalid*, « les fils de Jalid », une tribu berbère installée ici au Moyen Âge.",
+      "Le village passe aux mains de la Castille en 1485, juste après la prise de Ronda par les Rois catholiques.",
+      "Son monument le plus connu est le château dit « des Quatre Tours » : une forteresse carrée flanquée de tours rondes, peut-être d’origine romaine puis arabe, reconstruite au XVIIe siècle. Depuis le XIXe siècle, il abrite… le cimetière du village, à l’intérieur des remparts.",
+      "Chaque été, en août, le château sert de décor à la fête des Maures et des Chrétiens, qui met en scène les combats d’autrefois. Juste à côté, la croix du Humilladero date de 1776, et l’église San Isidoro, du début du XVIe siècle, a gardé sa porte mudéjare."
+    ],
+    vallee: [
+      "Le Genal a creusé une vallée couverte de forêts : chênes-lièges, chênes verts, pins et surtout châtaigniers. À l’automne, les châtaigniers virent au cuivre, d’où le surnom de « forêt de cuivre ». En février, ils seront encore nus, mais les amandiers seront peut-être en fleur et les oliviers toujours verts.",
+      "On y croise des chèvres, des cochons ibériques élevés sous les chênes, et une quinzaine de villages blancs reliés par de vieux chemins muletiers, dont celui que nous prendrons le vendredi jusqu’à Benalauría."
+    ]
+  };
   const DAYS = [
     {
       id: "mar", date: "2027-02-23", jour: "Mardi", num: 23, prog: "Mardi 23 février",
@@ -769,23 +840,24 @@ section[hidden]{display:none}
     if (t < dOf(DAYS[0].date).getTime()) return { i: 0, during: false, before: true };
     return { i: DAYS.length - 1, during: false, after: true };
   }
-  const VIEWS = ["home", "jours", "lexique", "charte"];
+  const VIEWS = ["home", "finca", "jours", "lexique", "charte"];
   const isOpen = () => mine.length > 0 || !!(qui && engaged()[norm(qui)]);
-  function refreshLock() { const o = isOpen(); document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("lock", !o && (b.dataset.v === "jours" || b.dataset.v === "lexique"))); $("#gate-banner").hidden = o; const ct = $("#cta-detail"); if (ct) ct.hidden = o; }
+  function refreshLock() { const o = isOpen(); document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("lock", !o && ["jours", "lexique", "finca"].includes(b.dataset.v))); $("#gate-banner").hidden = o; const ct = $("#cta-detail"); if (ct) ct.hidden = o; }
   function show(v, sub) {
     if (!VIEWS.includes(v)) v = "home";
-    if (!isOpen() && (v === "jours" || v === "lexique")) v = "charte";
+    if (!isOpen() && ["jours", "lexique", "finca"].includes(v)) v = "charte";
     VIEWS.forEach(x => { const el = $("#v-" + x); el.hidden = x !== v; if (x === v) { el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); } });
     document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
     if (v === "jours") renderDay(sub || dayId || DAYS[currentDay().i].id);
     if (v === "lexique") renderLex();
+    if (v === "finca") renderFinca();
     window.scrollTo(0, 0);
   }
   function route() {
     const h = location.hash.replace(/^#/, "").split("/");
     show(h[0] || "home", h[1]);
   }
-  document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => { if (!isOpen() && (b.dataset.v === "jours" || b.dataset.v === "lexique")) toast(b.dataset.v === "lexique" ? "Le lexique s’ouvre après avoir pris la charte." : "Le détail s’ouvre après avoir pris la charte."); location.hash = b.dataset.v === "home" ? "" : b.dataset.v; if (b.dataset.v === "home") route(); }));
+  document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => { if (!isOpen() && ["jours", "lexique", "finca"].includes(b.dataset.v)) toast(b.dataset.v === "lexique" ? "Le lexique s’ouvre après avoir pris la charte." : b.dataset.v === "finca" ? "La page de la finca s’ouvre après avoir pris la charte." : "Le détail s’ouvre après avoir pris la charte."); location.hash = b.dataset.v === "home" ? "" : b.dataset.v; if (b.dataset.v === "home") route(); }));
   window.addEventListener("hashchange", route);
   $("#vote-fab").onclick = () => { if (location.hash.replace("#", "")) location.hash = ""; else route(); setTimeout(() => { const t = $("#vote-tile"); if (!t || t.hidden) return; t.scrollIntoView({ behavior: "smooth", block: "start" }); t.classList.remove("flash"); void t.offsetWidth; t.classList.add("flash"); }, 160); };
   let tt;
@@ -1067,6 +1139,49 @@ section[hidden]{display:none}
   let myVotes = store.get(VOTE_KEY, {});
   const VOPTS = [["DINER", "Un dîner au restaurant à Ronda", "Un dîner entre adultes au restaurant à Ronda, pendant que les enfants sont gardés à la finca.", "≈ 300 € par couple avec enfants (garde comprise) · ≈ 105 € pour un adulte seul"], ["DEGUST", "Une activité le jeudi après-midi", "Un moment entre nous, par exemple une dégustation, pendant que les enfants sont gardés et animés par des professionnelles certifiées.", "≈ 240 € par couple avec enfants (garde comprise) · ≈ 80 € pour un adulte seul"], ["LES2", "Les deux", "Le dîner au restaurant à Ronda et l’activité du jeudi après-midi.", "≈ 540 € par couple avec enfants (garde comprise) · ≈ 185 € pour un adulte seul"]];
   function voteMap() { const m = {}; (D.adv || []).forEach(v => { m[norm(v.qui)] = v; }); Object.entries(myVotes).forEach(([k, v]) => { m[k] = v; }); return m; }
+  function fincaPhotos() {
+    const T = D.textes || {}, own = [];
+    for (let j = 1; j <= 20; j++) { const u = imgKey("finca.photo " + j); if (u) own.push([u, tx("finca.photo " + j + " légende", "La finca Almejí"), tx("finca.photo " + j + " crédit", ""), ""]); }
+    return own.concat(FINCA_PHOTOS);
+  }
+  function renderFinca() {
+    const mtx = (k, d) => { const v = String((D.textes || {})[k] || "").trim(); return v === "-" ? "" : md(v || d); };
+    const P = fincaPhotos(), cover = P[0];
+    const paras = (k, arr) => arr.map((t, j) => mtx("finca." + k + " " + (j + 1), t)).filter(Boolean).map(t => "<p>" + t + "</p>").join("");
+    const steps = FINCA_TXT.huile.map(([t, x], j) => [mtx("finca.huile " + (j + 1) + " titre", t), tx("finca.huile " + (j + 1) + " texte", x)]).filter(([t, x]) => t || x);
+    const chips = list("finca.atout ", ["Ancien moulin à huile", "18 chambres", "Rien que pour nous", "668 m d’altitude", "≈ 200 habitants"]);
+    $("#finca").innerHTML = `
+      <div class="cover" style="background-image:url('${cover[0]}')"><div class="cap"><small>${esc(mtx("finca.surtitre", "Notre maison du 23 au 27 février"))}</small><h2>${esc(tx("finca.titre", "La finca Almejí"))}</h2></div></div>
+      <p class="lede">${tx("finca.introduction", "Un ancien moulin à huile au cœur de Benadalid, village blanc de la vallée du Genal, rien que pour nous pendant quatre nuits.")}</p>
+      <div class="fc-chips">${chips.map(t => `<span>${esc(t)}</span>`).join("")}</div>
+      <div class="sec"><h2>En images</h2><span class="ornament"></span></div>
+      <div class="fc-gal" id="fc-gal">${P.map(([u, l, cr], j) => `<button type="button" class="fc-ph" data-j="${j}"><i style="background-image:url('${u}')"></i><span>${esc(l)}${cr ? `<small>Photo : ${esc(cr)}</small>` : ""}</span></button>`).join("")}</div>
+      <p class="fc-hint">Faites glisser pour voir les ${P.length} photos, touchez-en une pour l’agrandir.</p>
+      <div class="sec"><h2>Un moulin devenu maison</h2><span class="ornament"></span></div>
+      <div class="story">${paras("moulin", FINCA_TXT.moulin)}</div>
+      <div class="sec"><h2>Comment on faisait l’huile</h2><span class="ornament"></span></div>
+      <div class="fc-steps">${steps.map(([t, x]) => `<div><b>${esc(t)}</b>${x}</div>`).join("")}</div>
+      <div class="kids" style="margin-top:14px"><h3>Le défi des enfants</h3><p>${mtx("finca.défi enfants", "Retrouver dans la maison au moins trois objets de l’ancien moulin, et demander à nos hôtes à quoi ils servaient.")}</p><span class="word"><b>el molino</b><span>le moulin</span></span></div>
+      <div class="sec"><h2>Benadalid, notre village</h2><span class="ornament"></span></div>
+      <div class="story">${paras("village", FINCA_TXT.village)}</div>
+      <div class="sec"><h2>La vallée du Genal</h2><span class="ornament"></span></div>
+      <div class="story">${paras("vallée", FINCA_TXT.vallee)}</div>
+      <div class="sec"><h2>Pratique</h2><span class="ornament"></span></div>
+      <div class="tile small">
+        <p><b>Adresse :</b> Calle Harina, 29493 Benadalid (Málaga). <a href="https://www.google.com/maps/search/?api=1&query=Hotel+Finca+Almej%C3%AD+Benadalid" target="_blank" rel="noopener">Voir sur la carte →</a></p>
+        <p style="margin-top:8px">${mtx("finca.pratique", "Les rues du village sont très étroites : on suit les indications de l’hôtel pour se garer.")}</p>
+        <p style="margin-top:8px"><a href="https://hotelalmeji.com/" target="_blank" rel="noopener">Le site de l’hôtel →</a></p>
+      </div>
+      <p class="small muted" style="margin-top:10px">Photos : Wikimedia Commons, auteurs et licences indiqués sous chaque photo.</p>`;
+    const box = $("#fc-box"), img = box.querySelector("img"), cap = box.querySelector(".cap"); let cur = 0, x0 = null;
+    const showP = j => { cur = (j + P.length) % P.length; const [u, l, cr, pg] = P[cur]; img.src = u; cap.innerHTML = esc(l) + (cr ? `<small>${pg ? `<a href="${pg}" target="_blank" rel="noopener">` : ""}Photo : ${esc(cr)}${pg ? "</a>" : ""} · ${cur + 1}/${P.length}</small>` : `<small>${cur + 1}/${P.length}</small>`); };
+    $("#fc-gal").querySelectorAll(".fc-ph").forEach(b => b.onclick = () => { showP(+b.dataset.j); box.hidden = false; });
+    box.querySelector(".x").onclick = () => { box.hidden = true; };
+    box.querySelector(".p").onclick = () => showP(cur - 1);
+    box.querySelector(".n").onclick = () => showP(cur + 1);
+    box.ontouchstart = e => { x0 = e.touches[0].clientX; };
+    box.ontouchend = e => { if (x0 === null) return; const d = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(d) > 40) showP(cur + (d < 0 ? 1 : -1)); };
+  }
   let lexDone = false;
   const SAY_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
   function say(t, btn) {
