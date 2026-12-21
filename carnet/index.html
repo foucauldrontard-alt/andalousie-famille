@@ -136,6 +136,14 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;letter-spacin
 #prep-tile[hidden]{display:none}
 #gate-banner{background:var(--terra-soft);border-color:#ecc7b4}
 #gate-banner[hidden]{display:none}
+.apd{margin:12px 0}
+.apd .eyebrow{display:block}
+.apd h3{font-size:19px;margin:4px 0 8px}
+.apl{list-style:none;font-size:14.5px}
+.apl li{display:grid;grid-template-columns:78px 1fr;gap:8px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.apl li:last-child{border-bottom:0}
+.apl b{font-weight:600;color:var(--terra)}
+#cta-detail[hidden]{display:none}
 #charte-body[hidden],#engs-tile[hidden],#kid-tile[hidden],#perso[hidden]{display:none}
 #perso{background:linear-gradient(180deg,#FFFDF8,#F5E8C8);border-color:#e7cf9a}
 #who-tile .me{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -145,6 +153,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;letter-spacin
 .vopt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;margin-top:10px}
 .vopt b{display:block;font-family:var(--serif);font-size:17px}
 .vopt span{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+.vopt em{display:block;font-style:normal;font-size:13px;font-weight:600;color:var(--terra);margin-top:6px}
 .vopt.on{border-color:var(--terra);background:var(--terra-soft)}
 .vopt.on b:after{content:"  ✓";color:var(--terra)}
 .vres{margin-top:14px;font-size:14px}
@@ -221,28 +230,13 @@ section[hidden]{display:none}
         <div class="count" id="h-count"></div>
       </header>
 
-      <a class="tile" id="prep-tile" href="#priere" hidden><div class="eyebrow">Le voyage a déjà commencé</div><p class="lede" style="margin-top:8px">Dès maintenant, nous demandons pour notre famille les grâces de ce séjour.</p><span class="chev">Les grâces que nous demandons →</span></a>
-
       <div class="tile" id="vote-tile" hidden></div>
 
-      <a class="today" id="today" href="#jours"></a>
-
-      <div class="tile">
-        <div class="eyebrow">Pourquoi ce voyage</div>
-        <p class="lede" style="margin-top:8px" id="pourquoi"></p>
-        <p class="small muted" id="intro-carnet">Ce carnet vous accompagne pendant les cinq jours : un peu d’histoire et d’anecdotes sur chaque lieu, un moment spirituel, un défi pour les enfants, une question à partager le soir, et le programme heure par heure.</p>
-      </div>
+      <div class="sec"><h2>Le programme en bref</h2><span class="ornament"></span></div>
+      <div class="tile" id="cta-detail" hidden><b style="font-family:var(--serif);font-size:18px">Le détail de chaque journée</b><p class="small" style="margin-top:6px">Horaires complets, histoire des lieux et lectures du jour : tout s’ouvre après avoir pris la charte, en trois engagements simples.</p><a class="btn sm" href="#charte" style="margin-top:10px">Lire la charte →</a></div>
+      <div id="apercu"></div>
 
       <div class="tile" id="eng-tile"></div>
-
-      <div class="sec"><h2>La semaine</h2><span class="ornament"></span></div>
-      <div class="tile week" id="week"></div>
-
-      <div class="sec"><h2>Petit lexique</h2><span class="ornament"></span></div>
-      <div class="tile">
-        <p class="small muted">Quelques mots pour saluer et remercier nos hôtes.</p>
-        <div class="lex" id="lex"></div>
-      </div>
 
       <div class="tile small">
         <b>Urgence en Espagne :</b> composez le <b>112</b> (gratuit, depuis n’importe quel téléphone).
@@ -265,7 +259,7 @@ section[hidden]{display:none}
         <p class="pre" id="charte-pre"></p>
       </header>
 
-      <div class="tile" id="gate-banner" hidden><b style="font-family:var(--serif);font-size:18px">Bienvenue dans le carnet du voyage</b><p class="small" style="margin-top:6px">Touchez d’abord votre prénom : votre charte s’affiche. Lisez-la, puis gardez le doigt six secondes sur « Je m’engage ». Le déroulé du voyage, les pages de chaque jour et la prière s’ouvrent juste après.</p></div>
+      <div class="tile" id="gate-banner" hidden><b style="font-family:var(--serif);font-size:18px">Bienvenue dans le carnet du voyage</b><p class="small" style="margin-top:6px">Pour ouvrir le détail du voyage (horaires, histoire des lieux, lectures du jour), touchez votre prénom, lisez les trois engagements, puis gardez le doigt six secondes sur « Je m’engage ».</p></div>
 
       <div class="tile" id="who-tile"></div>
 
@@ -290,48 +284,12 @@ section[hidden]{display:none}
     </div>
   </section>
 
-  <!-- PRIERE -->
-  <section id="v-priere" hidden>
-    <div class="wrap">
-      <header class="charte-head">
-        <div class="eyebrow">Prier ensemble</div>
-        <h1>Un voyage en Carême</h1>
-        <p class="pre" id="priere-intro">Le voyage commence dès à présent. Avant même de partir, nous confions ces jours à Dieu et nous lui demandons, pour notre famille, les grâces dont elle a besoin. Nous partirons pendant la deuxième semaine de Carême ; le vendredi, le chemin de croix de Gaucín et la messe d’action de grâce donneront son cœur au séjour.</p>
-      </header>
-      <div class="sec"><h2>Dès maintenant, jusqu’au départ</h2><span class="ornament"></span></div>
-      <div class="tile">
-        <b style="font-family:var(--serif);font-size:17px">Les grâces que nous demandons</b>
-        <ul class="small" style="margin:10px 0 0 20px" id="graces"></ul>
-      </div>
-      <div class="sec"><h2>Bénédicité</h2><span class="ornament"></span></div>
-      <div class="tile"><p class="prayer">Bénissez-nous, Seigneur,
-bénissez ce repas,
-ceux qui l’ont préparé,
-et procurez du pain à ceux qui n’en ont pas.
-Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. À la finca, on peut aussi la dire en espagnol avec les enfants : <i>« Bendice, Señor, estos alimentos… »</i></p></div>
-      <div class="sec"><h2>En voiture</h2><span class="ornament"></span></div>
-      <div class="tile">
-        <p>Sur les routes de montagne, une dizaine de chapelet par voiture, chaque jour à une intention :</p>
-        <ul class="small" style="margin:10px 0 0 20px" id="intentions"></ul>
-      </div>
-      <div class="sec"><h2>Le soir</h2><span class="ornament"></span></div>
-      <div class="tile">
-        <p>Avant le coucher des enfants, trois questions, en famille ou entre cousins de chambre :</p>
-        <ul class="small" style="margin:10px 0 0 20px">
-          <li><b>Merci</b> : de quoi je veux remercier Dieu aujourd’hui ?</li>
-          <li><b>Pardon</b> : à qui ai-je fait de la peine ?</li>
-          <li><b>S’il te plaît</b> : pour qui je veux prier ce soir ?</li>
-        </ul>
-      </div>
-    </div>
-  </section>
 </main>
 
 <nav class="tabs"><div class="in">
-  <button type="button" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V8l8-4 8 4v11"/><path d="M9 19v-5a3 3 0 0 1 6 0v5"/></svg>Carnet</button>
+  <button type="button" data-v="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V8l8-4 8 4v11"/><path d="M9 19v-5a3 3 0 0 1 6 0v5"/></svg>Programme</button>
   <button type="button" data-v="jours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Jour par jour</button>
   <button type="button" data-v="charte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Charte<i class="dot" id="nav-dot" hidden></i></button>
-  <button type="button" data-v="priere"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M7 8h10"/></svg>Prière</button>
 </div></nav>
 <div class="toast" id="toast"></div>
 </div>
@@ -609,12 +567,12 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
     if (t < dOf(DAYS[0].date).getTime()) return { i: 0, during: false, before: true };
     return { i: DAYS.length - 1, during: false, after: true };
   }
-  const VIEWS = ["home", "jours", "charte", "priere"];
+  const VIEWS = ["home", "jours", "charte"];
   const isOpen = () => mine.length > 0 || !!(qui && engaged()[norm(qui)]);
-  function refreshLock() { const o = isOpen(); document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("lock", !o && b.dataset.v !== "charte")); $("#gate-banner").hidden = o; }
+  function refreshLock() { const o = isOpen(); document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("lock", !o && b.dataset.v === "jours")); $("#gate-banner").hidden = o; const ct = $("#cta-detail"); if (ct) ct.hidden = o; }
   function show(v, sub) {
     if (!VIEWS.includes(v)) v = "home";
-    if (!isOpen()) v = "charte";
+    if (!isOpen() && v === "jours") v = "charte";
     VIEWS.forEach(x => { const el = $("#v-" + x); el.hidden = x !== v; if (x === v) { el.classList.remove("fade"); void el.offsetWidth; el.classList.add("fade"); } });
     document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
     if (v === "jours") renderDay(sub || dayId || DAYS[currentDay().i].id);
@@ -624,7 +582,7 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
     const h = location.hash.replace(/^#/, "").split("/");
     show(h[0] || "home", h[1]);
   }
-  document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => { if (!isOpen() && b.dataset.v !== "charte") toast("Engagez-vous d’abord : le carnet s’ouvre juste après."); location.hash = b.dataset.v === "home" ? "" : b.dataset.v; if (b.dataset.v === "home") route(); }));
+  document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => { if (!isOpen() && b.dataset.v === "jours") toast("Le détail s’ouvre après avoir pris la charte."); location.hash = b.dataset.v === "home" ? "" : b.dataset.v; if (b.dataset.v === "home") route(); }));
   window.addEventListener("hashchange", route);
   let tt;
   function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), 2600); }
@@ -654,20 +612,14 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
   function renderHome() {
     const P = D.parents || "Pope et Tiwa";
     $("#h-sub").textContent = `Un voyage pour dire merci à ${P}.`;
-    $("#pourquoi").textContent = `Cinq jours tous ensemble, trois générations sous le même toit, pour remercier ${P} de tout ce qu’ils nous ont donné, et pour que les liens entre nous, entre nos familles et entre nos enfants, se resserrent pour longtemps.`;
     const c = currentDay(), start = dOf(DAYS[0].date);
     const days = Math.round((start - today0()) / 864e5);
     $("#h-count").innerHTML = c.before ? `<b>${days}</b><span>jour${days > 1 ? "s" : ""} avant le départ<br>du 23 au 27 février 2027</span>`
       : c.during ? `<b>J${c.i + 1}</b><span>sur 5<br>${esc(DAYS[c.i].jour)} ${DAYS[c.i].num} février</span>`
       : `<b>♥</b><span>Le voyage est terminé.<br>Le carnet reste ouvert.</span>`;
     const d = DAYS[c.i];
-    $("#today").href = "#jours/" + d.id;
-    $("#today").innerHTML = `<div class="ph" style="background-image:url('${d.photo}')"><div class="lab"><small>${c.during ? "Aujourd’hui" : c.before ? "Le premier jour" : "Le dernier jour"} · ${esc(d.jour)} ${d.num}</small><b>${esc(d.titre)}</b></div></div><div class="tx"><div class="small muted">${esc(d.bref)}</div><span class="chev">Ouvrir la page du jour →</span></div>`;
-    $("#week").innerHTML = DAYS.map((x, i) => `<a href="#jours/${x.id}" class="${c.during && c.i === i ? "now" : ""}"><span class="d"><small>${x.jour.slice(0, 3)}.</small><b>${x.num}</b></span><span class="t"><b>${esc(x.titre)}</b><span>${esc(x.bref)}</span></span></a>`).join("");
-    $("#lex").innerHTML = LEX.map(([a, b]) => `<div><b>${esc(a)}</b><span>${esc(b)}</span></div>`).join("");
-    $("#prep-tile").hidden = !c.before;
-    $("#graces").innerHTML = GRACES.map(t => `<li>${esc(fill(t, P))}</li>`).join("");
-    $("#intentions").innerHTML = INTENTIONS.map(t => `<li>${esc(fill(t, P))}</li>`).join("");
+    const open = isOpen();
+    $("#apercu").innerHTML = DAYS.map((x, i) => { const rows = (D.prog || []).filter(r => norm(r["Jour"]) === norm(x.prog) && (r["Quoi"] || "").trim() && !/^petit-d/i.test(norm(r["Quoi"]))); return `<div class="tile apd"><span class="eyebrow">${c.during && c.i === i ? "Aujourd’hui · " : ""}${esc(x.jour)} ${x.num} février</span><h3>${esc(x.titre)}</h3>${rows.length ? `<ul class="apl">${rows.map(r => `<li><b>${esc(r["Heure"])}</b><span>${esc(r["Quoi"])}</span></li>`).join("")}</ul>` : `<p class="small muted">${esc(x.bref)}</p>`}${open ? `<a class="chev" href="#jours/${x.id}">Voir le détail →</a>` : `<a class="chev" href="#charte">Le détail, après la charte →</a>`}</div>`; }).join("");
     renderEngTile();
     renderVote();
   }
@@ -698,6 +650,9 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
       <div class="cover" style="background-image:url('${d.photo}')"><a class="credit" href="${d.photoPage}" target="_blank" rel="noopener">Photo : Wikimedia Commons</a>
         <div class="cap"><small>${c.during && c.i === i ? "Aujourd’hui · " : ""}${esc(d.jour)} ${d.num} février</small><h2>${esc(d.titre)}</h2></div></div>
       <p class="lede">${esc(d.lede)}</p>
+      <div class="sec"><h2>Le programme</h2><span class="ornament"></span></div>
+      <div class="tile" style="padding:6px 16px">${tl}</div>
+      <p class="small muted">Horaires indicatifs, tenus à jour par les organisateurs.</p>
       <div class="sec"><h2>L’histoire</h2><span class="ornament"></span></div>
       <div class="story">${d.histoire.map(p => `<p>${p}</p>`).join("")}</div>
       <div class="sec"><h2>Le saviez-vous ?</h2><span class="ornament"></span></div>
@@ -713,28 +668,20 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
       <div class="kids"><h3>Le défi du jour</h3><p>${d.defi}</p><span class="word"><b>${esc(d.mot[0])}</b><span>${esc(d.mot[1])}</span></span></div>
       <div class="sec"><h2>La question du soir</h2><span class="ornament"></span></div>
       <div class="soir"><div class="eyebrow">À partager à table</div><p class="q">${esc(fill(d.soir, P))}</p></div>
-      <div class="sec"><h2>Le programme</h2><span class="ornament"></span></div>
-      <div class="tile" style="padding:6px 16px">${tl}</div>
-      <p class="small muted">Horaires indicatifs, tenus à jour par les organisateurs.</p>
       <div class="nextday">${prev ? `<button type="button" class="btn ghost sm" data-go="${prev.id}">← ${esc(prev.jour)}</button>` : "<span></span>"}${next ? `<button type="button" class="btn sm" data-go="${next.id}">${esc(next.jour)} →</button>` : `<a class="btn sm" href="#charte">La charte →</a>`}</div>`;
     $("#day").querySelectorAll("[data-go]").forEach(b => b.onclick = () => { history.replaceState(null, "", "#jours/" + b.dataset.go); renderDay(b.dataset.go); window.scrollTo(0, 0); });
   }
   const ENGS = [
-    ["De bonne volonté", "Je viens pour le groupe avant de venir pour moi. Je participe aux temps communs (sorties, repas, messe), je suis à l’heure aux départs, et j’accueille le programme tel qu’il est, même s’il pleut ou si ce n’était pas mon premier choix."],
-    ["Avec enthousiasme", "J’apporte ma bonne humeur. Je ne me plains pas de la route, du froid ou de la fatigue devant les autres ; je cherche ce qui est beau et je le dis."],
-    ["En esprit de famille", "Je m’assure que chacun participe à sa juste mesure à la vie de la communauté, je prends soin de tout le monde et je m’occupe de mes enfants."],
-    ["Dans la gratitude envers Pope et Tiwa", "Ce voyage est pour eux. Je leur laisse la place d’honneur, je ménage leur repos, je leur dis merci, et je prépare quelque chose pour le dîner de fête du vendredi."],
-    ["Pour tisser des liens durables", "Je prends le temps de parler avec ceux que je vois moins : un frère, une belle-sœur, un neveu. Je pose mon téléphone aux repas. Je repars avec l’envie, et un projet, de nous revoir."],
-    ["Dans un esprit fraternel", "Je parle des autres en bien et je pardonne vite. Je laisse de côté les sujets qui fâchent et les comparaisons entre familles ; chacun élève ses enfants à sa manière."],
-    ["En respectant nos hôtes", "La finca est notre maison pour quatre jours : je respecte l’équipe, le calme de la nuit, les lieux et les habitants des villages que nous visitons."],
-    ["En priant ensemble", "Je m’unis aux moments de prière, au chemin de croix et à la messe d’action de grâce du vendredi."]
+    ["Je m’engage à participer avec bonne humeur et bonne volonté.", ""],
+    ["Je m’engage à être à l’heure aux activités et à ne pas remettre en cause le programme.", ""],
+    ["Je m’engage à faire de mon mieux pour que ce voyage devienne un souvenir mémorable.", ""]
   ];
   const KIDS = ["J’écoute tous les grands, pas seulement papa et maman.", "Je joue avec tous mes cousins, même les plus petits.", "Je dis bonjour, s’il vous plaît et merci (et même ¡gracias!).", "Je fais un câlin et je dis merci à Pope et Tiwa.", "Je range mes affaires et je ne crie pas quand les bébés dorment."];
-  const VALUES = ["de bonne volonté", "avec enthousiasme", "en esprit de famille", "dans la gratitude", "pour des liens durables", "je m’engage"];
+  const VALUES = ["avec bonne humeur", "avec bonne volonté", "à l’heure", "sans remettre en cause le programme", "pour un souvenir mémorable", "je m’engage"];
 
   function renderCharte() {
     const P = D.parents || "Pope et Tiwa";
-    $("#charte-pre").textContent = `Nous partons ensemble pour remercier ${P}. Pour que ce voyage soit beau pour tous, des plus petits aux plus grands, chacun prend librement ces engagements, devant les autres et devant Dieu.`;
+    $("#charte-pre").textContent = `Pour que ce voyage soit une belle réussite pour tous, chacun prend trois engagements simples. Le détail du programme s’ouvre juste après.`;
     $("#engs").innerHTML = ENGS.map(([t, x]) => `<li><b>${esc(fill(t, P))}</b><span>${esc(fill(x, P))}</span></li>`).join("");
     $("#kidengs").innerHTML = KIDS.map(t => `<li>${esc(fill(t, P))}</li>`).join("");
     tailor(); renderSign(); renderBoard();
@@ -756,7 +703,6 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
     const whoSel = `<div class="me"><div><small class="muted">Je suis</small><b>${esc(qui)}</b></div><button type="button" class="btn ghost sm" id="who-change">Ce n’est pas moi</button></div>`;
     const picker = `<div><b style="font-family:var(--serif);font-size:20px">Qui êtes-vous ?</b><div class="small muted">Touchez votre prénom pour ouvrir votre charte. Si vous partagez un téléphone, chacun s’engage à son tour.</div></div>
       ${adults.length ? `<div class="whogroup"><small>Les adultes</small><div class="who">${chips(adults)}</div></div>` : ""}
-      ${kids.length ? `<div class="whogroup"><small>Les enfants</small><div class="who">${chips(kids)}</div></div>` : ""}
       <div class="who" style="margin-top:12px"><button type="button" class="chip" id="other-btn">Autre prénom…</button></div>
       <div class="other" id="other" ${otherOpen ? "" : "hidden"}><input id="other-in" maxlength="40" placeholder="Votre prénom" autocomplete="given-name"><button type="button" class="btn sm" id="other-ok">OK</button></div>`;
     let zone;
@@ -781,7 +727,7 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
     $("#other-in").onkeydown = e => { if (e.key === "Enter") $("#other-ok").click(); }; }
     if (!me && qui) bindPress();
     const ob = $("#open-carnet"); if (ob) ob.onclick = e => { e.preventDefault(); location.hash = ""; route(); };
-    refreshLock();
+    refreshLock(); if ($("#apercu")) renderHome();
   }
   function setQui(nm) { qui = nm; try { if (nm) localStorage.setItem(QUI, nm); else localStorage.removeItem(QUI); } catch (e) {} renderCharte(); postTexts(); renderEngTile(); renderVote(); const w = $("#who-tile"); if (w && !$("#v-charte").hidden) w.scrollIntoView({ behavior: "smooth", block: "start" }); }
 
@@ -795,7 +741,6 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
     $("#board").innerHTML = `<b style="font-family:var(--serif);font-size:18px">${done} adulte${done > 1 ? "s" : ""} sur ${total}</b>
       <div class="bar"><i style="width:${Math.round(100 * done / total)}%"></i></div>
       ${adults.length ? `<div class="who">${adults.map(tag).join("")}</div>` : `<p class="small muted">${all.length ? all.map(e => esc(e.qui)).join(", ") : "Personne pour l’instant : soyez le premier !"}</p>`}
-      ${kids.length ? `<div class="whogroup"><small>Les enfants</small><div class="who">${kids.map(tag).join("")}</div></div>` : ""}
       ${extra.length ? `<div class="whogroup"><small>Et aussi</small><div class="who">${extra.map(tag).join("")}</div></div>` : ""}`;
   }
   function bindPress() {
@@ -828,7 +773,7 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
       core.innerHTML = `<b>Engagé(e)</b><small>${esc(qui)}</small>`; val.textContent = "Merci !"; buzz([60, 40, 140]); petals();
       const was = !isOpen();
       record(qui);
-      setTimeout(() => { renderSign(); renderBoard(); renderEngTile(); renderVote(); if (was) { toast("Le carnet est ouvert. Bon voyage !"); location.hash = ""; route(); } }, 2200);
+      setTimeout(() => { renderSign(); renderBoard(); renderEngTile(); renderVote(); if (was) { toast("Le détail du voyage est ouvert. Bon voyage !"); location.hash = ""; route(); } }, 2200);
     }
     btn.addEventListener("pointerdown", start);
     ["pointerup", "pointercancel", "lostpointercapture"].forEach(ev => btn.addEventListener(ev, stop));
@@ -876,22 +821,24 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
   }
   function postTexts() {
     const P = D.parents || "Pope et Tiwa";
-    [["accueil.sous-titre", "#h-sub"], ["accueil.pourquoi", "#pourquoi"], ["accueil.présentation", "#intro-carnet"], ["charte.titre", "#charte-titre"], ["charte.préambule", "#charte-pre"], ["prière.introduction", "#priere-intro"]].forEach(([k, sel]) => { const v = String((D.textes || {})[k] || "").trim(); if (v) $(sel).innerHTML = md(fill(v, P)); });
+    [["accueil.sous-titre", "#h-sub"], ["charte.titre", "#charte-titre"], ["charte.préambule", "#charte-pre"]].forEach(([k, sel]) => { const v = String((D.textes || {})[k] || "").trim(); if (v) $(sel).innerHTML = md(fill(v, P)); });
   }
   const VOTE_KEY = "carnet_vote_adultes";
   let myVotes = store.get(VOTE_KEY, {});
-  const VOPTS = [["DINER", "Un dîner au restaurant à Ronda", "Un dîner entre adultes au restaurant à Ronda, pendant que les enfants sont gardés à la finca."], ["DEGUST", "Une activité le jeudi après-midi", "Un moment entre nous, par exemple une dégustation, pendant que les enfants sont gardés et animés par des professionnelles certifiées."], ["LES2", "Les deux", "Le dîner au restaurant à Ronda et l’activité du jeudi après-midi."]];
+  const VOPTS = [["DINER", "Un dîner au restaurant à Ronda", "Un dîner entre adultes au restaurant à Ronda, pendant que les enfants sont gardés à la finca.", "≈ 300 € par couple avec enfants (garde comprise) · ≈ 105 € pour un adulte seul"], ["DEGUST", "Une activité le jeudi après-midi", "Un moment entre nous, par exemple une dégustation, pendant que les enfants sont gardés et animés par des professionnelles certifiées.", "≈ 240 € par couple avec enfants (garde comprise) · ≈ 80 € pour un adulte seul"], ["LES2", "Les deux", "Le dîner au restaurant à Ronda et l’activité du jeudi après-midi.", "≈ 540 € par couple avec enfants (garde comprise) · ≈ 185 € pour un adulte seul"]];
   function voteMap() { const m = {}; (D.adv || []).forEach(v => { m[norm(v.qui)] = v; }); Object.entries(myVotes).forEach(([k, v]) => { m[k] = v; }); return m; }
   function renderVote() {
     const el = $("#vote-tile"); const { adults, kids } = people();
     const adult = qui && (adults.some(a => norm(a) === norm(qui)) || !kids.some(k => norm(k) === norm(qui)));
     el.hidden = !(isOpen() && adult); if (el.hidden) return;
-    const M = voteMap(), mine = M[norm(qui)], opts = VOPTS.map(([k, t, x], j) => [k, tx("vote.option " + (j + 1) + " titre", t), tx("vote.option " + (j + 1) + " texte", x)]);
+    const M = voteMap(), mine = M[norm(qui)], opts = VOPTS.map(([k, t, x, p], j) => [k, tx("vote.option " + (j + 1) + " titre", t), tx("vote.option " + (j + 1) + " texte", x), tx("vote.option " + (j + 1) + " surcoût", p)]);
     const all = Object.values(M), total = all.length, voters = all.map(v => v.qui);
     el.innerHTML = `<div class="eyebrow">${esc(tx("vote.surtitre", "À décider entre adultes"))}</div>
       <h3 style="margin-top:6px">${esc(tx("vote.question", "Le temps entre adultes"))}</h3>
       <p class="small muted">${esc(tx("vote.introduction", "Une seule question vous est posée : que préférez-vous pour le moment entre adultes ? Touchez votre choix ; vous pouvez le changer tant que le vote est ouvert."))}</p>
-      ${opts.map(([k, t, x]) => `<button type="button" class="vopt ${mine && mine.opt === k ? "on" : ""}" data-opt="${k}"><b>${esc(t)}</b><span>${esc(x)}</span></button>`).join("")}
+      <p class="small" style="margin-top:8px"><b>Avant de choisir :</b> ${esc(tx("vote.conseil", "regardez d’abord le programme, car ce choix change la journée du jeudi."))} <a href="#jours/jeu">Voir le jeudi →</a></p>
+      ${opts.map(([k, t, x, p]) => `<button type="button" class="vopt ${mine && mine.opt === k ? "on" : ""}" data-opt="${k}"><b>${esc(t)}</b><span>${esc(x)}</span>${p ? `<em>Surcoût estimé : ${esc(p)}</em>` : ""}</button>`).join("")}
+      <p class="small muted" style="margin-top:8px">${esc(tx("vote.base des coûts", "Estimations, en plus du prix du séjour : dîner chez Tragatá à 90 € par adulte vins compris, offert à Pope et Tiwa et partagé entre les 11 autres adultes ; garde des enfants ≈ 420 € par séance, partagée entre les 5 familles avec enfants ; dégustation ≈ 67 € par adulte (base : 670 € pour 10), partagée de la même façon."))}</p>
       ${mine ? `<div class="vres"><b>${total} adulte${total > 1 ? "s ont" : " a"} voté</b>${opts.map(([k, t]) => { const n = all.filter(v => v.opt === k).length; return `<div class="row"><span>${esc(t)}</span><b>${n}</b><div class="bar"><i style="width:${total ? Math.round(100 * n / total) : 0}%"></i></div></div>`; }).join("")}<p class="small muted" style="margin-top:8px">Ont voté : ${voters.map(esc).join(", ")}</p></div>` : ""}`;
     el.querySelectorAll("[data-opt]").forEach(b => b.onclick = () => castVote(b.dataset.opt, opts.find(o => o[0] === b.dataset.opt)[1]));
   }
@@ -913,7 +860,7 @@ Amen.</p><p class="small muted" style="margin-top:10px">Prière traditionnelle. 
     D = { since, parents: I.parents || D.parents || "Pope et Tiwa", vote: I.vote || D.vote || "", part: part || D.part || [], prog: prog || D.prog || [], eng: votes ? eng : (D.eng || []), adv: votes ? adv : (D.adv || []), textes: carnet ? Object.fromEntries(carnet.map(r => { const kc = Object.keys(r).find(c => /^Clé/.test(c)) || "Clé"; return [String(r[kc] || "").trim(), String(r["Texte"] || "")]; }).filter(([k]) => k)) : (D.textes || {}) };
     store.set(CACHE, D);
     renderAll(); resend();
-    if (!isOpen() && $("#v-charte").hidden) route();
+    if (!isOpen() && !$("#v-jours").hidden) route();
   }
 
   renderAll(); route(); load();
